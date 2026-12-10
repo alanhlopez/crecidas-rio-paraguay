@@ -1,0 +1,48 @@
+# Chequeo de fin del día (23:40 de Paraguay). Avisa por un issue (llega por mail) solo si algo anda mal:
+#   1. fallaron todas las corridas de "actualizar" de las últimas 20 horas (el día de corridas, de 6:17 a 22:17);
+#   2. la última publicación de la página (pages) falló;
+#   3. el último dato de Asunción tiene 2 días o más (la DMH publicó todos los días desde 2024: es la falla silenciosa,
+#      cuando la descarga no trae nada pero la cadena termina bien).
+# Si no pasa nada, no hace nada. Si el problema sigue, comenta en el mismo issue abierto en vez de abrir otro.
+name: resumen-diario
+on:
+  schedule:
+    - cron: '40 2 * * *'   # 23:40 de Paraguay (UTC−3)
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+  actions: read
+jobs:
+  chequear:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Chequear el día
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          DESDE=$(date -u -d '-20 hours' +%Y-%m-%dT%H:%M:%SZ)
+          HOY=$(TZ=America/Asuncion date +%Y-%m-%d)
+          PROBLEMAS=""
+
+          RUNS=$(gh run list --workflow actualizar.yml --created ">=$DESDE" --limit 50 --json conclusion -q '[.[] | select(.conclusion != "" and .conclusion != null)]')
+          N=$(echo "$RUNS" | jq length); OK=$(echo "$RUNS" | jq '[.[] | select(.conclusion == "success")] | length')
+          echo "actualizar: $OK de $N corridas bien desde $DESDE"
+          if [ "$N" -eq 0 ]; then PROBLEMAS+="- No hubo ninguna corrida de \`actualizar\` en las últimas 20 horas (¿GitHub desactivó el workflow?)."$'\n'
+          elif [ "$OK" -eq 0 ]; then PROBLEMAS+="- Fallaron las $N corridas de \`actualizar\` del día."$'\n'; fi
+
+          ULT_PAGES=$(gh run list --workflow pages.yml --limit 10 --json conclusion -q '[.[] | select(.conclusion != "skipped" and .conclusion != "" and .conclusion != null)][0].conclusion')
+          echo "pages: última publicación = $ULT_PAGES"
+          if [ -n "$ULT_PAGES" ] && [ "$ULT_PAGES" != "success" ]; then PROBLEMAS+="- La última publicación de la página falló ($ULT_PAGES): el sitio quedó con la versión anterior."$'\n'; fi
+
+          DMH=$(jq -r '.rows[0].dmh_asuncion_hasta' data/processed/estado.json)
+          DIAS=$(( ( $(date -d "$HOY" +%s) - $(date -d "$DMH" +%s) ) / 86400 ))
+          echo "DMH Asunción: último dato $DMH ($DIAS días)"
+          if [ "$DIAS" -ge 2 ]; then PROBLEMAS+="- El último dato de Asunción es del $DMH ($DIAS días). La DMH publicó todos los días desde 2024: revisar si la página de la DMH cambió o no responde."$'\n'; fi
+
+          if [ -z "$PROBLEMAS" ]; then echo "Todo bien, sin aviso."; exit 0; fi
+          CUERPO="Chequeo del $HOY:"$'\n\n'"$PROBLEMAS"$'\n'"Corridas: ${{ github.server_url }}/${{ github.repository }}/actions"
+          TIT="Problemas en la actualización automática"
+          ABIERTO=$(gh issue list --state open --search "\"$TIT\" in:title" --json number -q '.[0].number')
+          if [ -n "$ABIERTO" ]; then gh issue comment "$ABIERTO" --body "$CUERPO"; else gh issue create --title "$TIT" --body "$CUERPO"; fi

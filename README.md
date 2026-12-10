@@ -22,7 +22,8 @@ El workflow `actualizar` (`.github/workflows/actualizar.yml`) corre en GitHub 9 
 ### Si algo falla
 
 - **Una fuente no responde:** se sigue con los datos anteriores, queda un aviso en la corrida y se reintenta 2 horas después.
-- **La cadena falla:** no se publica nada, la página queda como estaba y GitHub avisa por mail.
+- **La cadena falla:** no se publica nada y la página queda como estaba; la próxima corrida (2 horas después) lo vuelve a intentar.
+- **Aviso diario** (`resumen-diario`, 23:40 de Paraguay): abre un solo *issue* (llega por mail) si fallaron todas las corridas del día, si falló la última publicación de la página o si el último dato de Asunción tiene 2 días o más (la DMH publicó todos los días desde 2024). Si todo anduvo, no manda nada. Para no recibir además un mail por cada corrida fallida: GitHub → Settings → Notifications → System → Actions.
 - **Una frase deja de ser cierta:** la página la marca "(dato a revisar)" y se abre un *issue* en el repo (llega por mail). Hay que reescribirla a mano.
 - **Una estación de Brasil viene atrasada:** la página lo dice debajo de la proyección diaria.
 
@@ -52,7 +53,7 @@ scripts/modelo/         Modelo experimental LightGBM (v1, v2 = elegido + emitir_
 scripts/notebook/       Registro de lo que se corrió (notebook.ipynb, log.md)
 data/forecasts/         Una proyección por día (nunca se borra ni se sobrescribe)
 web/                    Página estática (d3) + dash-shim.js + datasets.json + web/data/
-.github/workflows/      actualizar (cada 2 h), pages (publicación), reemitir y probar-fuentes (manuales)
+.github/workflows/      actualizar (cada 2 h), pages (publicación), resumen-diario (aviso), reemitir y probar-fuentes (manuales)
 docs/                   Notas de las fuentes
 ```
 
