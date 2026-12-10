@@ -1,0 +1,81 @@
+regimen,horizonte_dias,modelo,mae_m,rmse_m,bias_m,n
+todas las fechas,1,persistencia,0.038,0.057,-0.0,17113
+todas las fechas,1,lgbm_asuncion,0.023,0.039,0.0,17113
+todas las fechas,1,lgbm_aguas_arriba,0.023,0.038,0.001,17113
+todas las fechas,1,lgbm_aguas_arriba_oni,0.023,0.038,0.001,17113
+todas las fechas,3,persistencia,0.105,0.15,-0.0,17111
+todas las fechas,3,lgbm_asuncion,0.063,0.098,0.0,17111
+todas las fechas,3,lgbm_aguas_arriba,0.061,0.095,0.003,17111
+todas las fechas,3,lgbm_aguas_arriba_oni,0.061,0.095,0.003,17111
+todas las fechas,7,persistencia,0.227,0.318,-0.001,17107
+todas las fechas,7,lgbm_asuncion,0.155,0.231,0.0,17107
+todas las fechas,7,lgbm_aguas_arriba,0.149,0.222,0.008,17107
+todas las fechas,7,lgbm_aguas_arriba_oni,0.148,0.221,0.009,17107
+todas las fechas,15,persistencia,0.433,0.588,-0.0,17099
+todas las fechas,15,lgbm_asuncion,0.342,0.485,0.002,17099
+todas las fechas,15,lgbm_aguas_arriba,0.328,0.468,0.016,17099
+todas las fechas,15,lgbm_aguas_arriba_oni,0.329,0.468,0.02,17099
+todas las fechas,30,persistencia,0.712,0.942,0.001,17084
+todas las fechas,30,lgbm_asuncion,0.595,0.803,-0.014,17084
+todas las fechas,30,lgbm_aguas_arriba,0.586,0.799,0.013,17084
+todas las fechas,30,lgbm_aguas_arriba_oni,0.585,0.796,0.032,17084
+crecida o subida,1,persistencia,0.045,0.065,-0.015,5281
+crecida o subida,1,lgbm_asuncion,0.023,0.037,-0.0,5281
+crecida o subida,1,lgbm_aguas_arriba,0.022,0.037,-0.0,5281
+crecida o subida,1,lgbm_aguas_arriba_oni,0.022,0.036,-0.0,5281
+crecida o subida,3,persistencia,0.124,0.172,-0.035,5278
+crecida o subida,3,lgbm_asuncion,0.059,0.092,-0.001,5278
+crecida o subida,3,lgbm_aguas_arriba,0.057,0.089,-0.001,5278
+crecida o subida,3,lgbm_aguas_arriba_oni,0.057,0.089,-0.001,5278
+crecida o subida,7,persistencia,0.266,0.358,-0.042,5272
+crecida o subida,7,lgbm_asuncion,0.15,0.222,-0.006,5272
+crecida o subida,7,lgbm_aguas_arriba,0.139,0.209,-0.003,5272
+crecida o subida,7,lgbm_aguas_arriba_oni,0.14,0.208,-0.001,5272
+crecida o subida,15,persistencia,0.506,0.655,0.012,5271
+crecida o subida,15,lgbm_asuncion,0.353,0.493,-0.019,5271
+crecida o subida,15,lgbm_aguas_arriba,0.317,0.459,-0.011,5271
+crecida o subida,15,lgbm_aguas_arriba_oni,0.32,0.46,-0.007,5271
+crecida o subida,30,persistencia,0.829,1.044,0.157,5267
+crecida o subida,30,lgbm_asuncion,0.659,0.864,-0.068,5267
+crecida o subida,30,lgbm_aguas_arriba,0.615,0.839,-0.057,5267
+crecida o subida,30,lgbm_aguas_arriba_oni,0.606,0.824,-0.047,5267
+bajada,1,persistencia,0.063,0.076,0.055,1266
+bajada,1,lgbm_asuncion,0.028,0.042,-0.0,1266
+bajada,1,lgbm_aguas_arriba,0.027,0.041,0.003,1266
+bajada,1,lgbm_aguas_arriba_oni,0.027,0.041,0.002,1266
+bajada,3,persistencia,0.174,0.204,0.15,1267
+bajada,3,lgbm_asuncion,0.071,0.106,-0.002,1267
+bajada,3,lgbm_aguas_arriba,0.07,0.102,0.01,1267
+bajada,3,lgbm_aguas_arriba_oni,0.07,0.102,0.01,1267
+bajada,7,persistencia,0.359,0.425,0.279,1266
+bajada,7,lgbm_asuncion,0.186,0.262,-0.008,1266
+bajada,7,lgbm_aguas_arriba,0.183,0.253,0.032,1266
+bajada,7,lgbm_aguas_arriba_oni,0.182,0.253,0.034,1266
+bajada,15,persistencia,0.623,0.754,0.389,1265
+bajada,15,lgbm_asuncion,0.422,0.583,-0.014,1265
+bajada,15,lgbm_aguas_arriba,0.434,0.598,0.094,1265
+bajada,15,lgbm_aguas_arriba_oni,0.426,0.581,0.093,1265
+bajada,30,persistencia,0.891,1.105,0.505,1251
+bajada,30,lgbm_asuncion,0.665,0.889,0.109,1251
+bajada,30,lgbm_aguas_arriba,0.739,0.968,0.286,1251
+bajada,30,lgbm_aguas_arriba_oni,0.731,0.967,0.284,1251
+subida rápida (>1 m en 10 días),1,persistencia,0.101,0.122,-0.097,467
+subida rápida (>1 m en 10 días),1,lgbm_asuncion,0.034,0.051,-0.004,467
+subida rápida (>1 m en 10 días),1,lgbm_aguas_arriba,0.034,0.051,-0.008,467
+subida rápida (>1 m en 10 días),1,lgbm_aguas_arriba_oni,0.034,0.05,-0.009,467
+subida rápida (>1 m en 10 días),3,persistencia,0.267,0.321,-0.247,465
+subida rápida (>1 m en 10 días),3,lgbm_asuncion,0.098,0.136,-0.018,465
+subida rápida (>1 m en 10 días),3,lgbm_aguas_arriba,0.09,0.129,-0.027,465
+subida rápida (>1 m en 10 días),3,lgbm_aguas_arriba_oni,0.089,0.128,-0.031,465
+subida rápida (>1 m en 10 días),7,persistencia,0.501,0.606,-0.408,462
+subida rápida (>1 m en 10 días),7,lgbm_asuncion,0.257,0.328,-0.044,462
+subida rápida (>1 m en 10 días),7,lgbm_aguas_arriba,0.222,0.296,-0.063,462
+subida rápida (>1 m en 10 días),7,lgbm_aguas_arriba_oni,0.225,0.296,-0.068,462
+subida rápida (>1 m en 10 días),15,persistencia,0.768,0.941,-0.393,458
+subida rápida (>1 m en 10 días),15,lgbm_asuncion,0.573,0.717,-0.05,458
+subida rápida (>1 m en 10 días),15,lgbm_aguas_arriba,0.535,0.672,-0.087,458
+subida rápida (>1 m en 10 días),15,lgbm_aguas_arriba_oni,0.551,0.685,-0.106,458
+subida rápida (>1 m en 10 días),30,persistencia,0.929,1.199,-0.059,459
+subida rápida (>1 m en 10 días),30,lgbm_asuncion,0.857,1.07,0.03,459
+subida rápida (>1 m en 10 días),30,lgbm_aguas_arriba,0.771,1.018,-0.069,459
+subida rápida (>1 m en 10 días),30,lgbm_aguas_arriba_oni,0.809,1.053,-0.098,459

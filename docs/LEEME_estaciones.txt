@@ -1,0 +1,6 @@
+Niveles diarios del río Paraguay y afluentes (cuenca alta y media), descargados de la ANA (Agência Nacional de Águas, Brasil),
+servicio HidroSerieHistorica (serie histórica, se prefiere el dato "consistido" sobre el "bruto") y, para los meses de 2026
+que la serie histórica aún no tiene, DadosHidrometeorologicos (telemetría, promedio diario). Columna "fuente" indica cuál.
+nivel_cm = lectura de la regla de cada estación en centímetros (cada estación tiene su propio cero: no comparar alturas entre estaciones).
+Archivo = <código ANA>_<nombre>.csv. Descargado el 9/12/2026. Las estaciones paraguayas (67005000 a 67900000) y Corrientes
+en la ANA llegan hasta 2024 o antes: para datos recientes de esas, usar la DMH.

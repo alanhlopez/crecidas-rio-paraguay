@@ -1,0 +1,7 @@
+Niveles diarios del río Paraná y de la confluencia Paraguay–Paraná, descargados de la DMH (meteorologia.gov.py, páginas "ver más")
+el 9/12/2026, hasta el 8/12/2026. nivel_cm = lectura de la regla de cada estación (cada una tiene su propio cero).
+DMH_Alberdi (desde 1988), DMH_Ayolas (1994), DMH_Ita_Cora, DMH_Ita_Piru, DMH_Encarnacion (2015), DMH_Cerrito (2018),
+DMH_Humaita (2019), DMH_Ita_Enramada (2019), DMH_Paso_de_Patria (2020).
+68100000_Corrientes_extendida: ANA serie histórica 1901 – 17/5/2024; desde el 18/5/2024, reconstruida con regresión lineal
+sobre Itá Corá (día anterior) y Humaitá (columna "fuente"). Error medio en 2023–2024, fuera del ajuste: 14,6 cm.
+Encarnación está en el embalse de Yacyretá: su nivel depende de la operación de la represa, no sirve como indicador de caudal.

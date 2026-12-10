@@ -1,0 +1,6 @@
+# El Niño periods (Aug–Jul) — Trenberth 1997 via CPTEC/INPE to 2015-16; 2018-19, 2023-24, 2026-27 from NOAA CPC
+NINO_START_YEARS = [1895,1896,1899,1902,1904,1905,1911,1913,1914,1918,1919,1925,1930,1939,1940,1941,1951,1952,1957,1963,1965,1968,1969,1972,1976,1979,1982,1986,1987,1991,1992,1997,2002,2006,2009,2015,2018,2023,2026]
+import pandas as pd
+def is_nino(ts):
+    ts=pd.Timestamp(ts); y = ts.year if ts.month>=8 else ts.year-1
+    return y in NINO_START_YEARS

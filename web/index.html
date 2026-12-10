@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crecidas del río Paraguay en Asunción (1904–2026)</title>
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<style>
+/* Variables que en Claude daba el tipo de dashboard; acá se definen a mano */
+:root{--font-anthropic-sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--font-anthropic-serif:Georgia,"Times New Roman",serif;
+--cds-radius:8px;--cds-pad-lg:20px;--cds-gap-xs:6px;--cds-gap-sm:10px;--cds-gap-md:16px;--cds-gap-lg:24px;--cds-gap-xl:40px;
+--cds-font-size-title:28px;--cds-font-size-heading:20px;--cds-font-size-body:16px;--cds-font-size-caption:13px;--cds-font-weight-medium:600}
+body{margin:0;background:#faf9f6}
+.dash-skeleton{opacity:.35}
+.dash-select{font:inherit;font-size:13px;padding:3px 6px}
+.rp{--color-fg:#1f1e1b;--color-fg-muted:#5f5d57;--color-bg:#ffffff;--color-panel:#ffffff;--color-border-line:#e4e2dc;--color-warn:#d9580f;--color-ok:#1d7a4c;--color-bad:#b42318;--cds-text-secondary:#5f5d57;--cds-chart-grid:#ecebe6;--cds-chart-axis:#b5b3ab;--cds-chart-reference:#8a8880;--cds-chart-muted:#9a988f;--cds-chart-status-critical:#b42318;--cds-surface-popover:#ffffff;--cds-border:#e4e2dc;--cds-shadow-popover:0 2px 10px rgba(0,0,0,.12);color-scheme:light;background:#faf9f6;border-radius:var(--cds-radius);padding:var(--cds-pad-lg);font-family:var(--font-anthropic-sans);color:var(--color-fg);max-width:1100px;margin:0 auto}
+.rp .mmodo.on{background:#1f1e1b;color:#ffffff;border-color:#1f1e1b}
+.rp .mapa-pan{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
+.rp .mapa-wrap.zoomed{cursor:grab;touch-action:none}
+.rp .mapa-wrap.dragging{cursor:grabbing}
+.rp .mapa-zoom{position:absolute;right:12px;top:52px;z-index:4;display:flex;flex-direction:column;gap:4px}
+.rp .mzbtn{width:30px;height:30px;font:inherit;font-size:18px;line-height:1;font-weight:600;border-radius:4px;border:1px solid #c9c7c0;background:rgba(255,255,255,.92);color:#1a1a1a;cursor:pointer;padding:0}
+.rp .mzbtn:hover{background:#fff;border-color:#8a8880}
+.rp .mzbtn:disabled{opacity:.4;cursor:default}
+.rp .cuenca-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:var(--cds-gap-sm)}
+.rp .cuenca-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:8px 10px;position:relative}
+.rp .cuenca-card h4{margin:0;font-size:var(--cds-font-size-caption);font-weight:var(--cds-font-weight-medium)}
+.rp .cuenca-card .cz{font-size:11px;color:var(--color-fg-muted)}
+.rp .cuenca-card svg{display:block;width:100%}
+.rp h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0 0 var(--cds-gap-sm)}
+.rp h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:var(--cds-gap-xl) 0 var(--cds-gap-xs)}
+.rp .lead{font-size:var(--cds-font-size-body);line-height:1.5;margin:0 0 var(--cds-gap-md)}
+.rp .sub{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:0 0 var(--cds-gap-sm);line-height:1.45}
+.rp .num{font-variant-numeric:tabular-nums;font-weight:var(--cds-font-weight-medium)}
+.rp .card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg)}
+.rp .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:var(--cds-gap-md);margin-bottom:var(--cds-gap-md)}
+.rp .tile .k{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.rp .tile .v{font-family:var(--font-anthropic-serif);font-size:var(--cds-font-size-title);font-variant-numeric:tabular-nums;margin-top:4px}
+.rp .chart{position:relative;min-height:380px}
+.rp .chart.small{min-height:260px}
+.rp .chart svg{display:block;width:100%;overflow:visible}
+.rp .chart text{font-size:var(--cds-font-size-caption);fill:var(--cds-text-secondary)}
+.rp .tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:6px 9px;font-size:var(--cds-font-size-caption);line-height:1.4;white-space:nowrap;z-index:5}
+.rp .tip b{color:var(--color-fg)}
+.rp .ctrl{display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm);align-items:center;margin:0 0 var(--cds-gap-sm);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.rp .legend{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-top:var(--cds-gap-xs)}
+.rp .mapa-wrap{position:relative;width:100%;max-width:760px;margin:0 auto;aspect-ratio:0.964;border-radius:var(--cds-radius);overflow:hidden;background:var(--color-panel)}
+.rp .mapa-box{position:absolute;inset:0}
+.rp .mapa-box img,.rp .mapa-box canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:auto}
+.rp .mlab{position:absolute;transform:translate(-50%,-50%);font-size:12px;font-weight:600;color:#1a1a1a;background:rgba(255,255,255,.78);padding:1px 6px;border-radius:4px;white-space:nowrap;pointer-events:none;z-index:3}
+.rp .mlab.agua{color:#0b3a6e}
+.rp .mapa-ctrl input[type=range]{flex:1 1 180px;min-width:140px}
+.rp .mbtn{font:inherit;font-size:var(--cds-font-size-caption);padding:3px 9px;border-radius:99px;border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--color-fg);cursor:pointer}
+.rp .mbtn:hover{border-color:var(--color-fg-muted)}
+.rp .mbtn.on{background:#efeee9;border-color:#8a8880}
+.rp .mbtn[aria-pressed="false"]{color:var(--color-fg-muted);text-decoration:line-through}
+.rp .sw.sq{width:12px;height:12px;border-radius:2px}
+.rp .mapa-modos{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 var(--cds-gap-sm)}
+.rp .mmodo{font:inherit;font-size:var(--cds-font-size-caption);font-weight:var(--cds-font-weight-medium);padding:6px 12px;border-radius:var(--cds-radius);border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--color-fg);cursor:pointer}
+.rp .mmodo.on{background:var(--color-fg);color:var(--color-bg);border-color:var(--color-fg)}
+.rp .mapa-box canvas{transition:opacity .15s}
+.rp .mnorte{position:absolute;right:12px;top:10px;z-index:3;font-weight:700;font-size:12px;line-height:1;text-align:center;color:#1a1a1a;background:rgba(255,255,255,.85);padding:4px 6px;border-radius:4px}
+.rp .mescala{position:absolute;left:12px;bottom:12px;z-index:3;width:12.4%;font-size:11px;font-weight:600;color:#1a1a1a;background:rgba(255,255,255,.85);padding:2px 4px 3px;border-radius:3px;text-align:center}
+.rp .mescala i{display:block;height:5px;border:2px solid #1a1a1a;border-top:none;margin-bottom:2px}
+.rp .mapa-ley-box{margin-top:var(--cds-gap-sm)}
+.rp .mapa-ley{display:flex;flex-wrap:wrap;gap:6px var(--cds-gap-md);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);align-items:center}
+.rp .mapa-ley[hidden]{display:none}
+.rp .ley-tit{flex-basis:100%;color:var(--color-fg)}
+.rp .ley-nota{flex-basis:100%;font-size:11px}
+.rp .hist-chips{display:contents}
+.rp .hchip{font:inherit;font-size:var(--cds-font-size-caption);display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:99px;border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--color-fg);cursor:pointer}
+.rp .hchip.on{border-color:var(--color-fg);font-weight:var(--cds-font-weight-medium)}
+.rp .hchip i{display:inline-block;width:14px;height:3px;border-radius:2px}
+.rp .lgroups{display:grid;gap:6px;margin-top:var(--cds-gap-sm);padding-top:var(--cds-gap-sm);border-top:1px solid var(--color-border-line);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.rp .lgrp{display:grid;grid-template-columns:90px 1fr;gap:var(--cds-gap-sm);align-items:baseline}
+.rp .lgt{font-weight:var(--cds-font-weight-medium);color:var(--color-fg)}
+.rp .lgi{display:flex;flex-wrap:wrap;gap:4px var(--cds-gap-md)}
+.rp .sw{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px;border-radius:2px}
+.rp .twrap{max-height:420px;overflow:auto;border:1px solid var(--color-border-line);border-radius:var(--cds-radius)}
+.rp table{border-collapse:collapse;width:100%;font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
+.rp th,.rp td{padding:6px 10px;text-align:right;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
+.rp th:first-child,.rp td:first-child{text-align:left}
+.rp th{position:sticky;top:0;background:var(--color-panel);font-weight:var(--cds-font-weight-medium)}
+.rp tr.now td{font-weight:var(--cds-font-weight-medium);color:var(--color-warn)}
+.rp .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:var(--cds-gap-md)}
+.rp .methods{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--cds-gap-md)}
+.rp .methods h3{font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:0 0 6px}
+.rp .methods p{margin:0;font-size:var(--cds-font-size-caption);line-height:1.5;color:var(--color-fg-muted)}
+.rp .tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:99px;border:1px solid var(--color-border-line);margin-bottom:6px;color:var(--color-fg-muted)}
+.rp .tag.rec{border-color:var(--color-ok);color:var(--color-ok)}
+.rp details{margin-top:var(--cds-gap-lg);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);line-height:1.5}
+.rp .err{color:var(--color-bad);font-size:var(--cds-font-size-caption)}
+</style>
+</head>
+<body>
+<div class="rp" lang="es">
+  <h1 id="titulo">Crecidas del río Paraguay en Asunción, 1904–2026</h1>
+  <p class="sub" id="actualizado">Dashboard actualizado el 10 de diciembre de 2026 con los últimos datos publicados por la DMH (al 9/12) y la ANA de Brasil.</p>
+  <p class="lead" id="resumen">Según el último dato publicado por la DMH, el del <span class="dash-skeleton" data-draw="hoy-fecha">—</span>, el río marca <span class="num dash-skeleton" data-draw="hoy-nivel">—</span> m: subió <span class="num dash-skeleton" data-draw="hoy-sube10">—</span> m en 10 días y pasó la alerta amarilla (<span data-draw="th-am">—</span> m) el 3 de diciembre. <span class="dash-skeleton" data-draw="hoy-falta">—</span></p>
+
+  <div class="tiles" id="tiles">
+    <div class="card tile"><div class="k">Nivel hoy (Puerto de Asunción)</div><div class="v"><span class="dash-skeleton" data-draw="t-nivel">—</span> m</div></div>
+    <div class="card tile"><div class="k">Subida en los últimos 10 días</div><div class="v"><span class="dash-skeleton" data-draw="t-sube">—</span> m</div></div>
+    <div class="card tile"><div class="k">Nivel 60 días antes del cruce</div><div class="v"><span class="dash-skeleton" data-draw="t-base">—</span> m</div></div>
+    <div class="card tile"><div class="k">Crecidas sobre 4,5 m desde 1904</div><div class="v"><span class="dash-skeleton" data-draw="t-n">—</span></div></div>
+  </div>
+
+  <h2 id="h-comp">¿Qué pasó en las grandes crecidas después de llegar a la alerta amarilla, como ahora?</h2>
+  <p class="sub">Día 0 = primer día con el río en 4,5 m o más, después de al menos 60 días por debajo. La línea gruesa es la crecida actual; en colores, siete grandes crecidas (1905, 1919, 1982-83, 1988, 1992, 2015-16 y 2019); en gris, las demás. Las crecidas que no coincidieron con El Niño van punteadas. Con el botón "Otras crecidas" podés ocultar las grises. El eje llega a 460 días para que entren los picos de 1905 y 1983, que tardaron más de 8 meses. Pasá el cursor para ver cada una, o elegí una para resaltarla.</p>
+  <div class="ctrl"><label for="sel-crecida">Resaltar:</label> <select id="sel-crecida" class="dash-select" data-draw="sel-crecida" aria-label="Resaltar crecida"></select> <button type="button" class="mbtn on" id="btn-otras" aria-pressed="true" title="Mostrar u ocultar las crecidas en gris">Otras crecidas</button></div>
+  <div class="card"><div class="chart" id="chart-tray" data-draw="tray"></div>
+    <div class="legend"><span><i class="sw" style="background:var(--color-warn)"></i>Crecida actual (2026)</span><span><i class="sw" style="background:var(--cds-chart-status-critical)"></i>Elegida en "Resaltar"</span><span><i class="sw" style="background:var(--cds-chart-reference)"></i>Umbrales: alerta amarilla, crítico, evacuación</span></div>
+    <div class="lgroups" id="leyenda-nino">
+      <div class="lgrp"><span class="lgt">Con El Niño</span><span class="lgi" data-draw="leg-nino"></span></div>
+      <div class="lgrp"><span class="lgt">Sin El Niño</span><span class="lgi" data-draw="leg-sin"></span></div>
+    </div>
+  </div>
+
+  <h2 id="h-bandas">Con El Niño, el río tarda más en bajar y las grandes crecidas son más grandes</h2>
+  <p class="sub">Usa todas las crecidas desde 1904 (<span class="num dash-skeleton" data-draw="n-nino">—</span> con El Niño y <span class="num dash-skeleton" data-draw="n-sin">—</span> sin). La línea punteada es el nivel típico (la mitad de las crecidas quedó por encima y la otra mitad por debajo). La franja muestra dónde estuvo el río en 8 de cada 10 crecidas. El cuadrado marca el punto más alto de la línea típica. En naranja, la crecida actual.</p>
+  <p class="lead" id="bandas-resumen" style="font-size:var(--cds-font-size-caption)">Con El Niño el río suele quedarse alto por más tiempo, y sobre todo las crecidas grandes son más grandes: 60 días después del cruce, 1 de cada 10 crecidas con El Niño estaba sobre <span class="num dash-skeleton" data-draw="p90-nino">—</span> m; sin El Niño, sobre <span class="num dash-skeleton" data-draw="p90-sin">—</span> m.</p>
+  <div class="card"><div class="chart" id="chart-bandas" data-draw="bandas"></div>
+    <div class="legend"><span><i class="sw" data-draw="sw-nino" style="height:10px;opacity:.35"></i>Con El Niño: 8 de cada 10 crecidas y nivel típico</span><span><i class="sw" style="height:10px;background:var(--cds-chart-muted);opacity:.5"></i>Sin El Niño: 8 de cada 10 crecidas y nivel típico</span><span><i class="sw" style="background:var(--color-warn)"></i>Crecida actual (2026)</span></div>
+  </div>
+
+  <h2 id="h-proyeccion">¿Hasta dónde puede llegar el río en los próximos meses?</h2>
+  <p class="sub">Buscamos los 15 momentos de la historia, todos con El Niño y en esta misma época del año, en que el río venía subiendo de forma más parecida a como sube ahora. A cada uno le aplicamos, desde el nivel de hoy, lo que hizo el río en los 8 meses siguientes. No es un pronóstico oficial: es un rango de escenarios basado en lo que ya pasó.</p>
+  <div class="tiles" id="prob-tiles">
+    <div class="card tile"><div class="k">Superaron 6 m (el crítico ya se alcanzó)</div><div class="v"><span class="dash-skeleton" data-draw="pr-55">—</span> de <span data-draw="pr-n1">—</span></div></div>
+    <div class="card tile"><div class="k">Superaron 7 m</div><div class="v"><span class="dash-skeleton" data-draw="pr-7">—</span> de <span data-draw="pr-n2">—</span></div></div>
+    <div class="card tile"><div class="k">Superaron el nivel de evacuación (8 m)</div><div class="v"><span class="dash-skeleton" data-draw="pr-8">—</span> de <span data-draw="pr-n3">—</span></div></div>
+  </div>
+  <div class="card"><div class="chart" id="chart-proy" data-draw="proy"></div>
+    <div class="legend"><span><i class="sw" style="background:var(--color-warn)"></i>Nivel observado</span><span><i class="sw" data-draw="sw-proy1" style="height:10px;opacity:.2"></i>Rango amplio (8 de cada 10 años parecidos)</span><span><i class="sw" data-draw="sw-proy2" style="height:10px;opacity:.4"></i>Rango central (la mitad de los años)</span><span><i class="sw" data-draw="sw-proy3"></i>Escenario típico</span></div>
+  </div>
+  <p class="sub" id="proy-confianza" style="margin-top:var(--cds-gap-sm)">¿Cuánto confiar? Probamos el mismo método en 172 fechas pasadas con El Niño: a 30 días el río quedó dentro del rango amplio <span class="num dash-skeleton" data-draw="cal-30">—</span>% de las veces, no el 80% que promete, y la línea típica erró en promedio <span class="num dash-skeleton" data-draw="cal-e30">—</span> m. A 6 meses erró <span class="num dash-skeleton" data-draw="cal-e180">—</span> m, contra <span class="num dash-skeleton" data-draw="cal-p180">—</span> m de suponer que el río se queda igual. Sirve para dimensionar el riesgo, no para fijar una fecha o un nivel exacto. Para las próximas semanas, lo que más ayuda es mirar las estaciones aguas arriba (Concepción, Vallemí, Bahía Negra).</p>
+  <details id="analogos-det"><summary>Ver los 15 años parecidos</summary>
+    <div class="twrap" style="margin-top:var(--cds-gap-sm)">
+      <table>
+        <thead><tr><th>Temporada</th><th>Fecha parecida a hoy</th><th>Nivel ese día (m)</th><th>Pico real después (m)</th><th>Fecha del pico</th><th>Pico llevado al nivel de hoy (m)</th></tr></thead>
+        <tbody data-draw="tabla-analogos"></tbody>
+      </table>
+    </div>
+  </details>
+
+  <div id="sec-cuenca" role="region" aria-labelledby="h-cuenca">
+  <h2 id="h-cuenca">¿Cómo viene el agua? De Mato Grosso a la confluencia con el Paraná</h2>
+  <p class="sub">Nivel de las últimas dos semanas en 21 estaciones, comparado con el mismo período de cada año con datos. Van ordenadas de arriba hacia abajo del río: el agua de la cabecera tarda semanas o meses en llegar a Asunción. Al final están las estaciones de aguas abajo y del río Paraná: cuando el Paraná viene alto en la confluencia, frena la salida del río Paraguay (efecto remanso) y el agua tarda más en bajar en Asunción. Un punto a la derecha significa que la estación está más alta que en la mayoría de los años para esta época. Varias estaciones de la DMH tienen pocos años de registro (Humaitá, Paso de Patria e Itá Corá, menos de 12 años; Vallemí y Fuerte Olimpo, 16): pasá el cursor para ver cuántos. Corrientes tiene datos de la ANA desde 1901 hasta mayo de 2024; desde ahí se reconstruyó con Itá Corá y Humaitá, con un error medio de unos 15 cm. Datos de la Agência Nacional de Águas (ANA) de Brasil y de la DMH.</p>
+  <p class="lead" id="cuenca-resumen" style="font-size:var(--cds-font-size-caption)">El agua que llega ahora viene de los ríos del sur del Pantanal: el Miranda marca <span class="num dash-skeleton" data-draw="cu-mir">—</span> m, más alto que en el <span class="num dash-skeleton" data-draw="cu-mir-p">—</span>% de los años para esta época, y Porto Murtinho, ya cerca de la frontera, está más alto que en el <span class="num dash-skeleton" data-draw="cu-pm-p">—</span>%. Esa agua ya entró a Paraguay: Concepción marca <span class="num dash-skeleton" data-draw="cu-con">—</span> m, por encima de todos los años con registro para esta época. En cambio la cabecera norte, en Mato Grosso, que alimenta las crecidas largas de otoño, está por debajo de lo normal: Cáceres solo supera al <span class="num dash-skeleton" data-draw="cu-cac-p">—</span>% de los años. Aguas abajo, el Paraná también viene alto: en Corrientes marca <span class="num dash-skeleton" data-draw="cu-cor">—</span> m, más alto que en el <span class="num dash-skeleton" data-draw="cu-cor-p">—</span>% de los años para esta época, lo que puede frenar la bajada en Asunción. Lo que pase con las lluvias de diciembre a marzo en Mato Grosso y en la cuenca del Paraná decidirá si hay una crecida grande en 2027.</p>
+  <div class="card"><div class="chart small" id="chart-cuenca" data-draw="cuenca-pct"></div>
+    <div class="legend"><span><i class="sw sq" style="background:#4a7fb5"></i>Más bajo de lo normal</span><span><i class="sw sq" style="background:var(--cds-chart-muted)"></i>Normal</span><span><i class="sw sq" style="background:#d9580f"></i>Más alto de lo normal</span><span>La franja gris marca lo normal: la mitad central de los años.</span></div>
+  </div>
+  <h3 id="h-cuenca-sm" style="font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:var(--cds-gap-lg) 0 var(--cds-gap-xs)">Los últimos cinco meses en cada estación</h3>
+  <p class="sub">La línea es el nivel de este año; la franja gris, dónde estuvo el río en 8 de cada 10 años para cada fecha; la línea punteada, el nivel típico. Cada estación tiene su propio cero, así que las alturas no se comparan entre estaciones.</p>
+  <div class="cuenca-grid" id="cuenca-grid" data-draw="cuenca-sm"></div>
+  </div>
+
+  <div id="sec-corto" class="corto" role="region" aria-labelledby="h-corto">
+  <h2 id="h-corto">Proyección experimental: los próximos 3 a 30 días</h2>
+  <p class="sub"><span class="tag">Experimental · no es un pronóstico oficial de la DMH</span><br>Un modelo de aprendizaje automático (LightGBM) aprendió de más de 120 años de datos diarios cómo suele moverse el río en Asunción según cuánto subió o bajó en los días anteriores, la época del año y cómo vienen las 9 estaciones de aguas arriba de la sección anterior. No ve la lluvia, así que no puede anticipar agua que todavía no llegó a ningún río. Es una tendencia estadística, no un modelo hidrológico. La proyección se emitió el 8/12 y queda fija: el nivel que publica la DMH después se dibuja encima, para ver si acierta. La franja clara muestra dónde quedó el nivel real alrededor de 8 de cada 10 veces cuando el modelo se probó en el pasado, sin conocer el futuro, en subidas rápidas como la actual.</p>
+  <div class="mapa-modos" id="corto-hz" role="group" aria-label="Horizonte de la proyección">
+    <button type="button" class="mmodo" data-h="3">3 días</button>
+    <button type="button" class="mmodo on" data-h="7">7 días</button>
+    <button type="button" class="mmodo" data-h="15">15 días</button>
+    <button type="button" class="mmodo" data-h="30">30 días</button>
+  </div>
+  <div class="card"><div class="chart" id="chart-corto" data-draw="corto"></div>
+    <div class="legend"><span><i class="sw" style="background:var(--color-warn)"></i>Nivel registrado (DMH), también después de emitida la proyección</span><span><i class="sw" data-draw="sw-c1" style="background-image:repeating-linear-gradient(90deg,currentColor 0 5px,transparent 5px 8px)"></i>Proyección del modelo</span><span><i class="sw" data-draw="sw-c2" style="height:10px;opacity:.4"></i>Rango central (la mitad de las veces)</span><span><i class="sw" data-draw="sw-c3" style="height:10px;opacity:.18"></i>Rango amplio (7 u 8 de cada 10 veces)</span></div>
+  </div>
+  <div class="tiles" id="corto-tiles" style="margin-top:var(--cds-gap-md)">
+    <div class="card tile"><div class="k">Nivel al emitir la proyección (8/12)</div><div class="v"><span data-draw="ct-ult">—</span> m</div></div>
+    <div class="card tile"><div class="k">Nivel proyectado al <span data-draw="ct-fecha">—</span></div><div class="v"><span data-draw="ct-proy">—</span> m</div></div>
+    <div class="card tile"><div class="k">Diferencia estimada</div><div class="v"><span data-draw="ct-dif">—</span> m</div></div>
+    <div class="card tile"><div class="k">Tendencia proyectada</div><div class="v" data-draw="ct-tend">—</div></div>
+    <div class="card tile"><div class="k">Error medio del modelo a este plazo, en subidas rápidas</div><div class="v">±<span data-draw="ct-err">—</span> m</div><div class="k">Suponer que el río se queda igual erró ±<span data-draw="ct-errp">—</span> m</div></div>
+    <div class="card tile"><div class="k">Probabilidad de estar sobre el nivel crítico (5,5 m) ese día</div><div class="v"><span data-draw="ct-probw">—</span> <span data-draw="ct-prob">—</span>%</div></div>
+  </div>
+  <p class="sub" id="corto-notas">La probabilidad sale de los errores que el modelo cometió en el pasado en subidas parecidas, y en la prueba desde 2005 fue realista: cuando decía en promedio 15%, el río terminó sobre 5,5 m alrededor del 16% de las veces. Se muestra entre 5% y 95% porque con estos datos no se puede afirmar una certeza total. No se muestra la probabilidad de llegar a 8 m (evacuación): desde 2005 no hubo ningún caso así en subidas rápidas para comprobar si el modelo acierta. La tendencia es "estable" si el cambio proyectado está entre −10 y +10 cm.</p>
+
+  <h3 id="h-corto-bt" style="font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:var(--cds-gap-lg) 0 var(--cds-gap-xs)">¿Cómo le fue al modelo en el pasado?</h3>
+  <p class="sub">Lo que el modelo habría dicho, sin conocer el futuro, con la anticipación elegida arriba, comparado con lo que realmente marcó el río desde 2019. Cada predicción se hizo con un modelo entrenado solo con datos anteriores a ese período.</p>
+  <div class="card"><div class="chart small" id="chart-corto-bt" data-draw="corto-bt"></div>
+    <div class="legend"><span><i class="sw" style="background:var(--color-fg)"></i>Nivel real</span><span><i class="sw" data-draw="sw-c4"></i>Lo que predijo el modelo</span></div>
+  </div>
+  <details id="corto-metodo"><summary>Cómo se eligió el modelo y cuánto se equivoca</summary>
+    <p>Validación temporal: el período 1980–2026 se dividió en bloques de 5 años y, para cada bloque, los modelos se entrenaron solo con datos anteriores. En una primera ronda LightGBM le ganó a suponer que el río se queda igual, a la climatología de la época y a una regresión lineal (que prolonga la tendencia y erra mucho en subidas rápidas). En la segunda, que muestra la tabla, se comparó LightGBM solo con Asunción contra LightGBM con 9 estaciones de aguas arriba (ANA, Brasil), y con el índice de El Niño (ONI de NOAA). Las estaciones de aguas arriba bajaron el error en subidas rápidas entre 7% y 14% a 7, 15 y 30 días; El Niño no agregó nada a este plazo, así que quedó afuera. En una tercera ronda se probó sumar el nivel aguas abajo (Pilar y el Paraná en Corrientes, para captar el efecto remanso): el error cambió menos de 2 cm en casi todos los casos, mejorando en algunos plazos y empeorando en otros, así que tampoco se incorporó. El remanso existe, pero a 3–30 días el nivel de Asunción ya lo refleja. Las cifras son en metros: MAE es el error medio, RMSE castiga más los errores grandes y el sesgo indica si el método tiende a quedarse corto (negativo) o pasarse (positivo).</p>
+    <div class="twrap" style="margin-top:var(--cds-gap-sm)">
+      <table>
+        <thead><tr><th>Situación del río</th><th>Días</th><th>Método</th><th>MAE (m)</th><th>RMSE (m)</th><th>Sesgo (m)</th><th>Fechas probadas</th></tr></thead>
+        <tbody data-draw="corto-met-tb"></tbody>
+      </table>
+    </div>
+  </details>
+  </div>
+
+  <h2 id="h-mapa">¿Qué zonas de Asunción quedan más cerca del agua?</h2>
+  <p class="sub">Tres formas de ver el mapa: <b>Elegir un nivel</b> pinta cada zona según cuántos metros le faltan al río para llegar ahí; <b>Tendencia</b> muestra hasta dónde llegaría el agua en los escenarios de la proyección de arriba; <b>Grandes crecidas</b> marca hasta dónde llegó el agua en 1905, 1919, 1982-83, 1988, 1992, 2015-16 y 2019, con los mismos colores del primer gráfico. La altura del terreno sale de un modelo satelital con celdas de 30 m, que mide la superficie con edificios y árboles: en zonas muy construidas el terreno real es más bajo de lo que muestra, y el mapa no considera defensas como la Costanera. Es una referencia, no un mapa oficial de riesgo. Mapa de fondo: © colaboradores de OpenStreetMap.</p>
+  <div class="mapa-modos" id="mapa-modos" role="tablist" aria-label="Qué mostrar en el mapa">
+    <button type="button" class="mmodo on" data-modo="nivel" role="tab">Elegir un nivel</button>
+    <button type="button" class="mmodo" data-modo="proy" role="tab">Tendencia: próximos meses</button>
+    <button type="button" class="mmodo" data-modo="hist" role="tab">Grandes crecidas históricas</button>
+  </div>
+  <div class="ctrl mapa-ctrl" id="mapa-ctrl">
+    <label for="niv-rio">Nivel del río en el puerto:</label>
+    <input type="range" id="niv-rio" min="0" max="10" step="0.1" aria-label="Nivel del río en el puerto de Asunción, en metros">
+    <b class="num" data-draw="niv-txt">—</b>
+    <button type="button" class="mbtn" data-nivel="hoy">Último dato</button>
+    <button type="button" class="mbtn" data-nivel="5.5">Crítico (5,5 m)</button>
+    <button type="button" class="mbtn" data-nivel="8">Evacuación (8 m)</button>
+    <button type="button" class="mbtn" data-nivel="9.01">Récord 1983 (9,01 m)</button>
+  </div>
+  <div class="ctrl" id="mapa-op-ctrl">
+    <label for="mapa-op">Transparencia de los colores:</label>
+    <input type="range" id="mapa-op" min="0" max="90" step="5" value="35" aria-label="Transparencia de los colores del mapa">
+  </div>
+  <div class="card">
+    <div class="mapa-wrap" id="mapa-asuncion">
+      <div class="mapa-pan" id="mapa-pan">
+        <div class="mapa-box" data-draw="mapa"></div>
+        <span class="mlab agua" style="left:36.6%;top:37.2%">● Puerto (hidrómetro)</span>
+      </div>
+      <div class="mapa-zoom" role="group" aria-label="Zoom del mapa">
+        <button type="button" class="mzbtn" data-zoom="in" aria-label="Acercar">+</button>
+        <button type="button" class="mzbtn" data-zoom="out" aria-label="Alejar">−</button>
+        <button type="button" class="mzbtn" data-zoom="reset" aria-label="Ver todo el mapa">⤢</button>
+      </div>
+      <span class="mnorte" aria-hidden="true">N<br>▲</span>
+      <span class="mescala" aria-hidden="true"><i></i>2 km</span>
+    </div>
+    <div class="mapa-ley-box">
+      <div class="mapa-ley" data-ley="nivel">
+        <b class="ley-tit">Metros sobre el río, con el nivel elegido</b>
+        <span><i class="sw sq" style="background:#2b6cb0"></i>Bajo el agua</span>
+        <span><i class="sw sq" style="background:#c0392b"></i>Menos de 1 m</span>
+        <span><i class="sw sq" style="background:#e67e22"></i>1 a 2 m</span>
+        <span><i class="sw sq" style="background:#f1c40f"></i>2 a 3 m</span>
+        <span><i class="sw sq" style="background:#f7e7a1"></i>3 a 4 m</span>
+        <span><i class="sw sq" style="background:transparent;border:1px solid var(--color-border-line)"></i>Más de 4 m (sin color)</span>
+      </div>
+      <div class="mapa-ley" data-ley="proy" hidden>
+        <b class="ley-tit">Hasta dónde llegaría el agua de aquí a agosto de 2027</b>
+        <span><i class="sw sq" style="background:#2b6cb0"></i>Agua con el último dato (<b class="num" data-draw="lp-0">—</b>)</span>
+        <span><i class="sw sq" style="background:#c0392b"></i>Escenario típico: el río llega a <b class="num" data-draw="lp-50">—</b></span>
+        <span><i class="sw sq" style="background:#e67e22"></i>Rango central, 1 de cada 4 años: <b class="num" data-draw="lp-75">—</b></span>
+        <span><i class="sw sq" style="background:#f1c40f"></i>Rango amplio, 1 de cada 10 años: <b class="num" data-draw="lp-90">—</b></span>
+      </div>
+      <div class="mapa-ley" data-ley="hist" hidden>
+        <b class="ley-tit">Hasta dónde llegó el agua en cada gran crecida (tocá una para rellenarla)</b>
+        <span><i class="sw sq" style="background:#2b6cb0"></i>Agua con el último dato</span>
+        <span class="hist-chips" data-draw="hist-chips"></span>
+        <span class="ley-nota">Las líneas de 1919 (7,74 m) y 1988 (7,75 m) casi coinciden.</span>
+      </div>
+    </div>
+  </div>
+
+  <h2 id="h-anual">La altura máxima que alcanzó el río cada año desde 1904</h2>
+  <p class="sub">Nivel máximo diario de cada año calendario. Las barras más oscuras pasaron el nivel crítico.</p>
+  <div class="card"><div class="chart small" id="chart-anual" data-draw="anual"></div></div>
+
+  <h2 id="h-tabla">Todas las crecidas desde 1904, de la más alta a la más baja</h2>
+  <p class="sub">Ordenadas por pico. "Subida 10 días" es cuánto subió el río en los 10 días previos al cruce: las subidas rápidas desde niveles bajos (como la actual) suelen ser pulsos de lluvia local.</p>
+  <div class="twrap" id="tabla-crecidas">
+    <table>
+      <thead><tr><th>Cruce de 4,5 m</th><th>Pico (m)</th><th>Fecha del pico</th><th>Días hasta el pico</th><th>Días sobre 4,5 m</th><th>Subida 10 días (m)</th><th>Nivel 60 días antes (m)</th></tr></thead>
+      <tbody data-draw="tabla"></tbody>
+    </table>
+  </div>
+
+  <h2 id="h-proy">¿Por qué importa El Niño para saber cuánto va a subir?</h2>
+  <p class="sub">Dos pruebas para elegir el método de proyección. La serie sola tiene poca memoria más allá de un mes; el contexto climático (El Niño) mueve mucho las probabilidades.</p>
+  <div class="grid2">
+    <div class="card" id="card-nino">
+      <p class="lead" style="font-size:var(--cds-font-size-caption);margin-bottom:var(--cds-gap-xs)">Pico entre diciembre y julio de cada temporada. Con El Niño el río pasó los 7 m en <span class="num dash-skeleton" data-draw="nino-p7">—</span>% de las temporadas, contra <span class="num dash-skeleton" data-draw="otros-p7">—</span>% en el resto.</p>
+      <div class="chart small" id="chart-nino" data-draw="nino"></div>
+    </div>
+    <div class="card" id="card-bt">
+      <p class="lead" style="font-size:var(--cds-font-size-caption);margin-bottom:var(--cds-gap-xs)">¿Alcanza con mirar cómo viene el río para adivinar cómo va a estar? Cuánto se equivocó, en promedio, cada forma de pronosticar en 3.523 fechas desde 1930. Elegí la situación:</p>
+      <div class="ctrl"><select class="dash-select" id="sel-bt" aria-label="Situación"><option value="todas las fechas">Todas las fechas</option><option value="subida rápida (>1 m en 10 días)">Subida rápida (&gt;1 m en 10 días)</option></select></div>
+      <div class="chart small" id="chart-bt" data-draw="bt"></div>
+    </div>
+  </div>
+
+  <h2 id="h-metodos">Formas de anticipar cuánto va a crecer el río</h2>
+  <div class="methods">
+    <div class="card"><span class="tag rec">Recomendado · 1 a 6 meses</span><h3>Ensamble de análogos condicionado</h3><p>Buscar las temporadas cuya trayectoria de los últimos 60 días, época del año y nivel se parecen a la actual, filtrar por El Niño, y usar lo que pasó después como abanico de escenarios (percentiles 10–50–90). Fácil de explicar y da probabilidades, no un solo número.</p></div>
+    <div class="card"><span class="tag rec">Recomendado · 1 a 4 semanas</span><h3>Tránsito desde estaciones aguas arriba</h3><p>El agua que llega a Asunción pasa antes por Bahía Negra, Vallemí y Concepción, con días o semanas de retraso. Una regresión con esos niveles es la forma más precisa de proyectar el corto plazo. La DMH publica esas estaciones en la misma página.</p></div>
+    <div class="card"><span class="tag">Complemento</span><h3>Probabilidad de superar umbrales</h3><p>Una regresión por cuantiles o logística con nivel actual, subida reciente, mes y El Niño, que responde "¿qué probabilidad hay de pasar 5,5 m, 7 m u 8 m antes de julio?".</p></div>
+    <div class="card"><span class="tag">Descartado como único método</span><h3>Modelos de serie de tiempo pura (ARIMA, Prophet)</h3><p>Proyectan la estacionalidad media y no capturan que una crecida depende de lluvias que todavía no cayeron. La prueba de al lado muestra que, más allá de 30 días, la serie sola casi no mejora a "quedarse igual".</p></div>
+  </div>
+
+  <details id="notas"><summary>Fuente y método</summary>
+  <p>Niveles diarios del Puerto de Asunción publicados por la Dirección de Meteorología e Hidrología (DMH-DINAC), estación 2000086218, del 1 de enero de 1904 a hoy; 34 días sin dato se interpolan en los gráficos. Umbrales de la Municipalidad de Asunción y la DMH: alerta amarilla 4,5 m, nivel crítico 5,5 m (desde el que se activa el protocolo de emergencia; el color de alerta que se usa a ese nivel varía según la fuente), evacuación o desastre 8 m. Años de El Niño (de agosto a julio) según Trenberth (1997) en la lista del CPTEC/INPE hasta 2015-16, y NOAA para 2018-19, 2023-24 y 2026-27; una crecida cuenta como "con El Niño" si su cruce de 4,5 m o su pico cayó en uno de esos períodos. La prueba de error usa análogos por forma de los últimos 60 días, ±30 días de época del año y nivel, excluyendo el mismo año.</p></details>
+</div>
+
+<script src="dash-shim.js"></script>
+<script src="core.js"></script>
+<script src="charts.js"></script>
+<script src="corto.js"></script>
+<script src="cuenca.js"></script>
+</body>
+</html>

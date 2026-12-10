@@ -1,0 +1,5 @@
+horizonte_dias,fecha_final,ultimo_nivel_m,nivel_proyectado_m,diferencia_m,tendencia,rango_amplio_min_m,rango_amplio_max_m,cobertura_rango_amplio_prueba,error_medio_m,error_persistencia_m,error_modelo_anterior_m,prob_sobre_5_5_pct,n_errores
+3,2026-12-11,5.5,5.89,0.39,creciente,5.75,6.14,0.83,0.09,0.267,0.098,100,465
+7,2026-12-15,5.5,6.23,0.73,creciente,5.81,6.77,0.78,0.222,0.501,0.257,100,462
+15,2026-12-23,5.5,6.38,0.88,creciente,5.24,7.52,0.82,0.535,0.768,0.573,91,458
+30,2027-01-07,5.5,5.45,-0.05,estable,4.11,7.46,0.82,0.771,0.929,0.857,49,459

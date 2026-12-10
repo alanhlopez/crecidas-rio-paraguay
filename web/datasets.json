@@ -1,0 +1,18 @@
+{
+  "tray": "trayectorias.csv",
+  "crecidas": "crecidas.csv",
+  "anual": "anual.csv",
+  "analogos": "analogos.csv",
+  "proy": "proyeccion.json",
+  "bandas": "bandas_todas.csv",
+  "temporadas": "temporadas.csv",
+  "calibracion": "calibracion.csv",
+  "backtest": "backtest.csv",
+  "corto": "corto_proyeccion.json",
+  "corto_ind": "corto_indicadores.csv",
+  "corto_met": "corto_metricas.csv",
+  "corto_bt": "corto_prueba.csv",
+  "cuenca": "cuenca_estado.csv",
+  "cuenca_series": "cuenca_series.csv",
+  "terreno": "terreno_asuncion.json"
+}

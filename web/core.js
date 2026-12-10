@@ -1,0 +1,80 @@
+window.RP = (function(){
+  const loc = d3.formatLocale({decimal:",",thousands:".",grouping:[3],currency:["₲",""]});
+  const TH = {am:4.5, cr:5.5, ev:8.0};
+  const f2 = loc.format(",.2f"), f1 = loc.format(",.1f"), f0 = loc.format(",.0f");
+  const fdate = d3.utcFormat("%d/%m/%Y");
+  const fdateLong = (s)=>{const d=new Date(s+"T00:00:00Z");const m=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];return d.getUTCDate()+" de "+m[d.getUTCMonth()]+" de "+d.getUTCFullYear();};
+  const NOW = "2026 (actual)";
+  const HL = ["1905","1919","1982-83","1988","1992","2015-16","2019"];
+  const hlColor = (k) => dash.colors[HL.indexOf(k) % dash.colors.length];
+  return {loc,TH,f2,f1,f0,fdate,fdateLong,NOW,HL,hlColor};
+})();
+
+dash.calc('actual', {
+  title: 'Crecida actual: nivel, subida y distancia al crítico',
+  description: 'Último dato de la crecida 2026, subida contra 10 días antes, nivel 60 días antes y distancia al nivel crítico de 5,5 m.',
+  inputs: ['tray','crecidas'],
+  fn: (tray, crecidas) => {
+    const r = tray.filter(d => d.crecida === '2026 (actual)').map(d => ({dia:+d.dia, fecha:d.fecha, nivel:+d.nivel_m})).sort((a,b)=>a.dia-b.dia);
+    if (!r.length) return [];
+    const last = r[r.length-1];
+    const prev = r.find(d => d.dia === last.dia - 10);
+    const ev = crecidas.find(d => d.estado === 'en curso');
+    return [{fecha: last.fecha, nivel_m: last.nivel, subida_10d_m: prev ? Math.round((last.nivel-prev.nivel)*100)/100 : null,
+             nivel_60d_antes_m: ev ? +ev.nivel_60_dias_antes_m : null, falta_critico_m: Math.round((5.5-last.nivel)*100)/100}];
+  }
+});
+dash.calc('resumen_crecidas', {
+  title: 'Cantidad de crecidas sobre 4,5 m',
+  description: 'Cuenta de episodios en la tabla de crecidas, incluida la actual.',
+  inputs: ['crecidas'],
+  fn: (crecidas) => [{n_crecidas: crecidas.length}]
+});
+dash.calc('prob', {
+  title: 'Años parecidos que superaron cada umbral',
+  description: 'De los 15 años análogos, cuántos superaron 5,5 m, 6 m, 7 m y 8 m en los 240 días siguientes (ajustados al nivel de hoy).',
+  inputs: ['analogos'],
+  fn: (analogos) => {
+    const n = analogos.length, c = k => analogos.filter(a => String(a[k]).toLowerCase() === 'true').length;
+    const g = u => analogos.filter(a => +a.pico_ajustado_240d_m > u).length;
+    return [{n, sobre_5_5: c('supera_5_5'), sobre_6: g(6), sobre_7: c('supera_7'), sobre_8: c('supera_8')}];
+  }
+});
+dash.calc('nino_stats', {
+  title: 'Picos dic–jul según El Niño',
+  description: 'Por grupo de temporadas: cantidad, pico promedio y porcentaje que pasó 5,5 m y 7 m.',
+  inputs: ['temporadas'],
+  fn: (temporadas) => ['sí','no'].map(g => {
+    const s = temporadas.filter(d => d.el_nino === g).map(d => +d.pico_dic_jul_m);
+    return {el_nino: g, temporadas: s.length, pico_promedio_m: Math.round(d3.mean(s)*100)/100,
+            pct_sobre_5_5m: Math.round(100*s.filter(v=>v>5.5).length/s.length), pct_sobre_7m: Math.round(100*s.filter(v=>v>7).length/s.length)};
+  })
+});
+
+(function(){
+  const {f2,f0,TH,fdateLong} = window.RP;
+  const setTxt = (el, id, field, fmt) => {
+    const a = dash.data(id);
+    if (a.status === 'loading') { el.textContent = '—'; return; }
+    el.classList.remove('dash-skeleton');
+    if (a.status !== 'ok' || !a.data || !a.data.length || a.data[0][field] == null) { el.textContent = '—'; return; }
+    el.textContent = fmt(a.data[0][field]);
+  };
+  dash.draw('th-am', el => { el.textContent = f2(TH.am); });
+  dash.draw('th-cr', el => { el.textContent = f2(TH.cr); });
+  for (const n of ['hoy-nivel','t-nivel']) dash.draw(n, el => setTxt(el,'actual','nivel_m',f2));
+  for (const n of ['hoy-sube10','t-sube']) dash.draw(n, el => setTxt(el,'actual','subida_10d_m',v=>(v>0?'+':'')+f2(v)));
+  dash.draw('t-base', el => setTxt(el,'actual','nivel_60d_antes_m',f2));
+  dash.draw('hoy-falta', el => setTxt(el,'actual','falta_critico_m', v => +v > 0 ? 'Está a '+f2(+v)+' m del nivel crítico ('+f2(TH.cr)+' m).' : 'Llegó al nivel crítico ('+f2(TH.cr)+' m)'+(+v < 0 ? ' y lo supera por '+f2(-v)+' m.' : '.')));
+  dash.draw('hoy-fecha', el => setTxt(el,'actual','fecha',fdateLong));
+  dash.draw('t-n', el => setTxt(el,'resumen_crecidas','n_crecidas',f0));
+  const pick = (el, g) => {
+    const a = dash.data('nino_stats');
+    if (a.status === 'loading') { el.textContent='—'; return; }
+    el.classList.remove('dash-skeleton');
+    const r = a.status==='ok' && a.data ? a.data.find(d=>d.el_nino===g) : null;
+    el.textContent = r ? f0(r.pct_sobre_7m) : '—';
+  };
+  dash.draw('nino-p7', el => pick(el,'sí'));
+  dash.draw('otros-p7', el => pick(el,'no'));
+})();
