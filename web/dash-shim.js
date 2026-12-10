@@ -33,7 +33,8 @@
     colors: PALETTE,
     data(id) { return reg.calcs[id] ? calcVal(id) : (reg.data[id] || { status: 'loading', data: [] }); },
     calc(id, spec) { reg.calcs[id] = spec; },
-    draw(name, spec) { reg.draws[name] = spec; renderOne(name); },
+    // dash.draw(name, fn) registra y dibuja; dash.draw(name) sin función vuelve a dibujar (lo usan los botones)
+    draw(name, spec) { if (spec !== undefined) reg.draws[name] = spec; if (reg.draws[name]) renderOne(name); },
     onData(fn) { fn(); },
     params() { return {}; }, setParams() {}, resetParams() {}, refresh() {}
   };

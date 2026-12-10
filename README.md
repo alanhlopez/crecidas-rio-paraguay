@@ -6,6 +6,39 @@ Dashboard de datos públicos sobre las crecidas del río Paraguay en Asunción (
 
 Análisis de datos hecho por no especialistas. No reemplaza los avisos de la DMH, la SEN ni la Municipalidad.
 
+## Cómo funciona
+
+### Cada cuánto se actualiza
+
+El workflow `actualizar` (`.github/workflows/actualizar.yml`) corre en GitHub 9 veces por día, cada 2 horas: 6:17, 8:17, 10:17, 12:17, 14:17, 16:17, 18:17, 20:17 y 22:17 de Paraguay. Son muchas corridas porque la DMH no publica a horario fijo. Cada corrida:
+
+1. **Descarga.** DMH: Asunción y otras 10 estaciones de Paraguay, revisando los últimos 7 días por si hubo correcciones. ANA: las 9 estaciones de Brasil que usa el modelo, solo días completos (hora de Brasil), también revisando 7 días.
+2. **Recalcula.** Crecidas y crecida en curso, trayectorias, máximos anuales, escenarios por años parecidos y estado de la cuenca (percentil de cada estación contra todos los años).
+3. **Proyección congelada del 8/12/2026** (la publicada en X): solo se le agrega el nivel real de cada día; nunca se modifica.
+4. **Proyección diaria.** Cuando llega un dato nuevo de Asunción, emite una sola proyección para esa fecha en `data/forecasts/AAAA-MM-DD.json`, con la máquina y las versiones con que se calculó; nunca se sobrescribe. Compara las proyecciones guardadas contra lo que pasó a 1, 3, 7, 15 y 30 días (tabla "¿cuánto está acertando?").
+5. **Textos.** Pone las fechas de actualización y comprueba que sigan siendo ciertas las 8 frases de `web/index.html` que dependen de los datos (`data-afirma`, condiciones en `pipeline/estado.py`).
+6. **Publicación.** Hace commit solo si cambió algo. Al terminar bien, el workflow `pages` publica `web/` en GitHub Pages (GitHub puede tardar hasta ~10 minutos más en mostrar los datos nuevos).
+
+### Si algo falla
+
+- **Una fuente no responde:** se sigue con los datos anteriores, queda un aviso en la corrida y se reintenta 2 horas después.
+- **La cadena falla:** no se publica nada, la página queda como estaba y GitHub avisa por mail.
+- **Una frase deja de ser cierta:** la página la marca "(dato a revisar)" y se abre un *issue* en el repo (llega por mail). Hay que reescribirla a mano.
+- **Una estación de Brasil viene atrasada:** la página lo dice debajo de la proyección diaria.
+
+### Lo que no se actualiza solo (a propósito)
+
+- El backtest, las bandas y la calibración se corren a mano, solo si se cambia el método, y mostrando el antes y el después (ver "Archivos estáticos").
+- El modelo se reentrena cada día con los datos nuevos, pero con el mismo método y la misma configuración. Cambiar el método requiere backtest.
+- El workflow `reemitir` (manual) recalcula la proyección de una fecha pasada para comprobar que sale igual; no reemplaza nada publicado.
+- Las proyecciones se emiten siempre en GitHub (Linux): el modelo da resultados distintos según la plataforma y las versiones de las librerías (hasta ~20 cm a 15 días). La del 10/12/2026 se emitió en una Mac.
+
+### Detalles
+
+- Si cambiás un `.js` o el CSS, subí el número `?v=` en `index.html` para que los navegadores no sigan usando la versión vieja.
+- Si corrés la cadena en una Mac, no subas la diferencia de 1 cm en `cuenca_series.csv`: es redondeo de la plataforma; vale la versión que calcula GitHub.
+- GitHub apaga los workflows programados si el repo pasa 60 días sin actividad; mientras la DMH publique, los commits automáticos lo evitan.
+
 ## Estructura
 
 ```
@@ -17,7 +50,9 @@ data/processed/         Salidas de la cadena (crecidas, trayectorias, análogos,
 scripts/pipeline/       Cadena de datos (ver orden abajo); rutas en rutas.py
 scripts/modelo/         Modelo experimental LightGBM (v1, v2 = elegido + emitir_v2.py, v3 = prueba del remanso, descartada)
 scripts/notebook/       Registro de lo que se corrió (notebook.ipynb, log.md)
+data/forecasts/         Una proyección por día (nunca se borra ni se sobrescribe)
 web/                    Página estática (d3) + dash-shim.js + datasets.json + web/data/
+.github/workflows/      actualizar (cada 2 h), pages (publicación), reemitir y probar-fuentes (manuales)
 docs/                   Notas de las fuentes
 ```
 
@@ -35,7 +70,7 @@ uv pip install --python .venv/bin/python -r requirements.txt -e .
 .venv/bin/python -m pipeline.actualizar
 ```
 
-Corre, en orden: `corrientes` (extiende Corrientes con Itá Corá + Humaitá) → `ev` (`eventos.csv`) → `prep` (`trayectorias.csv`, `crecidas.csv` con `estado` y `el_nino`, `anual.csv`) → `build_proy` (`analogos.csv`, `proyeccion.json`) → `cuenca` (`cuenca_estado.csv`, `cuenca_series.csv`) → `corto` (completa `observado` en la proyección congelada) → copia a `web/data/` los archivos que pide `web/datasets.json`.
+Descarga (`descargar_dmh`, `descargar_ana`; se saltea con `--sin-descarga`) y después corre, en orden: `corrientes` (extiende Corrientes con Itá Corá + Humaitá) → `ev` (`eventos.csv`) → `prep` (`trayectorias.csv`, `crecidas.csv` con `estado` y `el_nino`, `anual.csv`) → `build_proy` (`analogos.csv`, `proyeccion.json`) → `cuenca` (`cuenca_estado.csv`, `cuenca_series.csv`) → `corto` (completa `observado` en la proyección congelada) → `modelo.registrar` (proyección del día en `data/forecasts/`, `registro_eval.csv`, `registro_resumen.csv`, `corto_ultima.json`) → `estado` (`estado.json`, `afirmaciones.csv`) → copia a `web/data/` los archivos que pide `web/datasets.json`.
 
 **Proyección experimental congelada.** `data/processed/corto_proyeccion.json` (y `corto_indicadores.csv`) se emitieron el 8/12/2026 con datos hasta ese día y no se recalculan: la cadena solo completa `observado`. `python -m modelo.emitir_v2 --hasta AAAA-MM-DD --salida CARPETA` reemite la proyección con los datos hasta una fecha (celda 11 del notebook pasada a script).
 
