@@ -1,78 +1,169 @@
-dash.calc('corto_prob', {
-  title: 'Probabilidad mostrada de estar sobre 5,5 m',
-  description: 'Probabilidad del modelo experimental de estar sobre el nivel crítico al final de cada horizonte, acotada entre 5% y 95%.',
-  inputs: ['corto_ind'],
-  fn: (corto_ind) => corto_ind.map(r => { const p = +r.prob_sobre_5_5_pct;
-    return {horizonte_dias: +r.horizonte_dias, prob_mostrada: Math.min(95, Math.max(5, p)), acotada: p >= 95 ? 'más de' : (p <= 5 ? 'menos de' : '')}; })
-});
+// corto.js — sección "Proyección experimental": una sola vista con selector entre
+//   'diaria' → la última proyección del registro diario (corto_ultima.json, dataset corto_hoy)
+//   '8-12'   → la publicada el 8/12 (corto_proyeccion.json, dataset corto; congelada, con el nivel real encima)
+// La vista va en el hash (#proyeccion=diaria | #proyeccion=8-12). El plazo (3/7/15/30) se comparte entre vistas.
 (function(){
-  const {f2, TH} = window.RP;
+  const {f2, f0, TH, dm} = window.RP;
   const fd = (s)=>{const [y,m,d]=s.split('-');return d+'/'+m+'/'+y;};
   const fdc = (s)=>{const [y,m,d]=s.split('-');return d+'/'+m;};
+  const num = v => (v===null || v===undefined || v==='') ? null : +v;
+  const filas = a => a.status === 'ok' ? (Array.isArray(a.data) ? a.data : (a.data && a.data.rows) || []) : [];
+
+  // Parámetros de cada vista: fuente de datos, indicadores y si se dibuja el nivel real después de la emisión
+  const VISTAS = {
+    'diaria': { id: 'corto_hoy', ind: a => (a.json && a.json.indicadores) || [], seguimiento: false },
+    '8-12':   { id: 'corto', ind: () => filas(dash.data('corto_ind')), seguimiento: true },
+  };
+  const leerHash = () => { const m = /(?:^#|&)proyeccion=([^&]+)/.exec(location.hash); const v = m && decodeURIComponent(m[1]); return v && VISTAS[v] ? v : null; };
   window.__hz = window.__hz || 7;
-  const NAMES = ['corto','corto-hoy','corto-bt','ct-ult','ct-fecha','ct-proy','ct-dif','ct-tend','ct-err','ct-errp','ct-prob','ct-probw'];
-  document.querySelectorAll('#corto-hz .mmodo').forEach(b => b.addEventListener('click', () => {
-    window.__hz = +b.dataset.h;
-    document.querySelectorAll('#corto-hz .mmodo').forEach(o => { const on = +o.dataset.h === window.__hz; o.classList.toggle('on', on); o.setAttribute('aria-pressed', on ? 'true' : 'false'); });
-    for (const n of NAMES) dash.draw(n);
-  }));
+  window.__vista = leerHash() || 'diaria';
+
+  const NAMES = ['corto','corto-bt','corto-vista-txt','corto-ley-obs','corto-resumen-812','ct-emi','ct-ult','ct-fecha','ct-proy','ct-dif','ct-tend','ct-err','ct-errp','ct-prob','ct-probw'];
+  const marcar = () => {
+    document.querySelectorAll('#corto-hz .mmodo').forEach(o => { const on = +o.dataset.h === window.__hz; o.classList.toggle('on', on); o.setAttribute('aria-pressed', String(on)); });
+    document.querySelectorAll('#corto-vista .mmodo').forEach(o => { const on = o.dataset.vista === window.__vista; o.classList.toggle('on', on); o.setAttribute('aria-pressed', String(on)); });
+  };
+  const redibujar = () => { marcar(); for (const n of NAMES) dash.draw(n); };
+  const ponerVista = (v, enHash) => {
+    if (!VISTAS[v]) return; window.__vista = v;
+    if (enHash) history.replaceState(null, '', '#proyeccion=' + v);
+    redibujar();
+  };
+  document.querySelectorAll('#corto-hz .mmodo').forEach(b => b.addEventListener('click', () => { window.__hz = +b.dataset.h; redibujar(); }));
+  document.querySelectorAll('#corto-vista .mmodo').forEach(b => b.addEventListener('click', () => ponerVista(b.dataset.vista, true)));
+  window.addEventListener('hashchange', () => { const v = leerHash(); if (v && v !== window.__vista) ponerVista(v, false); });
+  marcar();
+
   for (const n of ['sw-c1','sw-c4']) dash.draw(n, el => { el.style.color = dash.colors[0]; el.style.backgroundColor = n === 'sw-c4' ? dash.colors[0] : ''; });
   for (const n of ['sw-c2','sw-c3']) dash.draw(n, el => { el.style.background = dash.colors[0]; });
 
-  const indRow = (id) => { const a = dash.data(id); if (a.status !== 'ok' || !Array.isArray(a.data)) return {a, r:null};
-    return {a, r: a.data.find(d => +d.horizonte_dias === window.__hz) || null}; };
-  const tile = (name, id, field, fmt) => dash.draw(name, el => {
-    const {a, r} = indRow(id); el.dataset.where = 'horizonte_dias=' + window.__hz;
-    if (a.status === 'loading') { el.textContent = '—'; return; }
-    el.textContent = r && r[field] != null && r[field] !== '' ? fmt(r[field]) : '—';
-  });
-  tile('ct-ult', 'corto_ind', 'ultimo_nivel_m', v => f2(+v));
-  tile('ct-proy', 'corto_ind', 'nivel_proyectado_m', v => f2(+v));
-  tile('ct-dif', 'corto_ind', 'diferencia_m', v => (+v > 0 ? '+' : '') + f2(+v));
-  tile('ct-tend', 'corto_ind', 'tendencia', v => String(v).charAt(0).toUpperCase() + String(v).slice(1));
-  tile('ct-err', 'corto_ind', 'error_medio_m', v => f2(+v));
-  tile('ct-errp', 'corto_ind', 'error_persistencia_m', v => f2(+v));
-  tile('ct-prob', 'corto_prob', 'prob_mostrada', v => window.RP.f0(+v));
-  dash.draw('ct-probw', el => { const {r} = indRow('corto_prob'); el.textContent = r && r.acotada ? r.acotada : ''; });
-  dash.draw('ct-fecha', el => { const {r} = indRow('corto_ind'); el.textContent = r ? fdc(r.fecha_final) : '—'; });
-
-  // Mismo gráfico para la proyección publicada (congelada, dataset 'corto') y la del registro diario ('corto_hoy').
-  const dibujarProy = (el, id) => {
-    const a = dash.data(id);
-    el.querySelectorAll('svg,.tip,.err').forEach(n=>n.remove());
-    if (a.status === 'loading') { el.textContent=''; return; }
-    if (a.status === 'error') { el.textContent=''; const p=document.createElement('p'); p.className='err'; p.textContent='No se pudo cargar la proyección experimental.'; el.append(p); return; }
-    const R = Array.isArray(a.data) ? a.data : (a.data && a.data.rows) || [];
-    if (a.status !== 'ok' || !R.length) { el.textContent='—'; return; }
-    el.textContent='';
-    const hz = window.__hz, num = v => (v===null || v===undefined || v==='') ? null : +v;
+  // Filas de una proyección recortadas al plazo elegido (60 días antes de la emisión hasta el plazo)
+  const prep = (id, hz) => {
+    const a = dash.data(id), R = filas(a);
+    if (!R.length) return { a, rows: [], obs: [], fut: [] };
     const rows = R.map(d=>({t:new Date(d.fecha+'T00:00:00Z'), f:d.fecha, dia:+d.dia, o:num(d.observado), p:num(d.prediccion), p05:num(d.p05), p20:num(d.p20), p80:num(d.p80), p95:num(d.p95)}))
       .filter(d => d.dia >= -60 && d.dia <= hz);
-    const obs = rows.filter(d=>d.o!==null), fut = rows.filter(d=>d.dia>=0 && d.p!==null);
+    return { a, rows, obs: rows.filter(d=>d.o!==null), fut: rows.filter(d=>d.dia>=0 && d.p!==null) };
+  };
+  const emision = id => { const r = filas(dash.data(id)).find(d => +d.dia === 0); return r ? { f: r.fecha, o: num(r.observado) } : null; };
+  // Misma escala Y en las dos vistas para el plazo elegido (unión de ambas), así el gráfico no salta al cambiar de vista.
+  // Si la vista congelada tiene nivel real posterior a la emisión, el techo deja al menos ESPACIO px sobre ese punto
+  // para su etiqueta (se calcula igual para las dos vistas, con el alto del gráfico).
+  const ESPACIO = 64;
+  const dominioY = (hz, alto) => {
+    let lo = Infinity, hi = TH.cr + 0.3;
+    for (const v of Object.values(VISTAS)) { const P = prep(v.id, hz); if (!P.rows.length) continue;
+      lo = Math.min(lo, d3.min(P.obs, d=>d.o) ?? Infinity, d3.min(P.fut, d=>d.p05) ?? Infinity);
+      hi = Math.max(hi, d3.max(P.fut, d=>d.p95) ?? -Infinity, d3.max(P.obs, d=>d.o) ?? -Infinity); }
+    lo = Math.floor(lo); let top = Math.ceil(hi + 0.2);
+    const ult = prep(VISTAS['8-12'].id, hz).obs.filter(d => d.dia > 0).pop();
+    if (ult) while (top < ult.o + 10 && (top - ult.o) / (top - lo) * alto < ESPACIO) top++;
+    return [lo, top];
+  };
+
+  // Indicadores (recuadros) de la vista y el plazo elegidos
+  const indRow = () => { const v = VISTAS[window.__vista], a = dash.data(v.id);
+    return { a, r: v.ind(a).find(d => +d.horizonte_dias === window.__hz) || null }; };
+  const tile = (name, field, fmt) => dash.draw(name, el => {
+    const {a, r} = indRow();
+    el.textContent = a.status === 'ok' && r && r[field] != null && r[field] !== '' ? fmt(r[field]) : '—';
+  });
+  const probMostrada = p => Math.min(95, Math.max(5, +p));
+  tile('ct-ult', 'ultimo_nivel_m', v => f2(+v));
+  tile('ct-proy', 'nivel_proyectado_m', v => f2(+v));
+  tile('ct-dif', 'diferencia_m', v => (+v > 0 ? '+' : '') + f2(+v));
+  tile('ct-tend', 'tendencia', v => String(v).charAt(0).toUpperCase() + String(v).slice(1));
+  tile('ct-err', 'error_medio_m', v => f2(+v));
+  tile('ct-errp', 'error_persistencia_m', v => f2(+v));
+  tile('ct-prob', 'prob_sobre_5_5_pct', v => f0(probMostrada(v)));
+  dash.draw('ct-probw', el => { const {r} = indRow(); const p = r ? +r.prob_sobre_5_5_pct : null;
+    el.textContent = p === null ? '' : p >= 95 ? 'más de' : p <= 5 ? 'menos de' : ''; });
+  dash.draw('ct-fecha', el => { const {r} = indRow(); el.textContent = r ? fdc(r.fecha_final) : '—'; });
+  dash.draw('ct-emi', el => { const e = emision(VISTAS[window.__vista].id); el.textContent = e ? dm(e.f) : '—'; });
+
+  // Texto de la vista: con qué datos se emitió
+  dash.draw('corto-vista-txt', el => {
+    const v = window.__vista, a = dash.data(VISTAS[v].id), e = emision(VISTAS[v].id);
+    if (a.status === 'loading') { el.textContent = '—'; return; }
+    if (!e) { el.textContent = v === 'diaria' ? 'Todavía no hay ninguna proyección diaria guardada. Se emite una cada vez que la DMH publica un dato nuevo de Asunción.' : 'No se pudo cargar la proyección publicada.'; return; }
+    if (v === '8-12') { el.textContent = 'Emitida el ' + dm(e.f) + ' con ' + f2(e.o) + ' m y no se recalcula: el nivel real que publica la DMH después se dibuja encima, para ver si acierta.'; return; }
+    const atr = (a.meta || []).find(x => x.label === 'Estaciones atrasadas');
+    el.replaceChildren('Emitida con datos al ', Object.assign(document.createElement('b'), {textContent: dm(e.f) + ' (' + f2(e.o) + ' m)'}),
+      '. El mismo modelo, sin cambios, se corre de nuevo cada vez que la DMH publica un dato nuevo de Asunción; cada proyección queda guardada tal como salió y no se corrige después.' +
+      (atr ? ' Las estaciones de Brasil (ANA) entran con su último día completo: ' + atr.value + '.' : ''));
+  });
+  dash.draw('corto-ley-obs', el => { el.textContent = window.__vista === '8-12' ? 'Nivel registrado (DMH), también después de emitida la proyección' : 'Nivel registrado (DMH) hasta el día de emisión'; });
+
+  // En la vista diaria: cómo va la del 8/12 a la fecha (último día con dato real), con enlace a esa vista
+  dash.draw('corto-resumen-812', el => {
+    if (window.__vista !== 'diaria') { el.hidden = true; return; }
+    const R = filas(dash.data('corto')), e = emision('corto');
+    const u = R.filter(d => +d.dia > 0 && num(d.observado) !== null && num(d.prediccion) !== null).pop();
+    if (!e) { el.hidden = true; return; }
+    el.hidden = false;
+    const ir = Object.assign(document.createElement('a'), {href: '#proyeccion=8-12', textContent: 'Ver el seguimiento de la del ' + dm(e.f) + ' →'});
+    if (!u) { el.replaceChildren('La proyección publicada el ' + dm(e.f) + ' todavía no tiene ningún día con dato real para comparar. ', ir); return; }
+    const o = +u.observado, p = +u.prediccion, cm = Math.round((o - p) * 100);
+    const dif = cm === 0 ? 'lo mismo que lo proyectado' : Math.abs(cm) + ' cm ' + (cm > 0 ? 'por encima' : 'por debajo') + ' de lo proyectado';
+    el.replaceChildren('La proyección publicada el ' + dm(e.f) + ' daba ' + f2(p) + ' m para el ' + dm(u.fecha) + '; el río marcó ' + f2(o) + ' m, ' + dif + '. ', ir);
+  });
+
+  // Un solo gráfico para las dos vistas: cambia la fuente, la fecha de emisión y si dibuja el real posterior
+  let yaDesplazado = false;
+  const dibujarProy = (el, cfg) => {
+    const hz = window.__hz, P = prep(cfg.id, hz), a = P.a;
+    el.querySelectorAll('svg,.tip,.err').forEach(n=>n.remove());
+    if (a.status === 'loading') { el.textContent=''; return; }
+    if (!P.fut.length || !P.obs.length) { el.textContent=''; const q=document.createElement('p'); const falta = cfg.id === 'corto_hoy' && a.status !== 'loading';
+      q.className = falta ? 'sub' : 'err';
+      q.textContent = falta ? 'Todavía no hay una proyección diaria guardada para mostrar.' : 'No se pudo cargar la proyección experimental.'; el.append(q); return; }
+    el.textContent='';
+    const {rows, obs, fut} = P;
     const W = Math.max(300, el.clientWidth), H = Math.max(320, Math.min(440, W*0.52));
     const m = {t:16, r:70, b:30, l:40};
     const x = d3.scaleUtc().domain(d3.extent(rows, d=>d.t)).range([m.l, W-m.r]);
-    const lo = Math.min(d3.min(obs,d=>d.o), d3.min(fut,d=>d.p05)), hi = Math.max(TH.cr+0.3, d3.max(fut,d=>d.p95), d3.max(obs,d=>d.o));
-    const y = d3.scaleLinear().domain([Math.floor(lo), Math.ceil(hi+0.2)]).range([H-m.b, m.t]);
+    const y = d3.scaleLinear().domain(dominioY(hz, H-m.t-m.b)).range([H-m.b, m.t]);
     const svg = d3.select(el).append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('height',H).attr('role','img')
-      .attr('aria-label','Nivel del río registrado en los últimos 60 días y proyección experimental del modelo con su franja de error hasta '+hz+' días');
+      .attr('aria-label',(cfg.seguimiento ? 'Proyección publicada el '+dm(rows.find(d=>d.dia===0).f)+', con el nivel real registrado después; ' : 'Última proyección diaria; ')+'nivel del río en los últimos 60 días y proyección experimental del modelo con su franja de error hasta '+hz+' días');
     svg.append('g').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(x).ticks(W<500?4:7).tickFormat(d3.utcFormat('%d/%m'))).call(g=>g.select('.domain').attr('stroke','var(--cds-chart-axis)'));
     svg.append('g').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(7).tickSize(-(W-m.l-m.r)).tickFormat(d=>d+' m')).call(g=>g.select('.domain').remove()).call(g=>g.selectAll('line').attr('stroke','var(--cds-chart-grid)'));
     [[TH.am,'alerta amarilla'],[TH.cr,'crítico'],[TH.ev,'evacuación']].filter(([v])=>v>=y.domain()[0] && v<=y.domain()[1]).forEach(([v,l])=>{
       svg.append('line').attr('x1',m.l).attr('x2',W-m.r).attr('y1',y(v)).attr('y2',y(v)).attr('stroke','var(--cds-chart-reference)').attr('stroke-dasharray','4 4');
-      svg.append('text').attr('x',m.l+4).attr('y',y(v)-4).text(l+' '+f2(v)+' m'); });
+      svg.append('text').attr('class','obst').attr('x',m.l+4).attr('y',y(v)-4).text(l+' '+f2(v)+' m'); });
     const c0 = dash.colors[0];
     svg.append('path').attr('d', d3.area().x(d=>x(d.t)).y0(d=>y(d.p05)).y1(d=>y(d.p95))(fut)).style('fill',c0).attr('opacity',0.18);
     svg.append('path').attr('d', d3.area().x(d=>x(d.t)).y0(d=>y(d.p20)).y1(d=>y(d.p80))(fut)).style('fill',c0).attr('opacity',0.4);
     svg.append('path').attr('d', d3.line().x(d=>x(d.t)).y(d=>y(d.p))(fut)).attr('fill','none').style('stroke',c0).attr('stroke-width',2.5).attr('stroke-dasharray','7 5');
-    svg.append('path').attr('d', d3.line().defined(d=>d.o!==null).x(d=>x(d.t)).y(d=>y(d.o))(rows)).attr('fill','none').style('stroke','var(--color-warn)').attr('stroke-width',3);
-    const em = rows.find(d=>d.dia===0) || obs[obs.length-1], hoy = obs[obs.length-1];
+    const obsDib = cfg.seguimiento ? rows : rows.filter(d => d.dia <= 0);
+    svg.append('path').attr('d', d3.line().defined(d=>d.o!==null).x(d=>x(d.t)).y(d=>y(d.o))(obsDib)).attr('fill','none').style('stroke','var(--color-warn)').attr('stroke-width',3);
+    const em = rows.find(d=>d.dia===0) || obs[obs.length-1];
+    const hoy = cfg.seguimiento ? obs[obs.length-1] : (obs.filter(d=>d.dia<=0).pop() || em);
     svg.append('line').attr('x1',x(em.t)).attr('x2',x(em.t)).attr('y1',m.t).attr('y2',H-m.b).style('stroke','var(--color-fg-muted)').attr('stroke-dasharray','2 3');
-    svg.append('text').attr('x',x(em.t)-4).attr('y',m.t+10).attr('text-anchor','end').text('proyección emitida el '+fdc(em.f)+' ('+f2(em.o)+' m)');
+    svg.append('text').attr('class','halo obst').attr('x',x(em.t)-4).attr('y',m.t+10).attr('text-anchor','end').text(W < 560 ? 'emitida '+dm(em.f) : 'proyección emitida el '+dm(em.f)+' ('+f2(em.o)+' m)');
     svg.append('circle').attr('cx',x(hoy.t)).attr('cy',y(hoy.o)).attr('r',4).style('fill','var(--color-warn)');
-    if (hoy.dia > 0) { const pr = rows.find(d=>d.dia===hoy.dia);
-      svg.append('text').attr('x',x(hoy.t)-8).attr('y',y(hoy.o)-10).attr('text-anchor','end').style('fill','var(--color-warn)').style('font-weight','600')
-        .text('real '+fdc(hoy.f)+': '+f2(hoy.o)+' m'+(pr && pr.p!=null ? ' · proyectado '+f2(pr.p)+' m' : '')); }
+    if (cfg.seguimiento && hoy.dia > 0) {
+      // Etiqueta del último real: arriba a la izquierda del punto, por encima de la franja y de la línea, con línea guía
+      const pr = rows.find(d=>d.dia===hoy.dia), px = x(hoy.t), py = y(hoy.o), lx = px - 14;
+      const g = svg.append('g');
+      const t = g.append('text').attr('class','halo').attr('x',lx).attr('text-anchor','end').style('fill','var(--color-warn)').style('font-weight','600');
+      t.append('tspan').attr('x',lx).text('real '+fdc(hoy.f)+': '+f2(hoy.o)+' m');
+      if (pr && pr.p!=null) t.append('tspan').attr('x',lx).attr('dy','1.2em').text('proyectado '+f2(pr.p)+' m');
+      // Lo más alto de la franja y de la línea en todo el ancho que ocupa el texto (y un poco a la derecha del punto)
+      const bb = t.node().getBBox(), x0 = lx - bb.width - 6, x1 = px + 10;
+      const techo = d3.min(rows.filter(d => x(d.t) >= x0 && x(d.t) <= x1), d => Math.min(d.p95!=null ? y(d.p95) : Infinity, d.o!=null ? y(d.o) : Infinity)) ?? py;
+      // Primero 20 px sobre la franja y la línea; si choca con el texto de un umbral o de la emisión, va justo debajo de ese
+      // texto (si sigue quedando sobre la franja) o justo arriba
+      const tope = Math.min(py, techo), obst = svg.selectAll('text.obst').nodes().map(n => n.getBBox());
+      const choca = b => obst.find(o => o.x < lx && o.x + o.width > lx - bb.width && o.y < b && o.y + o.height > b - bb.height);
+      let base = tope - 20;
+      for (let i = 0, o; i < 4 && (o = choca(base)); i++) {
+        const abajo = o.y + o.height + bb.height + 3, arriba = o.y - 3;
+        base = (abajo <= tope - 6 && !choca(abajo)) ? abajo : arriba;
+      }
+      base = Math.max(base, m.t + bb.height);
+      t.attr('transform', `translate(0,${base - bb.height - bb.y})`);
+      g.insert('path','text').attr('d', `M${px},${py-5} L${px},${base-4} L${lx+4},${base-4}`).attr('fill','none').style('stroke','var(--color-warn)').attr('stroke-width',1);
+    }
     const fin = fut[fut.length-1];
     svg.append('circle').attr('cx',x(fin.t)).attr('cy',y(fin.p)).attr('r',4).style('fill',c0);
     svg.append('text').attr('x',x(fin.t)+6).attr('y',y(fin.p)+4).style('fill','var(--color-fg)').style('font-weight','600').text(f2(fin.p)+' m');
@@ -83,19 +174,21 @@ dash.calc('corto_prob', {
     svg.append('rect').attr('x',m.l).attr('y',m.t).attr('width',W-m.l-m.r).attr('height',H-m.t-m.b).attr('fill','transparent')
       .on('pointermove', ev => {
         const [px] = d3.pointer(ev); const r = rows[bis(rows, x.invert(px))]; if (!r) return;
+        const o = (cfg.seguimiento || r.dia <= 0) ? r.o : null;
         rule.style('display',null).attr('x1',x(r.t)).attr('x2',x(r.t));
         tip.style('display',null).selectAll('*').remove();
         tip.append('b').text(fd(r.f));
-        if (r.o!==null) tip.append('div').text('Registrado: '+f2(r.o)+' m');
+        if (o!==null) tip.append('div').text('Registrado: '+f2(o)+' m');
         if (r.dia>0) { tip.append('div').text('Proyección: '+f2(r.p)+' m'); tip.append('div').text('Rango central: '+f2(r.p20)+' a '+f2(r.p80)+' m'); tip.append('div').text('Rango amplio: '+f2(r.p05)+' a '+f2(r.p95)+' m');
-          if (r.o!==null) tip.append('div').text('Real menos proyectado: '+(r.o-r.p>0?'+':'')+f2(r.o-r.p)+' m'); }
+          if (o!==null) tip.append('div').text('Real menos proyectado: '+(o-r.p>0?'+':'')+f2(o-r.p)+' m'); }
         const tw = tip.node().offsetWidth; let lx = x(r.t)+12; if (lx+tw > W) lx = x(r.t)-tw-12;
         tip.style('left', Math.max(0,lx)+'px').style('top', m.t+'px');
       })
       .on('pointerleave', () => { tip.style('display','none'); rule.style('display','none'); });
+    // Link directo a una vista: llevar la sección a la pantalla una vez que la página terminó de dibujarse
+    if (!yaDesplazado && leerHash()) { yaDesplazado = true; setTimeout(() => document.getElementById('sec-corto').scrollIntoView(), 0); }
   };
-  dash.draw('corto', el => dibujarProy(el, 'corto'));
-  dash.draw('corto-hoy', el => dibujarProy(el, 'corto_hoy'));
+  dash.draw('corto', el => dibujarProy(el, VISTAS[window.__vista]));
 
   dash.draw('corto-bt', el => {
     const a = dash.data('corto_bt');

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<link rel="icon" href="data:,">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Crecidas del río Paraguay en Asunción</title>
@@ -40,6 +41,7 @@ body{margin:0;background:#faf9f6}
 .rp .chart{position:relative;min-height:380px}
 .rp .chart.small{min-height:260px}
 .rp .chart svg{display:block;width:100%;overflow:visible}
+.rp .chart text.halo{paint-order:stroke;stroke:var(--color-panel);stroke-width:4px;stroke-linejoin:round}
 .rp .chart text{font-size:var(--cds-font-size-caption);fill:var(--cds-text-secondary)}
 .rp .tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:6px 9px;font-size:var(--cds-font-size-caption);line-height:1.4;white-space:nowrap;z-index:5}
 .rp .tip b{color:var(--color-fg)}
@@ -81,6 +83,15 @@ body{margin:0;background:#faf9f6}
 .rp table{border-collapse:collapse;width:100%;font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
 .rp th,.rp td{padding:6px 10px;text-align:right;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
 .rp th:first-child,.rp td:first-child{text-align:left}
+.rp #eval-resumen th{white-space:normal;vertical-align:bottom;min-width:5.5em;line-height:1.3}
+.rp td.muted.largo{white-space:normal;text-align:left;min-width:14em}
+.rp .twrap::-webkit-scrollbar{height:8px;width:8px}
+.rp .twrap::-webkit-scrollbar-thumb{background:var(--color-border-line);border-radius:4px}
+.rp .desliza{display:none}
+@media (max-width:640px){.rp .desliza{display:block}.rp #chart-corto{min-height:320px}}
+@media (min-width:700px){.rp #corto-tiles{grid-template-columns:repeat(3,1fr)}}
+.rp .corto-sel{align-items:center}
+.rp .sel-k{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-right:2px}
 .rp th{position:sticky;top:0;background:var(--color-panel);font-weight:var(--cds-font-weight-medium)}
 .rp tr.now td{font-weight:var(--cds-font-weight-medium);color:var(--color-warn)}
 .rp .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:var(--cds-gap-md)}
@@ -162,37 +173,39 @@ body{margin:0;background:#faf9f6}
 
   <div id="sec-corto" class="corto" role="region" aria-labelledby="h-corto">
   <h2 id="h-corto">Proyección experimental: los próximos 3 a 30 días</h2>
-  <p class="sub"><span class="tag">Experimental · no es un pronóstico oficial de la DMH</span><br>Un modelo de aprendizaje automático (LightGBM) aprendió de más de 120 años de datos diarios cómo suele moverse el río en Asunción según cuánto subió o bajó en los días anteriores, la época del año y cómo vienen las 9 estaciones de aguas arriba de la sección anterior. No ve la lluvia, así que no puede anticipar agua que todavía no llegó a ningún río. Es una tendencia estadística, no un modelo hidrológico. La proyección se emitió el <span data-draw="corto-emision" data-source="corto">—</span> y queda fija: el nivel que publica la DMH después se dibuja encima, para ver si acierta. La franja clara muestra dónde quedó el nivel real alrededor de 8 de cada 10 veces cuando el modelo se probó en el pasado, sin conocer el futuro, en subidas rápidas como la actual.</p>
-  <div class="mapa-modos" id="corto-hz" role="group" aria-label="Horizonte de la proyección">
-    <button type="button" class="mmodo" data-h="3">3 días</button>
-    <button type="button" class="mmodo on" data-h="7">7 días</button>
-    <button type="button" class="mmodo" data-h="15">15 días</button>
-    <button type="button" class="mmodo" data-h="30">30 días</button>
+  <p class="sub"><span class="tag">Experimental · no es un pronóstico oficial de la DMH</span><br>Un modelo de aprendizaje automático (LightGBM) aprendió de más de 120 años de datos diarios cómo suele moverse el río en Asunción según cuánto subió o bajó en los días anteriores, la época del año y cómo vienen las 9 estaciones de aguas arriba de la sección anterior. No ve la lluvia, así que no puede anticipar agua que todavía no llegó a ningún río. Es una tendencia estadística, no un modelo hidrológico. La franja clara muestra dónde quedó el nivel real alrededor de 8 de cada 10 veces cuando el modelo se probó en el pasado, sin conocer el futuro, en subidas rápidas como la actual.</p>
+  <div class="mapa-modos corto-sel" id="corto-vista" role="group" aria-label="Qué proyección mostrar">
+    <button type="button" class="mmodo on" data-vista="diaria" aria-pressed="true">Última proyección (se actualiza cada día)</button>
+    <button type="button" class="mmodo" data-vista="8-12" aria-pressed="false">Seguimiento de la del <span data-draw="corto-emision">—</span></button>
   </div>
-  <div class="card"><div class="chart" id="chart-corto" data-draw="corto" data-source="corto"></div>
-    <div class="legend"><span><i class="sw" style="background:var(--color-warn)"></i>Nivel registrado (DMH), también después de emitida la proyección</span><span><i class="sw" data-draw="sw-c1" style="background-image:repeating-linear-gradient(90deg,currentColor 0 5px,transparent 5px 8px)"></i>Proyección del modelo</span><span><i class="sw" data-draw="sw-c2" style="height:10px;opacity:.4"></i>Rango central (la mitad de las veces)</span><span><i class="sw" data-draw="sw-c3" style="height:10px;opacity:.18"></i>Rango amplio (7 u 8 de cada 10 veces)</span></div>
+  <p class="sub" id="corto-vista-txt" data-draw="corto-vista-txt" aria-live="polite">—</p>
+  <div class="mapa-modos corto-sel" id="corto-hz" role="group" aria-label="Horizonte de la proyección">
+    <span class="sel-k">Plazo:</span>
+    <button type="button" class="mmodo" data-h="3" aria-pressed="false">3 días</button>
+    <button type="button" class="mmodo on" data-h="7" aria-pressed="true">7 días</button>
+    <button type="button" class="mmodo" data-h="15" aria-pressed="false">15 días</button>
+    <button type="button" class="mmodo" data-h="30" aria-pressed="false">30 días</button>
+  </div>
+  <div class="card"><div class="chart" id="chart-corto" data-draw="corto"></div>
+    <div class="legend"><span><i class="sw" style="background:var(--color-warn)"></i><span data-draw="corto-ley-obs">Nivel registrado (DMH)</span></span><span><i class="sw" data-draw="sw-c1" style="background-image:repeating-linear-gradient(90deg,currentColor 0 5px,transparent 5px 8px)"></i>Proyección del modelo</span><span><i class="sw" data-draw="sw-c2" style="height:10px;opacity:.4"></i>Rango central (la mitad de las veces)</span><span><i class="sw" data-draw="sw-c3" style="height:10px;opacity:.18"></i>Rango amplio (7 u 8 de cada 10 veces)</span></div>
+    <p class="sub" id="corto-resumen-812" data-draw="corto-resumen-812" style="margin:var(--cds-gap-sm) 0 0"></p>
   </div>
   <div class="tiles" id="corto-tiles" style="margin-top:var(--cds-gap-md)">
-    <div class="card tile"><div class="k">Nivel al emitir la proyección (<span data-draw="corto-emision" data-source="corto">—</span>)</div><div class="v"><span data-draw="ct-ult" data-source="corto_ind" data-field="ultimo_nivel_m" data-where="horizonte_dias=7">—</span> m</div></div>
-    <div class="card tile"><div class="k">Nivel proyectado al <span data-draw="ct-fecha">—</span></div><div class="v"><span data-draw="ct-proy" data-source="corto_ind" data-field="nivel_proyectado_m" data-where="horizonte_dias=7">—</span> m</div></div>
-    <div class="card tile"><div class="k">Diferencia estimada</div><div class="v"><span data-draw="ct-dif" data-source="corto_ind" data-field="diferencia_m" data-where="horizonte_dias=7">—</span> m</div></div>
-    <div class="card tile"><div class="k">Tendencia proyectada</div><div class="v" data-draw="ct-tend" data-source="corto_ind" data-field="tendencia" data-where="horizonte_dias=7">—</div></div>
-    <div class="card tile"><div class="k">Error medio del modelo a este plazo, en subidas rápidas</div><div class="v">±<span data-draw="ct-err" data-source="corto_ind" data-field="error_medio_m" data-where="horizonte_dias=7">—</span> m</div><div class="k">Suponer que el río se queda igual erró ±<span data-draw="ct-errp" data-source="corto_ind" data-field="error_persistencia_m" data-where="horizonte_dias=7">—</span> m</div></div>
-    <div class="card tile"><div class="k">Probabilidad de estar sobre el nivel crítico (5,5 m) ese día</div><div class="v"><span data-draw="ct-probw">—</span> <span data-draw="ct-prob" data-source="corto_prob" data-field="prob_mostrada" data-where="horizonte_dias=7">—</span>%</div></div>
+    <div class="card tile"><div class="k">Nivel al emitir la proyección (<span data-draw="ct-emi">—</span>)</div><div class="v"><span data-draw="ct-ult">—</span> m</div></div>
+    <div class="card tile"><div class="k">Nivel proyectado al <span data-draw="ct-fecha">—</span></div><div class="v"><span data-draw="ct-proy">—</span> m</div></div>
+    <div class="card tile"><div class="k">Diferencia estimada</div><div class="v"><span data-draw="ct-dif">—</span> m</div></div>
+    <div class="card tile"><div class="k">Tendencia proyectada</div><div class="v" data-draw="ct-tend">—</div></div>
+    <div class="card tile"><div class="k">Error medio del modelo a este plazo, en subidas rápidas</div><div class="v">±<span data-draw="ct-err">—</span> m</div><div class="k">Suponer que el río se queda igual erró ±<span data-draw="ct-errp">—</span> m</div></div>
+    <div class="card tile"><div class="k">Probabilidad de estar sobre el nivel crítico (5,5 m) ese día</div><div class="v"><span data-draw="ct-probw">—</span> <span data-draw="ct-prob">—</span>%</div></div>
   </div>
   <p class="sub" id="corto-notas">La probabilidad sale de los errores que el modelo cometió en el pasado en subidas parecidas, y en la prueba desde 2005 fue realista: cuando decía en promedio 15%, el río terminó sobre 5,5 m alrededor del 16% de las veces. Se muestra entre 5% y 95% porque con estos datos no se puede afirmar una certeza total. No se muestra la probabilidad de llegar a 8 m (evacuación): desde 2005 no hubo ningún caso así en subidas rápidas para comprobar si el modelo acierta. La tendencia es "estable" si el cambio proyectado está entre −10 y +10 cm.</p>
 
-  <h3 id="h-corto-hoy" style="font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:var(--cds-gap-lg) 0 var(--cds-gap-xs)">La misma proyección, actualizada cada día</h3>
-  <p class="sub"><span class="tag">Experimental · no es un pronóstico oficial de la DMH</span><br>El mismo modelo, sin cambios, se corre de nuevo cada vez que la DMH publica un dato nuevo de Asunción. Esta es la más reciente, emitida con datos al <b data-draw="hoy-emision" data-source="corto_hoy">—</b>. Cada una queda guardada tal como salió y no se corrige después. <span data-draw="hoy-atraso" data-source="corto_hoy"></span></p>
-  <div class="card"><div class="chart" id="chart-corto-hoy" data-draw="corto-hoy" data-source="corto_hoy"></div>
-    <div class="legend"><span><i class="sw" style="background:var(--color-warn)"></i>Nivel registrado (DMH)</span><span><i class="sw" data-draw="sw-c1" style="background-image:repeating-linear-gradient(90deg,currentColor 0 5px,transparent 5px 8px)"></i>Proyección del modelo</span><span><i class="sw" data-draw="sw-c2" style="height:10px;opacity:.4"></i>Rango central (la mitad de las veces)</span><span><i class="sw" data-draw="sw-c3" style="height:10px;opacity:.18"></i>Rango amplio (7 u 8 de cada 10 veces)</span></div>
-  </div>
-
   <h3 id="h-corto-eval" style="font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:var(--cds-gap-lg) 0 var(--cds-gap-xs)">¿Cuánto está acertando, en tiempo real?</h3>
   <p class="sub">Cada proyección guardada se compara con lo que después marcó el río, incluida la publicada el <span data-draw="corto-emision" data-source="corto">—</span>. Esta es la prueba real del modelo, pero todavía es chica: son pocas proyecciones, de una sola crecida, y las de días seguidos se parecen mucho entre sí, así que el error medio va a cambiar bastante hasta que se junten varias semanas. Como referencia se muestra el error que tuvo en la prueba con datos históricos (subidas rápidas desde 1980) y el de suponer que el río se queda igual. El sesgo positivo indica que el modelo se pasó y el negativo que se quedó corto.</p>
+  <p class="sub desliza">Deslizá la tabla hacia el costado para ver todas las columnas →</p>
   <div class="twrap" id="eval-resumen">
     <table data-source="corto_eval_res">
-      <thead><tr><th data-field="horizonte_dias">Plazo</th><th data-field="proyecciones_evaluadas">Proyecciones con resultado</th><th>Error medio del modelo, m (sesgo)</th><th>Error de suponer que se queda igual, m</th><th>Real dentro del rango central</th><th>Real dentro del rango amplio</th><th>Error en la prueba histórica, m</th></tr></thead>
+      <thead><tr><th data-field="horizonte_dias">Plazo</th><th>Proyecciones con resultado</th><th>Error medio del modelo, m (sesgo)</th><th>Error de suponer que se queda igual, m</th><th>Real dentro del rango central</th><th>Real dentro del rango amplio</th><th>Error en la prueba histórica, m</th></tr></thead>
       <tbody data-draw="eval-res-tb"></tbody>
     </table>
   </div>
@@ -321,12 +334,12 @@ body{margin:0;background:#faf9f6}
   <p>Niveles diarios del Puerto de Asunción publicados por la Dirección de Meteorología e Hidrología (DMH-DINAC), estación 2000086218, del 1 de enero de 1904 a hoy; <span data-draw="dias-sin-dato" data-source="estado" data-field="dias_sin_dato" data-row="0">—</span> días sin dato se interpolan en los gráficos. Umbrales de la Municipalidad de Asunción y la DMH: alerta amarilla 4,5 m, nivel crítico 5,5 m (desde el que se activa el protocolo de emergencia; el color de alerta que se usa a ese nivel varía según la fuente), evacuación o desastre 8 m. Años de El Niño (de agosto a julio) según Trenberth (1997) en la lista del CPTEC/INPE hasta 2015-16, y NOAA para 2018-19, 2023-24 y 2026-27; una crecida cuenta como "con El Niño" si su cruce de 4,5 m o su pico cayó en uno de esos períodos. La prueba de error usa análogos por forma de los últimos 60 días, ±30 días de época del año y nivel, excluyendo el mismo año.</p></details>
 </div>
 
-<script src="dash-shim.js?v=2026121003"></script>
-<script src="core.js?v=2026121003"></script>
-<script src="charts.js?v=2026121003"></script>
-<script src="corto.js?v=2026121003"></script>
-<script src="cuenca.js?v=2026121003"></script>
-<script src="registro.js?v=2026121003"></script>
-<script src="estado.js?v=2026121003"></script>
+<script src="dash-shim.js?v=2026121004"></script>
+<script src="core.js?v=2026121004"></script>
+<script src="charts.js?v=2026121004"></script>
+<script src="corto.js?v=2026121004"></script>
+<script src="cuenca.js?v=2026121004"></script>
+<script src="registro.js?v=2026121004"></script>
+<script src="estado.js?v=2026121004"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 // registro.js — proyección del registro diario (datos de corto_ultima.json) y su evaluación contra el nivel real
-// (registro_eval.csv, registro_resumen.csv). El gráfico lo dibuja corto.js ('corto-hoy').
+// (registro_eval.csv, registro_resumen.csv). El gráfico y los textos de emisión los dibuja corto.js (vista 'diaria').
 (function(){
   const {f2, f0} = window.RP;
   const fdc = (s)=>{const [y,m,d]=s.split('-');return (+d)+'/'+(+m);};
@@ -9,16 +9,6 @@
   const meta = a => a.meta || (a.data && a.data.meta) || [];
   const td = (tr, txt, cls) => { const c = document.createElement('td'); c.textContent = txt; if (cls) c.className = cls; tr.append(c); return c; };
 
-  // Texto con la fecha de emisión y las estaciones atrasadas de la proyección más reciente
-  dash.draw('hoy-emision', el => {
-    const e = filas(dash.data('corto_hoy')).find(r => +r.dia === 0);
-    el.textContent = e ? fdc(e.fecha) + ' (' + f2(+e.observado) + ' m)' : '—';
-  });
-  dash.draw('hoy-atraso', el => {
-    const m = meta(dash.data('corto_hoy')).find(x => x.label === 'Estaciones atrasadas');
-    el.textContent = m ? 'Las estaciones de Brasil (ANA) entran con su último día completo: ' + m.value + '.' : '';
-  });
-
   // Resumen: error medio acumulado por horizonte
   dash.draw('eval-res-tb', tb => {
     const a = dash.data('corto_eval_res');
@@ -26,8 +16,9 @@
     tb.replaceChildren(...a.data.map(r => {
       const tr = document.createElement('tr'), n = +r.proyecciones_evaluadas;
       td(tr, r.horizonte_dias + (+r.horizonte_dias === 1 ? ' día' : ' días'));
-      td(tr, f0(n) + (+r.proyecciones_pendientes ? ' (' + f0(+r.proyecciones_pendientes) + ' pendientes)' : ''));
-      if (!n) { const c = td(tr, 'Todavía no se cumplió ninguna proyección a este plazo'); c.colSpan = 5; c.className = 'muted'; }
+      const pend = +r.proyecciones_pendientes;
+      td(tr, f0(n) + (pend ? ' (' + f0(pend) + (pend === 1 ? ' pendiente)' : ' pendientes)') : ''));
+      if (!n) { const c = td(tr, 'Todavía no se cumplió ninguna proyección a este plazo'); c.colSpan = 4; c.className = 'muted largo'; }
       else {
         td(tr, '±' + f2(+r.error_medio_m) + ' (' + sg(+r.sesgo_m) + ')');
         td(tr, '±' + f2(+r.error_medio_persistencia_m));
