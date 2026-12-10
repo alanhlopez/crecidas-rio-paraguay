@@ -5,19 +5,17 @@
   const fdc = (s)=>{const [y,m,d]=s.split('-');return (+d)+'/'+(+m);};
   const num = v => (v===null || v===undefined || v==='') ? null : +v;
   const sg = v => (v>0?'+':'')+f2(v);
+  const filas = a => a.status === 'ok' ? (Array.isArray(a.data) ? a.data : (a.data && a.data.rows) || []) : [];
+  const meta = a => a.meta || (a.data && a.data.meta) || [];
   const td = (tr, txt, cls) => { const c = document.createElement('td'); c.textContent = txt; if (cls) c.className = cls; tr.append(c); return c; };
 
   // Texto con la fecha de emisión y las estaciones atrasadas de la proyección más reciente
   dash.draw('hoy-emision', el => {
-    const a = dash.data('corto_hoy');
-    if (a.status !== 'ok' || !a.data || !a.data.rows) { el.textContent = '—'; return; }
-    const e = a.data.rows.find(r => +r.dia === 0);
+    const e = filas(dash.data('corto_hoy')).find(r => +r.dia === 0);
     el.textContent = e ? fdc(e.fecha) + ' (' + f2(+e.observado) + ' m)' : '—';
   });
   dash.draw('hoy-atraso', el => {
-    const a = dash.data('corto_hoy');
-    if (a.status !== 'ok' || !a.data || !a.data.meta) { el.textContent = ''; return; }
-    const m = a.data.meta.find(x => x.label === 'Estaciones atrasadas');
+    const m = meta(dash.data('corto_hoy')).find(x => x.label === 'Estaciones atrasadas');
     el.textContent = m ? 'Las estaciones de Brasil (ANA) entran con su último día completo: ' + m.value + '.' : '';
   });
 

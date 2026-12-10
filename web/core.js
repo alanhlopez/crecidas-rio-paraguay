@@ -23,7 +23,7 @@ dash.calc('actual', {
     const last = r[r.length-1];
     const prev = r.find(d => d.dia === last.dia - 10);
     const ev = crecidas.find(d => d.estado === 'en curso');
-    return [{fecha: last.fecha, nivel_m: last.nivel, subida_10d_m: prev ? Math.round((last.nivel-prev.nivel)*100)/100 : null,
+    return [{fecha: last.fecha, nivel_m: last.nivel, subida_10d_m: prev ? Math.round((last.nivel-prev.nivel)*100)/100 : null, subida_10d_abs_m: prev ? Math.round(Math.abs(last.nivel-prev.nivel)*100)/100 : null,
              nivel_60d_antes_m: ev ? +ev.nivel_60_dias_antes_m : null, falta_critico_m: Math.round((5.5-last.nivel)*100)/100}];
   }
 });
@@ -67,7 +67,7 @@ dash.calc('nino_stats', {
   dash.draw('th-cr', el => { el.textContent = f2(TH.cr); });
   for (const n of ['hoy-nivel','t-nivel']) dash.draw(n, el => setTxt(el,'actual','nivel_m',f2));
   dash.draw('t-sube', el => setTxt(el,'actual','subida_10d_m',v=>(v>0?'+':'')+f2(v)));
-  dash.draw('hoy-sube10', el => setTxt(el,'actual','subida_10d_m',v=>f2(Math.abs(v))));
+  dash.draw('hoy-sube10', el => setTxt(el,'actual','subida_10d_abs_m',v=>f2(+v)));
   dash.draw('hoy-verbo', el => setTxt(el,'actual','subida_10d_m',v=>v<0?'bajó':'subió'));
   dash.draw('t-base', el => setTxt(el,'actual','nivel_60d_antes_m',f2));
   dash.draw('hoy-falta', el => setTxt(el,'actual','falta_critico_m', v => +v > 0 ? 'Está a '+f2(+v)+' m del nivel crítico ('+f2(TH.cr)+' m).' : 'Llegó al nivel crítico ('+f2(TH.cr)+' m)'+(+v < 0 ? ' y lo supera por '+f2(-v)+' m.' : '.')));

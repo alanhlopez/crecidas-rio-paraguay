@@ -18,5 +18,6 @@
   "corto_hoy": "corto_ultima.json",
   "corto_eval": "registro_eval.csv",
   "corto_eval_res": "registro_resumen.csv",
-  "estado": "estado.json"
+  "estado": "estado.json",
+  "afirmaciones": "afirmaciones.csv"
 }

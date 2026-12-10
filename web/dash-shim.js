@@ -45,7 +45,9 @@
         const r = await fetch('data/' + file, { cache: 'no-cache' });
         if (!r.ok) throw new Error('HTTP ' + r.status);
         const d = file.endsWith('.json') ? await r.json() : d3.csvParse(await r.text());
-        reg.data[id] = { status: 'ok', data: d, columns: d.columns };
+        // Como el tipo Dashboard de Claude: un JSON {rows, meta} llega como filas, con meta aparte
+        if (d && !Array.isArray(d) && Array.isArray(d.rows)) reg.data[id] = { status: 'ok', data: d.rows, meta: d.meta, columns: Object.keys(d.rows[0] || {}) };
+        else reg.data[id] = { status: 'ok', data: d, columns: d.columns };
       } catch (e) { reg.data[id] = { status: 'error', data: [], message: String(e) }; console.error('dataset', id, e); }
     }));
     document.querySelectorAll('.dash-skeleton').forEach(el => el.classList.remove('dash-skeleton'));

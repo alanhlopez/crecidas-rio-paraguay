@@ -57,9 +57,16 @@ def main():
     # La fecha de actualización cambia solo si cambió algo más (si no, cada corrida sin datos nuevos generaría un commit)
     previo = PROC / 'estado.json'
     if previo.exists():
-        p = json.load(open(previo)); sin_fecha = lambda d: {k: v for k, v in d.items() if not k.startswith('actualizado')}
-        if sin_fecha(p) == sin_fecha(out): out['actualizado_utc'], out['actualizado_texto'] = p['actualizado_utc'], p['actualizado_texto']
-    json.dump(out, open(previo, 'w'), ensure_ascii=False, indent=1)
+        p = json.load(open(previo)); p = p['rows'][0] if 'rows' in p else p
+        sin_fecha = lambda d: {k: v for k, v in d.items() if not k.startswith('actualizado') and k != 'afirmaciones'}
+        p_af = pd.read_csv(PROC / 'afirmaciones.csv').to_dict(orient='records') if (PROC / 'afirmaciones.csv').exists() else None
+        if sin_fecha(p) == sin_fecha(out) and p_af == out['afirmaciones']:
+            out['actualizado_utc'], out['actualizado_texto'] = p['actualizado_utc'], p['actualizado_texto']
+    # Formato {rows, meta}: el tipo Dashboard de Claude y dash-shim.js lo leen como una fila
+    fila = {k: v for k, v in out.items() if k != 'afirmaciones'}
+    json.dump({'rows': [fila], 'meta': [{'label': 'estado.py', 'value': open(__file__).read(), 'type': 'code', 'lang': 'python'}]},
+              open(previo, 'w'), ensure_ascii=False, indent=1)
+    pd.DataFrame(out['afirmaciones']).to_csv(PROC / 'afirmaciones.csv', index=False)
     malas = [a for a in out['afirmaciones'] if not a['ok']]
     for a in malas: print(f"AVISO: la frase '{a['id']}' de index.html dejó de ser cierta ({a['detalle']}). Hay que reescribirla.")
     if not malas: print(f'estado: {len(af)} frases verificadas, todas siguen siendo ciertas')
