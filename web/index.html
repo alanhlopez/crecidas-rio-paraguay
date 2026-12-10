@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Crecidas del río Paraguay en Asunción (1904–2026)</title>
-<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="vendor/d3.v7.9.0.min.js"></script>
 <style>
 /* Variables que en Claude daba el tipo de dashboard; acá se definen a mano */
 :root{--font-anthropic-sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--font-anthropic-serif:Georgia,"Times New Roman",serif;
@@ -87,6 +87,8 @@ body{margin:0;background:#faf9f6}
 .rp .methods h3{font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:0 0 6px}
 .rp .methods p{margin:0;font-size:var(--cds-font-size-caption);line-height:1.5;color:var(--color-fg-muted)}
 .rp .tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:99px;border:1px solid var(--color-border-line);margin-bottom:6px;color:var(--color-fg-muted)}
+.rp td.muted{color:var(--color-fg-muted)}
+.rp td.fuera{color:var(--color-bad);font-weight:600}
 .rp .tag.rec{border-color:var(--color-ok);color:var(--color-ok)}
 .rp details{margin-top:var(--cds-gap-lg);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);line-height:1.5}
 .rp .err{color:var(--color-bad);font-size:var(--cds-font-size-caption)}
@@ -176,6 +178,30 @@ body{margin:0;background:#faf9f6}
     <div class="card tile"><div class="k">Probabilidad de estar sobre el nivel crítico (5,5 m) ese día</div><div class="v"><span data-draw="ct-probw">—</span> <span data-draw="ct-prob">—</span>%</div></div>
   </div>
   <p class="sub" id="corto-notas">La probabilidad sale de los errores que el modelo cometió en el pasado en subidas parecidas, y en la prueba desde 2005 fue realista: cuando decía en promedio 15%, el río terminó sobre 5,5 m alrededor del 16% de las veces. Se muestra entre 5% y 95% porque con estos datos no se puede afirmar una certeza total. No se muestra la probabilidad de llegar a 8 m (evacuación): desde 2005 no hubo ningún caso así en subidas rápidas para comprobar si el modelo acierta. La tendencia es "estable" si el cambio proyectado está entre −10 y +10 cm.</p>
+
+  <h3 id="h-corto-hoy" style="font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:var(--cds-gap-lg) 0 var(--cds-gap-xs)">La misma proyección, actualizada cada día</h3>
+  <p class="sub"><span class="tag">Experimental · no es un pronóstico oficial de la DMH</span><br>El mismo modelo, sin cambios, se corre de nuevo cada vez que la DMH publica un dato nuevo de Asunción. Esta es la más reciente, emitida con datos al <b data-draw="hoy-emision">—</b>. Cada una queda guardada tal como salió y no se corrige después. <span data-draw="hoy-atraso"></span></p>
+  <div class="card"><div class="chart" id="chart-corto-hoy" data-draw="corto-hoy"></div>
+    <div class="legend"><span><i class="sw" style="background:var(--color-warn)"></i>Nivel registrado (DMH)</span><span><i class="sw" data-draw="sw-c1" style="background-image:repeating-linear-gradient(90deg,currentColor 0 5px,transparent 5px 8px)"></i>Proyección del modelo</span><span><i class="sw" data-draw="sw-c2" style="height:10px;opacity:.4"></i>Rango central (la mitad de las veces)</span><span><i class="sw" data-draw="sw-c3" style="height:10px;opacity:.18"></i>Rango amplio (7 u 8 de cada 10 veces)</span></div>
+  </div>
+
+  <h3 id="h-corto-eval" style="font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:var(--cds-gap-lg) 0 var(--cds-gap-xs)">¿Cuánto está acertando, en tiempo real?</h3>
+  <p class="sub">Cada proyección guardada se compara con lo que después marcó el río, incluida la publicada el 8/12. Esta es la prueba real del modelo, pero todavía es chica: son pocas proyecciones, de una sola crecida, y las de días seguidos se parecen mucho entre sí, así que el error medio va a cambiar bastante hasta que se junten varias semanas. Como referencia se muestra el error que tuvo en la prueba con datos históricos (subidas rápidas desde 1980) y el de suponer que el río se queda igual. El sesgo positivo indica que el modelo se pasó y el negativo que se quedó corto.</p>
+  <div class="twrap" id="eval-resumen">
+    <table>
+      <thead><tr><th>Plazo</th><th>Proyecciones con resultado</th><th>Error medio del modelo, m (sesgo)</th><th>Error de suponer que se queda igual, m</th><th>Real dentro del rango central</th><th>Real dentro del rango amplio</th><th>Error en la prueba histórica, m</th></tr></thead>
+      <tbody data-draw="eval-res-tb"></tbody>
+    </table>
+  </div>
+  <details id="eval-detalle" style="margin-top:var(--cds-gap-sm)"><summary>Ver cada proyección: lo proyectado a 3, 7 y 15 días y lo que pasó</summary>
+    <p class="sub" style="margin-top:var(--cds-gap-sm)">Entre paréntesis, en la columna del real: real menos proyectado. En rojo, cuando el real quedó fuera del rango central.</p>
+    <div class="twrap">
+      <table>
+        <thead><tr><th>Datos al</th><th>Nivel ese día (m)</th><th>A 3 días (m)</th><th>Real</th><th>A 7 días (m)</th><th>Real</th><th>A 15 días (m)</th><th>Real</th></tr></thead>
+        <tbody data-draw="eval-tb"></tbody>
+      </table>
+    </div>
+  </details>
 
   <h3 id="h-corto-bt" style="font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:var(--cds-gap-lg) 0 var(--cds-gap-xs)">¿Cómo le fue al modelo en el pasado?</h3>
   <p class="sub">Lo que el modelo habría dicho, sin conocer el futuro, con la anticipación elegida arriba, comparado con lo que realmente marcó el río desde 2019. Cada predicción se hizo con un modelo entrenado solo con datos anteriores a ese período.</p>
@@ -297,5 +323,6 @@ body{margin:0;background:#faf9f6}
 <script src="charts.js"></script>
 <script src="corto.js"></script>
 <script src="cuenca.js"></script>
+<script src="registro.js"></script>
 </body>
 </html>

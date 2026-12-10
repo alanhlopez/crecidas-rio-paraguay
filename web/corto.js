@@ -10,7 +10,7 @@ dash.calc('corto_prob', {
   const fd = (s)=>{const [y,m,d]=s.split('-');return d+'/'+m+'/'+y;};
   const fdc = (s)=>{const [y,m,d]=s.split('-');return d+'/'+m;};
   window.__hz = window.__hz || 7;
-  const NAMES = ['corto','corto-bt','ct-ult','ct-fecha','ct-proy','ct-dif','ct-tend','ct-err','ct-errp','ct-prob','ct-probw'];
+  const NAMES = ['corto','corto-hoy','corto-bt','ct-ult','ct-fecha','ct-proy','ct-dif','ct-tend','ct-err','ct-errp','ct-prob','ct-probw'];
   document.querySelectorAll('#corto-hz .mmodo').forEach(b => b.addEventListener('click', () => {
     window.__hz = +b.dataset.h;
     document.querySelectorAll('#corto-hz .mmodo').forEach(o => { const on = +o.dataset.h === window.__hz; o.classList.toggle('on', on); o.setAttribute('aria-pressed', on ? 'true' : 'false'); });
@@ -36,8 +36,9 @@ dash.calc('corto_prob', {
   dash.draw('ct-probw', el => { const {r} = indRow('corto_prob'); el.textContent = r && r.acotada ? r.acotada : ''; });
   dash.draw('ct-fecha', el => { const {r} = indRow('corto_ind'); el.textContent = r ? fdc(r.fecha_final) : '—'; });
 
-  dash.draw('corto', el => {
-    const a = dash.data('corto');
+  // Mismo gráfico para la proyección publicada (congelada, dataset 'corto') y la del registro diario ('corto_hoy').
+  const dibujarProy = (el, id) => {
+    const a = dash.data(id);
     el.querySelectorAll('svg,.tip,.err').forEach(n=>n.remove());
     if (a.status === 'loading') { el.textContent=''; return; }
     if (a.status === 'error') { el.textContent=''; const p=document.createElement('p'); p.className='err'; p.textContent='No se pudo cargar la proyección experimental.'; el.append(p); return; }
@@ -92,7 +93,9 @@ dash.calc('corto_prob', {
         tip.style('left', Math.max(0,lx)+'px').style('top', m.t+'px');
       })
       .on('pointerleave', () => { tip.style('display','none'); rule.style('display','none'); });
-  });
+  };
+  dash.draw('corto', el => dibujarProy(el, 'corto'));
+  dash.draw('corto-hoy', el => dibujarProy(el, 'corto_hoy'));
 
   dash.draw('corto-bt', el => {
     const a = dash.data('corto_bt');

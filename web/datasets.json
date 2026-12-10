@@ -14,5 +14,8 @@
   "corto_bt": "corto_prueba.csv",
   "cuenca": "cuenca_estado.csv",
   "cuenca_series": "cuenca_series.csv",
-  "terreno": "terreno_asuncion.json"
+  "terreno": "terreno_asuncion.json",
+  "corto_hoy": "corto_ultima.json",
+  "corto_eval": "registro_eval.csv",
+  "corto_eval_res": "registro_resumen.csv"
 }

@@ -1,7 +1,8 @@
 # actualizar.py — corre toda la cadena diaria y deja web/data/ al día.
-# Uso: python -m pipeline.actualizar
+# Uso: python -m pipeline.actualizar [--sin-descarga]
 #
-# Orden: corrientes → ev → prep → build_proy → cuenca → corto (observado de la proyección congelada) → copia a web/data/.
+# Orden: descargar_dmh → descargar_ana → corrientes → ev → prep → build_proy → cuenca → corto (observado de la proyección congelada)
+#        → modelo.registrar (proyección del día si hay dato nuevo de Asunción + evaluación) → copia a web/data/.
 # Los pasos se importan recién al ejecutarse porque proy.py lee los datos al importarse.
 # Archivos ESTÁTICOS (resultado de método; no se regeneran acá): backtest.csv, bandas_todas.csv, temporadas.csv, calibracion.csv,
 # bt_v2.csv, bt_v3.csv, corto_indicadores.csv, corto_metricas.csv, corto_prueba.csv, terreno_asuncion.json.
@@ -14,7 +15,9 @@ import time
 
 from pipeline.rutas import PROC, WEB, WEB_DATA
 
-PASOS = ['pipeline.corrientes', 'pipeline.ev', 'pipeline.prep', 'pipeline.build_proy', 'pipeline.cuenca', 'pipeline.corto']
+DESCARGAS = ['pipeline.descargar_dmh', 'pipeline.descargar_ana']
+PASOS = ['pipeline.corrientes', 'pipeline.ev', 'pipeline.prep', 'pipeline.build_proy', 'pipeline.cuenca', 'pipeline.corto',
+         'modelo.registrar']
 
 
 def copiar_web():
@@ -32,13 +35,21 @@ def copiar_web():
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.parse_args(argv)
+    ap.add_argument('--sin-descarga', action='store_true', help='no descargar: recalcular con los datos que ya hay')
+    a = ap.parse_args(argv)
+    fallas = []
+    if not a.sin_descarga:
+        for nombre in DESCARGAS:
+            r = importlib.import_module(nombre).main()
+            fallas += r['fallas']
     for nombre in PASOS:
         t = time.time()
         mod = importlib.import_module(nombre)
         mod.main()
         print(f'  [{nombre} {time.time() - t:.1f} s]')
     copiar_web()
+    if fallas:
+        print('AVISO: estaciones sin descargar: ' + ', '.join(fallas), file=sys.stderr)
 
 
 if __name__ == '__main__':
