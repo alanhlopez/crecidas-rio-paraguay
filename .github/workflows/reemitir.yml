@@ -1,0 +1,23 @@
+# Prueba de reproducibilidad: reemite la proyección v2 con los datos hasta una fecha y la deja como artefacto del run.
+# No modifica el repo.
+name: reemitir
+on:
+  workflow_dispatch:
+    inputs:
+      hasta:
+        description: 'Último dato a usar (AAAA-MM-DD)'
+        required: true
+        default: '2026-12-08'
+permissions:
+  contents: read
+jobs:
+  reemitir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13', cache: pip}
+      - run: pip install -r requirements.txt -e .
+      - run: python -m modelo.emitir_v2 --hasta "${{ inputs.hasta }}" --salida reemision
+      - uses: actions/upload-artifact@v4
+        with: {name: reemision, path: reemision}
