@@ -1,0 +1,6 @@
+# Python 3.13. En macOS, LightGBM necesita OpenMP: brew install libomp
+pandas==3.1.2
+numpy==2.5.5
+scikit-learn==1.10.0
+lightgbm==4.7.0
+requests==2.34.2

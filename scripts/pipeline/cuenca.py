@@ -1,12 +1,10 @@
 # cuenca.py — estado de 21 estaciones de la cuenca (últimas 2 semanas vs el mismo período de cada año)
 # y series de los últimos 150 días con la franja p10–p90 de años anteriores.
 # Salidas: data/processed/cuenca_estado.csv, data/processed/cuenca_series.csv
-# Uso: python scripts/pipeline/cuenca.py   (desde la raíz del proyecto)
-import glob
+# Uso: python -m pipeline.cuenca
 import numpy as np, pandas as pd
 
-EST, PAR, ASU = 'data/raw/estaciones', 'data/raw/parana', 'data/raw/asuncion/nivel_rio_asuncion_1904_2026.csv'
-G = lambda c: glob.glob(f'{EST}/{c}_*.csv')[0]
+from pipeline.rutas import ASU, PAR, PROC, estacion as G
 INFO = [  # archivo, código, estación, río, zona, orden aguas abajo
  (G('66010000'),'66010000','Barra do Bugres','Paraguay','Cabecera norte (Mato Grosso)',1),
  (G('66070004'),'66070004','Cáceres','Paraguay','Cabecera norte (Mato Grosso)',2),
@@ -22,13 +20,13 @@ INFO = [  # archivo, código, estación, río, zona, orden aguas abajo
  (G('67120000'),'67120000','Vallemí','Paraguay','Río Paraguay en Paraguay',12),
  (G('67400000'),'67400000','Concepción','Paraguay','Río Paraguay en Paraguay',13),
  (ASU,'2000086218','Asunción (DMH)','Paraguay','Asunción y aguas abajo',14),
- (f'{PAR}/DMH_Alberdi.csv','2000086254','Alberdi','Paraguay','Asunción y aguas abajo',15),
+ (PAR / 'DMH_Alberdi.csv','2000086254','Alberdi','Paraguay','Asunción y aguas abajo',15),
  (G('67900000'),'67900000','Pilar','Paraguay','Asunción y aguas abajo',16),
- (f'{PAR}/DMH_Humaita.csv','2000086252','Humaitá','Paraguay','Confluencia con el Paraná',17),
- (f'{PAR}/DMH_Ayolas.csv','2000086261','Ayolas','Paraná','Río Paraná',18),
- (f'{PAR}/DMH_Ita_Cora.csv','2000086288','Itá Corá','Paraná','Río Paraná',19),
- (f'{PAR}/DMH_Paso_de_Patria.csv','2000086258','Paso de Patria','Paraná','Río Paraná',20),
- (f'{PAR}/68100000_Corrientes_extendida.csv','68100000','Corrientes (Argentina)','Paraná','Confluencia con el Paraná',21)]
+ (PAR / 'DMH_Humaita.csv','2000086252','Humaitá','Paraguay','Confluencia con el Paraná',17),
+ (PAR / 'DMH_Ayolas.csv','2000086261','Ayolas','Paraná','Río Paraná',18),
+ (PAR / 'DMH_Ita_Cora.csv','2000086288','Itá Corá','Paraná','Río Paraná',19),
+ (PAR / 'DMH_Paso_de_Patria.csv','2000086258','Paso de Patria','Paraná','Río Paraná',20),
+ (PAR / '68100000_Corrientes_extendida.csv','68100000','Corrientes (Argentina)','Paraná','Confluencia con el Paraná',21)]
 
 def load(fn):
     d = pd.read_csv(fn, parse_dates=['fecha']).set_index('fecha')
@@ -52,7 +50,14 @@ def stats(s, name, code, rio, zona, orden):
                         nivel_m=None if np.isnan(s.get(t, np.nan)) else round(s[t]/100, 2),
                         p10_m=round(q[.1]/100, 2), mediana_m=round(q[.5]/100, 2), p90_m=round(q[.9]/100, 2)))
 
-for fn, code, name, rio, zona, orden in INFO: stats(load(fn), name, code, rio, zona, orden)
-E, S = pd.DataFrame(est), pd.DataFrame(ser)
-E.to_csv('data/processed/cuenca_estado.csv', index=False); S.to_csv('data/processed/cuenca_series.csv', index=False)
-print(E[['estacion', 'ultimo_dato', 'nivel_hoy_m', 'percentil', 'anios']].to_string(index=False))
+def main():
+    est.clear(); ser.clear()
+    for fn, code, name, rio, zona, orden in INFO: stats(load(fn), name, code, rio, zona, orden)
+    E, S = pd.DataFrame(est), pd.DataFrame(ser)
+    E.to_csv(PROC / 'cuenca_estado.csv', index=False); S.to_csv(PROC / 'cuenca_series.csv', index=False)
+    print(E[['estacion', 'ultimo_dato', 'nivel_hoy_m', 'percentil', 'anios']].to_string(index=False))
+    return E
+
+
+if __name__ == '__main__':
+    main()

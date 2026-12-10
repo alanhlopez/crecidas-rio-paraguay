@@ -1,5 +1,7 @@
+# ESTÁTICO: no forma parte de la cadena diaria (resultado de método, ver README).
+from pipeline.rutas import ASU, PROC
 import pandas as pd, numpy as np
-d=pd.read_csv('nivel_rio_asuncion_1904_2026.csv',parse_dates=['fecha']).set_index('fecha')['nivel_m'].asfreq('D').interpolate(limit=30)
+d=pd.read_csv(ASU,parse_dates=['fecha']).set_index('fecha')['nivel_m'].asfreq('D').interpolate(limit=30)
 v=d.values; idx=d.index; doy=idx.dayofyear.values; yr=idx.year.values
 H=[7,15,30,60,90,180]; L=60
 lags=np.arange(-L,1,5)
@@ -48,4 +50,4 @@ for sub,mask in [('todas las fechas',np.ones_like(fast,bool)),('subida rápida (
     for m,name in [('persist','Persistencia (queda igual)'),('clim','Persistencia + cambio estacional medio'),('analog','Análogos (12 años más parecidos)')]:
         for h in H:
             out.append(dict(situacion=sub,metodo=name,horizonte_dias=h,error_medio_m=round(float(np.mean(np.array(res[m][h])[mask])),2),n=int(mask.sum())))
-pd.DataFrame(out).to_csv('backtest.csv',index=False)
+pd.DataFrame(out).to_csv(PROC/'backtest.csv',index=False)

@@ -1,6 +1,8 @@
+# proy.py — análogos: temporadas con El Niño cuya trayectoria de 60 días (forma y nivel), en la misma época, se parece a la actual
 import pandas as pd, numpy as np, json
-from enso import is_nino
-d=pd.read_csv('nivel_rio_asuncion_1904_2026.csv',parse_dates=['fecha']).set_index('fecha')['nivel_m'].asfreq('D').interpolate(limit=30)
+from pipeline.enso import is_nino
+from pipeline.rutas import ASU
+d=pd.read_csv(ASU,parse_dates=['fecha']).set_index('fecha')['nivel_m'].asfreq('D').interpolate(limit=30)
 v=d.values; idx=d.index; doy=idx.dayofyear.values; yr=idx.year.values
 L=60; lags=np.arange(-L,1,5); HMAX=240; K=15
 def feats(t): return v[t+lags]

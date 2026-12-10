@@ -12,24 +12,32 @@ data/raw/estaciones/    Estaciones de la ANA (Brasil) y estaciones paraguayas (A
 data/raw/parana/        Estaciones DMH del Paraná y la confluencia + Corrientes extendida (ver docs/LEEME_parana.txt)
 data/raw/otros/         Ladário 1900–2026, índice ONI (NOAA)
 data/processed/         Salidas de la cadena (crecidas, trayectorias, análogos, cuenca, modelo, backtests)
-scripts/pipeline/       Cadena de datos (ver orden abajo)
-scripts/modelo/         Modelo experimental LightGBM (v1, v2 = elegido, v3 = prueba del remanso, descartada)
+scripts/pipeline/       Cadena de datos (ver orden abajo); rutas en rutas.py
+scripts/modelo/         Modelo experimental LightGBM (v1, v2 = elegido + emitir_v2.py, v3 = prueba del remanso, descartada)
 scripts/notebook/       Registro de lo que se corrió (notebook.ipynb, log.md)
 web/                    Página estática (d3) + dash-shim.js + datasets.json + web/data/
 docs/                   Notas de las fuentes
 ```
 
-## Cadena de actualización (hoy, manual)
+## Entorno
 
-Desde la raíz, con los scripts que esperan correr en su carpeta (`scripts/pipeline/` usa rutas relativas a `rio/` en la versión original: ver PROMPT_CLAUDE_CODE.md, tarea 1):
+```
+brew install libomp                      # solo macOS: OpenMP para LightGBM
+uv venv --python 3.13 .venv
+uv pip install --python .venv/bin/python -r requirements.txt -e .
+```
 
-1. Agregar el último dato de Asunción a `data/raw/asuncion/nivel_rio_asuncion_1904_2026.csv` y de las estaciones DMH a sus CSV.
-2. `corrientes.py`: extiende Corrientes con Itá Corá + Humaitá.
-3. `ev.py` → `eventos.csv`; `prep.py` → `trayectorias.csv`, `crecidas.csv`, `anual.csv`. Ojo: hay que volver a poner las columnas `estado` y `el_nino` (crecidas) y `el_nino` (trayectorias), que prep.py no genera.
-4. `build_proy.py` (con `proy.py`, `enso.py`) → `analogos.csv`, `proyeccion.json`.
-5. `cuenca.py` → `cuenca_estado.csv`, `cuenca_series.csv`.
-6. Proyección experimental: la del 8/12/2026 queda congelada en `corto_proyeccion.json`; a cada día nuevo se le completa `observado`.
-7. Copiar las salidas a `web/data/`.
+## Cadena de actualización
+
+```
+.venv/bin/python -m pipeline.actualizar
+```
+
+Corre, en orden: `corrientes` (extiende Corrientes con Itá Corá + Humaitá) → `ev` (`eventos.csv`) → `prep` (`trayectorias.csv`, `crecidas.csv` con `estado` y `el_nino`, `anual.csv`) → `build_proy` (`analogos.csv`, `proyeccion.json`) → `cuenca` (`cuenca_estado.csv`, `cuenca_series.csv`) → `corto` (completa `observado` en la proyección congelada) → copia a `web/data/` los archivos que pide `web/datasets.json`.
+
+**Proyección experimental congelada.** `data/processed/corto_proyeccion.json` (y `corto_indicadores.csv`) se emitieron el 8/12/2026 con datos hasta ese día y no se recalculan: la cadena solo completa `observado`. `python -m modelo.emitir_v2 --hasta AAAA-MM-DD --salida CARPETA` reemite la proyección con los datos hasta una fecha (celda 11 del notebook pasada a script).
+
+**Archivos estáticos** (resultado de una prueba de método; no se regeneran en la cadena diaria): `bt_v2.csv`, `bt_v3.csv` (backtests del modelo: `python -m modelo.proy_corto_v2`, ~6 min), `corto_metricas.csv`, `corto_prueba.csv`, `backtest.csv` (`pipeline/bt.py`), `bandas_todas.csv` y `temporadas.csv` (`pipeline/bands.py`), `calibracion.csv`, `terreno_asuncion.json` (`pipeline/build_mapa.py`, necesita el DEM). `anio_actual.csv` y `envolvente.csv` no los usa la página.
 
 ## Ver la página
 
