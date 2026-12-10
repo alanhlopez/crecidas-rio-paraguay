@@ -2,6 +2,8 @@
 
 Dashboard de datos públicos sobre las crecidas del río Paraguay en Asunción (1904–hoy): comparación con grandes crecidas, efecto de El Niño, escenarios por años parecidos, estado de la cuenca (Mato Grosso → confluencia con el Paraná), proyección experimental a 3–30 días y mapa de zonas bajas.
 
+**Link:** https://alanhlopez.github.io/crecidas-rio-paraguay/ — se publica sola después de cada corrida de `actualizar` (cada 2 horas, de 6 a 22 h de Paraguay), vía `.github/workflows/pages.yml`.
+
 Análisis de datos hecho por no especialistas. No reemplaza los avisos de la DMH, la SEN ni la Municipalidad.
 
 ## Estructura
