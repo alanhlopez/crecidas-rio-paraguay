@@ -1,0 +1,22 @@
+# Prueba manual: ¿la DMH y la ANA responden desde los servidores de GitHub? (Actions → probar-fuentes → Run workflow)
+name: probar-fuentes
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: DMH (Asunción, página 1)
+        run: |
+          curl -sS -m 60 -o dmh.html -w "HTTP %{http_code} · %{size_download} bytes · %{time_total} s\n" \
+            -A "Mozilla/5.0 (compatible; crecidas-rio-paraguay/1.0; datos publicos)" \
+            "https://www.meteorologia.gov.py/nivel-rio/vermas_convencional.php?code=2000086218&page=1" || echo "DMH: sin respuesta"
+          echo "Filas con fecha y nivel: $(grep -o '<span>[0-9-]*</span></td><td[^>]*><span>[^<]*' dmh.html | wc -l)"
+          grep -o '<span>[0-9-]*</span></td><td[^>]*><span>[^<]*' dmh.html | head -3 | sed 's/<[^>]*>/ /g' || true
+      - name: ANA (Ladário, últimos 2 días)
+        run: |
+          INI=$(date -u -d '2 days ago' +%d/%m/%Y); FIN=$(date -u +%d/%m/%Y)
+          curl -sS -m 240 -o ana.xml -w "HTTP %{http_code} · %{size_download} bytes · %{time_total} s\n" \
+            "https://telemetriaws1.ana.gov.br/ServiceANA.asmx/DadosHidrometeorologicos?codEstacao=66825000&dataInicio=$INI&dataFim=$FIN" || echo "ANA: sin respuesta"
+          echo "Lecturas: $(grep -c '<DadosHidrometereologicos ' ana.xml || true)"
