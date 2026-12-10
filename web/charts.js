@@ -148,7 +148,7 @@
         tip.append('b').text('Día '+dx);
         for (const k of ['sí','no']) { const r = (G.get(k)||[]).find(d=>d.x===dx); if (!r) continue;
           tip.append('div').text((k==='sí'?'Con El Niño':'Sin El Niño')+': típico '+f2(r.avg)+' m · 8 de 10 entre '+f2(r.min)+' y '+f2(r.max)+' m'); }
-        const c = now.find(d=>d.x===dx); if (c) tip.append('div').text('2026: '+f2(c.y)+' m');
+        const c = now.find(d=>d.x===dx); if (c) tip.append('div').text(window.RP.NOW.replace(' (actual)','')+': '+f2(c.y)+' m');
         const tw = tip.node().offsetWidth; let lx = x(dx)+12; if (lx+tw > W) lx = x(dx)-tw-12;
         tip.style('left', Math.max(0,lx)+'px').style('top', m.t+'px');
       })
@@ -203,7 +203,7 @@
     const y = d3.scaleLinear().domain([Math.min(0, d3.min(fut,d=>d.p10), d3.min(obs,d=>d.o)), Math.max(9, d3.max(fut,d=>d.p90))]).nice().range([H-m.b, m.t]);
     const mes = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
     const svg = d3.select(el).append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('height',H).attr('role','img')
-      .attr('aria-label','Nivel observado de los últimos dos meses y rango de escenarios hasta agosto de 2027 según los 15 años más parecidos con El Niño');
+      .attr('aria-label','Nivel observado de los últimos dos meses y rango de escenarios hasta '+window.RP.mesAnio(rows[rows.length-1].f)+' según los 15 años más parecidos con El Niño');
     svg.append('g').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(x).ticks(d3.utcMonth.every(W<500?2:1)).tickFormat(d=>mes[d.getUTCMonth()]+(d.getUTCMonth()===0?' '+d.getUTCFullYear():''))).call(g=>g.select('.domain').attr('stroke','var(--cds-chart-axis)'));
     svg.append('g').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(8).tickSize(-(W-m.l-m.r)).tickFormat(d=>d+' m')).call(g=>g.select('.domain').remove()).call(g=>g.selectAll('line').attr('stroke','var(--cds-chart-grid)'));
     [[TH.am,'alerta amarilla'],[TH.cr,'crítico'],[TH.ev,'evacuación']].forEach(([v,l])=>{ svg.append('line').attr('x1',m.l).attr('x2',W-m.r).attr('y1',y(v)).attr('y2',y(v)).attr('stroke','var(--cds-chart-reference)').attr('stroke-dasharray','4 4');
@@ -367,18 +367,19 @@
     if (a.status !== 'ok') { el.textContent='—'; return; }
     el.textContent='';
     const rows = a.data.map(d=>({y:+d.anio, v:+d.maximo_m}));
+    const yUlt = d3.max(rows, d=>d.y);
     const W = Math.max(300, el.clientWidth), H = 260, m={t:10,r:10,b:26,l:40};
     const x = d3.scaleBand().domain(rows.map(d=>d.y)).range([m.l,W-m.r]).padding(0.15);
     const y = d3.scaleLinear().domain([0,9.5]).range([H-m.b,m.t]);
-    const svg = d3.select(el).append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('height',H).attr('role','img').attr('aria-label','Nivel máximo anual del río Paraguay en Asunción de 1904 a 2026');
+    const svg = d3.select(el).append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('height',H).attr('role','img').attr('aria-label','Nivel máximo anual del río Paraguay en Asunción de '+d3.min(rows,d=>d.y)+' a '+yUlt);
     svg.append('g').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W-m.l-m.r)).tickFormat(d=>d+' m')).call(g=>g.select('.domain').remove()).call(g=>g.selectAll('line').attr('stroke','var(--cds-chart-grid)'));
     const step = W<500?20:10;
     svg.append('g').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(x).tickValues(rows.map(d=>d.y).filter(v=>v%step===0)).tickSizeOuter(0)).call(g=>g.select('.domain').attr('stroke','var(--cds-chart-axis)'));
     const bars = svg.append('g').selectAll('rect').data(rows).join('rect').attr('x',d=>x(d.y)).attr('width',x.bandwidth()).attr('y',d=>y(Math.max(0,d.v))).attr('height',d=>Math.abs(y(0)-y(Math.max(0,d.v))))
-      .style('fill', d=> d.y===2026 ? 'var(--color-warn)' : d.v>=TH.cr ? dash.colors[0] : 'var(--cds-chart-muted)');
+      .style('fill', d=> d.y===yUlt ? 'var(--color-warn)' : d.v>=TH.cr ? dash.colors[0] : 'var(--cds-chart-muted)');
     [[TH.cr,'crítico 5,5 m'],[TH.ev,'evacuación 8 m']].forEach(([v,l])=>{ svg.append('line').attr('x1',m.l).attr('x2',W-m.r).attr('y1',y(v)).attr('y2',y(v)).attr('stroke','var(--cds-chart-reference)').attr('stroke-dasharray','4 4'); svg.append('text').attr('x',W-m.r).attr('y',y(v)-4).attr('text-anchor','end').text(l); });
     const tip = d3.select(el).append('div').attr('class','tip').style('display','none');
-    bars.on('pointerenter', (ev,d)=>{ tip.style('display',null).selectAll('*').remove(); tip.append('b').text(d.y); tip.append('div').text('Máximo: '+f2(d.v)+' m'+(d.y===2026?' (hasta hoy)':''));
+    bars.on('pointerenter', (ev,d)=>{ tip.style('display',null).selectAll('*').remove(); tip.append('b').text(d.y); tip.append('div').text('Máximo: '+f2(d.v)+' m'+(d.y===yUlt?' (hasta hoy)':''));
         const tw=tip.node().offsetWidth; let lx=x(d.y)+8; if(lx+tw>W) lx=x(d.y)-tw-8; tip.style('left',lx+'px').style('top',Math.max(0,y(Math.max(0,d.v))-46)+'px'); })
       .on('pointerleave', ()=>tip.style('display','none'));
   });

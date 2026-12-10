@@ -7,7 +7,10 @@ window.RP = (function(){
   const NOW = "2026 (actual)";
   const HL = ["1905","1919","1982-83","1988","1992","2015-16","2019"];
   const hlColor = (k) => dash.colors[HL.indexOf(k) % dash.colors.length];
-  return {loc,TH,f2,f1,f0,fdate,fdateLong,NOW,HL,hlColor};
+  const MESES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+  const mesAnio = (s)=>{const d=new Date(s+"T00:00:00Z");return MESES[d.getUTCMonth()]+" de "+d.getUTCFullYear();};
+  const dm = (s)=>{const [y,m,d]=s.split('-');return (+d)+'/'+(+m);};
+  return {loc,TH,f2,f1,f0,fdate,fdateLong,mesAnio,dm,NOW,HL,hlColor};
 })();
 
 dash.calc('actual', {
@@ -63,7 +66,9 @@ dash.calc('nino_stats', {
   dash.draw('th-am', el => { el.textContent = f2(TH.am); });
   dash.draw('th-cr', el => { el.textContent = f2(TH.cr); });
   for (const n of ['hoy-nivel','t-nivel']) dash.draw(n, el => setTxt(el,'actual','nivel_m',f2));
-  for (const n of ['hoy-sube10','t-sube']) dash.draw(n, el => setTxt(el,'actual','subida_10d_m',v=>(v>0?'+':'')+f2(v)));
+  dash.draw('t-sube', el => setTxt(el,'actual','subida_10d_m',v=>(v>0?'+':'')+f2(v)));
+  dash.draw('hoy-sube10', el => setTxt(el,'actual','subida_10d_m',v=>f2(Math.abs(v))));
+  dash.draw('hoy-verbo', el => setTxt(el,'actual','subida_10d_m',v=>v<0?'bajó':'subió'));
   dash.draw('t-base', el => setTxt(el,'actual','nivel_60d_antes_m',f2));
   dash.draw('hoy-falta', el => setTxt(el,'actual','falta_critico_m', v => +v > 0 ? 'Está a '+f2(+v)+' m del nivel crítico ('+f2(TH.cr)+' m).' : 'Llegó al nivel crítico ('+f2(TH.cr)+' m)'+(+v < 0 ? ' y lo supera por '+f2(-v)+' m.' : '.')));
   dash.draw('hoy-fecha', el => setTxt(el,'actual','fecha',fdateLong));

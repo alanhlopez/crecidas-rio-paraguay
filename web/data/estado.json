@@ -1,0 +1,52 @@
+{
+ "actualizado_utc": "2026-12-10T15:21:48Z",
+ "actualizado_texto": "10 de diciembre de 2026",
+ "dmh_asuncion_hasta": "2026-12-10",
+ "ana_hasta": "2026-12-09",
+ "primer_anio": 1904,
+ "ultimo_anio": 2026,
+ "dias_sin_dato": 34,
+ "cruce_alerta_crecida_actual": "2026-12-03",
+ "afirmaciones": [
+  {
+   "id": "crecida-en-curso",
+   "ok": true,
+   "detalle": "crecidas en curso: 1"
+  },
+  {
+   "id": "crecida-actual-2026",
+   "ok": true,
+   "detalle": "core.js y charts.js usan la etiqueta \"2026 (actual)\""
+  },
+  {
+   "id": "critico-alcanzado",
+   "ok": true,
+   "detalle": "pico de la crecida en curso: 5.87 m"
+  },
+  {
+   "id": "record-1983",
+   "ok": true,
+   "detalle": "máximo de la serie: 9.01 m el 1983-05-29"
+  },
+  {
+   "id": "cuenca-sur",
+   "ok": true,
+   "detalle": "percentil Miranda 100, Porto Murtinho 97 (alto: ≥75)"
+  },
+  {
+   "id": "cuenca-concepcion",
+   "ok": true,
+   "detalle": "percentil Concepción 100 (la frase dice: por encima de todos los años)"
+  },
+  {
+   "id": "cuenca-norte",
+   "ok": true,
+   "detalle": "percentil Cáceres 25 (bajo: ≤25)"
+  },
+  {
+   "id": "cuenca-parana",
+   "ok": true,
+   "detalle": "percentil Corrientes 93 (alto: ≥75)"
+  }
+ ]
+}

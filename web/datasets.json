@@ -17,5 +17,6 @@
   "terreno": "terreno_asuncion.json",
   "corto_hoy": "corto_ultima.json",
   "corto_eval": "registro_eval.csv",
-  "corto_eval_res": "registro_resumen.csv"
+  "corto_eval_res": "registro_resumen.csv",
+  "estado": "estado.json"
 }
