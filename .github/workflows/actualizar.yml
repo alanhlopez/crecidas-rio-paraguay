@@ -1,0 +1,59 @@
+# Corre la cadena completa (descarga DMH + ANA → recálculo → proyección del día → verificación de textos) cada 2 horas,
+# de 6 a 23 h de Paraguay (UTC−3), y hace commit solo si cambiaron los datos. La DMH publica a horarios irregulares.
+# Si una frase escrita a mano dejó de ser cierta (AVISO de pipeline/estado.py), abre un issue (una sola vez por frase).
+name: actualizar
+on:
+  schedule:
+    - cron: '17 9,11,13,15,17,19,21,23 * * *'   # 6:17 a 20:17 de Paraguay
+    - cron: '17 1 * * *'                        # 22:17 de Paraguay
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: actualizar
+  cancel-in-progress: false
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+      - name: Instalar
+        run: pip install -r requirements.txt -e .
+      - name: Correr la cadena
+        run: |
+          set -o pipefail
+          python -m pipeline.actualizar 2>&1 | tee cadena.log
+      - name: Commit de los datos si cambiaron
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data web/data
+          if git diff --cached --quiet; then echo "Sin cambios en los datos"; exit 0; fi
+          ULT=$(python -c "import json;print(json.load(open('data/processed/estado.json'))['dmh_asuncion_hasta'])")
+          git commit -m "Datos al $ULT (actualización automática)"
+          git pull --rebase origin main
+          git push origin HEAD:main
+      - name: Avisos
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          grep -E "^AVISO|ERROR" cadena.log > avisos.txt || true
+          { echo "## Cadena"; echo '```'; grep -E "^(dmh|ana|registrar|estado|corto|web/data|AVISO)" cadena.log || true; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          while IFS= read -r linea; do
+            echo "::warning::$linea"
+            case "$linea" in
+              "AVISO: la frase '"*)
+                ID=$(echo "$linea" | sed -E "s/^AVISO: la frase '([^']+)'.*/\1/")
+                TIT="Frase desactualizada en la página: $ID"
+                if [ -z "$(gh issue list --state open --search "\"$TIT\" in:title" --json number --jq '.[0].number')" ]; then
+                  gh issue create --title "$TIT" --body "$linea"$'\n\n'"Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+                fi ;;
+            esac
+          done < avisos.txt
