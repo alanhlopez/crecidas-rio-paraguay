@@ -19,12 +19,12 @@ concurrency:
   group: pages
   cancel-in-progress: true
 jobs:
-  publicar:
+  # Dos trabajos (como la plantilla oficial de GitHub): subir en uno y publicar en otro. Con un solo trabajo, deploy-pages
+  # consultaba el paquete medio segundo después de subirlo y a veces la API todavía no lo veía ("No artifacts named
+  # github-pages"; 4 veces el 11/12/2026).
+  subir:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -33,5 +33,12 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web
+  publicar:
+    needs: subir
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
         uses: actions/deploy-pages@v4
