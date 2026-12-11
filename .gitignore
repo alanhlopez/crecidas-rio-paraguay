@@ -8,3 +8,4 @@ __pycache__/
 *.egg-info/
 build/
 experimentos/corrientes/capturas/
+experimentos/capturas/
