@@ -60,11 +60,12 @@
     const order = [...meta.values()].sort((p,q)=>+p.orden - +q.orden).map(d=>String(d.codigo));
     el.replaceChildren();
     for (const code of order) {
-      const rows = (byCode.get(code)||[]).map(d => ({t:new Date(d.fecha+'T00:00:00Z'), f:d.fecha, v: d.nivel_m===''||d.nivel_m==null?null:+d.nivel_m, lo:+d.p10_m, md:+d.mediana_m, hi:+d.p90_m}));
+      const rows = (byCode.get(code)||[]).map(d => ({t:new Date(d.fecha+'T00:00:00Z'), f:d.fecha, v: d.nivel_m===''||d.nivel_m==null?null:+d.nivel_m, rec: String(d.reconstruido)==='1', lo:+d.p10_m, md:+d.mediana_m, hi:+d.p90_m}));
       if (!rows.length) continue; const info = meta.get(code);
       const card = document.createElement('div'); card.className = 'cuenca-card';
       const h = document.createElement('h4'); h.textContent = info.estacion; const z = document.createElement('div'); z.className = 'cz';
-      z.textContent = 'río ' + info.rio + ' · hoy ' + f2(+info.nivel_hoy_m) + ' m'; card.append(h, z); el.append(card);
+      const ult = String(info.ultimo_dato), hoyPy = new Date(Date.now() - 3*3600e3).toISOString().slice(0,10);
+      z.textContent = 'río ' + info.rio + ' · ' + (ult >= hoyPy ? 'hoy ' : 'al ' + ult.slice(8,10) + '/' + ult.slice(5,7) + ': ') + f2(+info.nivel_hoy_m) + ' m'; card.append(h, z); el.append(card);
       const W = Math.max(180, card.clientWidth - 20), H = 110, m = {t:6, r:4, b:16, l:28};
       const x = d3.scaleUtc().domain(d3.extent(rows, d=>d.t)).range([m.l, W-m.r]);
       const vals = rows.flatMap(d => [d.lo, d.hi, d.v].filter(v => v!=null && !isNaN(v)));
@@ -74,11 +75,14 @@
       svg.append('g').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(x).ticks(3).tickFormat(d3.utcFormat('%b'))).call(g=>g.select('.domain').attr('stroke','var(--cds-chart-axis)')).call(g=>g.selectAll('text').style('font-size','10px'));
       svg.append('path').attr('d', d3.area().x(d=>x(d.t)).y0(d=>y(d.lo)).y1(d=>y(d.hi))(rows)).style('fill','var(--cds-chart-muted)').attr('opacity',0.25);
       svg.append('path').attr('d', d3.line().x(d=>x(d.t)).y(d=>y(d.md))(rows)).attr('fill','none').style('stroke','var(--cds-chart-reference)').attr('stroke-dasharray','3 3');
-      svg.append('path').attr('d', d3.line().defined(d=>d.v!=null).x(d=>x(d.t)).y(d=>y(d.v))(rows)).attr('fill','none').style('stroke', pctColor(+info.percentil)).attr('stroke-width',2);
+      // días reconstruidos (Corrientes sin dato oficial): punteados; el tramo une con los días vecinos
+      const recCerca = (d,i) => d.rec || (rows[i-1] && rows[i-1].rec) || (rows[i+1] && rows[i+1].rec);
+      svg.append('path').attr('d', d3.line().defined(d=>d.v!=null && !d.rec).x(d=>x(d.t)).y(d=>y(d.v))(rows)).attr('fill','none').style('stroke', pctColor(+info.percentil)).attr('stroke-width',2);
+      if (rows.some(d=>d.rec)) svg.append('path').attr('d', d3.line().defined((d,i)=>d.v!=null && recCerca(d,i)).x(d=>x(d.t)).y(d=>y(d.v))(rows)).attr('fill','none').style('stroke', pctColor(+info.percentil)).attr('stroke-width',1.5).attr('stroke-dasharray','2 3').attr('opacity',0.7);
       const tip = d3.select(card).append('div').attr('class','tip').style('display','none'); const bis = d3.bisector(d=>d.t).center;
       svg.append('rect').attr('x',m.l).attr('y',m.t).attr('width',W-m.l-m.r).attr('height',H-m.t-m.b).attr('fill','transparent')
         .on('pointermove', ev => { const [px] = d3.pointer(ev); const r = rows[bis(rows, x.invert(px))]; if (!r) return;
-          tip.style('display',null).selectAll('*').remove(); tip.append('b').text(fdc(r.f)); tip.append('div').text('Este año: '+(r.v==null?'sin dato':f2(r.v)+' m')); tip.append('div').text('Típico: '+f2(r.md)+' m');
+          tip.style('display',null).selectAll('*').remove(); tip.append('b').text(fdc(r.f)); tip.append('div').text('Este año: '+(r.v==null?'sin dato':f2(r.v)+' m'+(r.rec?' (reconstruido)':''))); tip.append('div').text('Típico: '+f2(r.md)+' m');
           const tw = tip.node().offsetWidth; let lx = x(r.t)+18; if (lx+tw > W) lx = x(r.t)-tw; tip.style('left', Math.max(0,lx)+'px').style('top','20px'); })
         .on('pointerleave', () => tip.style('display','none'));
     }

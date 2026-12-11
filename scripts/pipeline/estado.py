@@ -10,6 +10,7 @@ import pandas as pd
 
 from pipeline.rutas import ASU, PROC, WEB, estacion
 
+NORTE = ['66010000', '66070004', '66120000', '66600000']  # Barra do Bugres, Cáceres, Porto Conceição, São Jerônimo
 ALTO, BAJO = 75, 25  # mismos umbrales que los colores de cuenca.js (la franja "normal" es la mitad central de los años)
 MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
 
@@ -32,7 +33,8 @@ def main():
         'record-1983': (maximo.year == 1983 and round(float(serie.max()), 2) == 9.01, f'máximo de la serie: {serie.max():.2f} m el {maximo.date()}'),
         'cuenca-sur': (pct('66910000') >= ALTO and pct('67100000') >= ALTO, f'percentil Miranda {pct("66910000")}, Porto Murtinho {pct("67100000")} (alto: ≥{ALTO})'),
         'cuenca-concepcion': (pct('67400000') == 100, f'percentil Concepción {pct("67400000")} (la frase dice: por encima de todos los años)'),
-        'cuenca-norte': (pct('66070004') <= BAJO, f'percentil Cáceres {pct("66070004")} (bajo: ≤{BAJO})'),
+        'cuenca-norte': (all(pct(c) < 50 for c in NORTE), 'percentiles cabecera norte ' + ', '.join(f'{c}: {pct(c)}' for c in NORTE)
+                         + ' (la frase dice: las cuatro por debajo de la mitad de los años, < 50)'),
         'cuenca-parana': (pct('68100000') >= ALTO, f'percentil Corrientes {pct("68100000")} (alto: ≥{ALTO})'),
     }
     # Toda frase marcada en el HTML tiene que tener su condición acá, y al revés

@@ -1,5 +1,5 @@
 # cuenca.py — estado de 21 estaciones de la cuenca (últimas 2 semanas vs el mismo período de cada año)
-# y series de los últimos 150 días con la franja p10–p90 de años anteriores.
+# y series de los últimos 150 días con la franja p10–p90 de años anteriores (reconstruido=1: día de Corrientes sin dato oficial).
 # Salidas: data/processed/cuenca_estado.csv, data/processed/cuenca_series.csv
 # Uso: python -m pipeline.cuenca
 import numpy as np, pandas as pd
@@ -54,6 +54,10 @@ def main():
     est.clear(); ser.clear()
     for fn, code, name, rio, zona, orden in INFO: stats(load(fn), name, code, rio, zona, orden)
     E, S = pd.DataFrame(est), pd.DataFrame(ser)
+    # Corrientes: días rellenados con la reconstrucción (respaldo) -> la página los dibuja punteados
+    fu = pd.read_csv(PAR / '68100000_Corrientes_extendida.csv', usecols=['fecha', 'fuente']).set_index('fecha').fuente
+    rec = set(fu[fu.str.startswith('reconstruido')].index)
+    S['reconstruido'] = [1 if (c == '68100000' and f in rec) else '' for c, f in zip(S.codigo, S.fecha)]
     E.to_csv(PROC / 'cuenca_estado.csv', index=False); S.to_csv(PROC / 'cuenca_series.csv', index=False)
     print(E[['estacion', 'ultimo_dato', 'nivel_hoy_m', 'percentil', 'anios']].to_string(index=False))
     return E
