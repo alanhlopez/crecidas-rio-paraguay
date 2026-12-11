@@ -5,7 +5,9 @@
   const filas = id => { const a = dash.data(id); return a.status === 'ok' ? (Array.isArray(a.data) ? a.data : (a.data && a.data.rows) || []) : []; };
   const est = () => filas('estado')[0] || null;
   const txt = (name, fn) => dash.draw(name, el => { const e = est(); const v = e ? fn(e) : null; el.textContent = v == null ? '—' : v; });
-  txt('upd-fecha', e => e.actualizado_texto);
+  // hora de Paraguay: UTC−3 fijo desde 2024 (se calcula a mano para no depender de la base de husos del navegador)
+  const horaPy = utc => { const d = new Date(Date.parse(utc) - 3 * 3600e3); return isNaN(d) ? null : `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`; };
+  txt('upd-fecha', e => { const h = e.actualizado_utc ? horaPy(e.actualizado_utc) : null; return h ? `${e.actualizado_texto}, a las ${h} (hora de Paraguay),` : e.actualizado_texto; });
   txt('upd-dmh', e => dm(e.dmh_asuncion_hasta));
   txt('upd-ana', e => dm(e.ana_hasta));
   txt('anio-fin', e => e.ultimo_anio);
