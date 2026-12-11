@@ -1,5 +1,7 @@
 # Corre la cadena completa (descarga DMH + ANA → recálculo → proyección del día → verificación de textos) cada 2 horas,
 # de 6 a 23 h de Paraguay (UTC−3), y hace commit solo si cambiaron los datos. La DMH publica a horarios irregulares.
+# Lo dispara cron-job.org vía workflow_dispatch (token fine-grained, vence el 11/12/2027); el schedule de abajo es solo respaldo:
+# GitHub casi nunca lo dispara a horario.
 # Si una frase escrita a mano dejó de ser cierta (AVISO de pipeline/estado.py), abre un issue (una sola vez por frase).
 name: actualizar
 on:

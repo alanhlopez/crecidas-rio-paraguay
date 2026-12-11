@@ -10,7 +10,11 @@ Análisis de datos hecho por no especialistas. No reemplaza los avisos de la DMH
 
 ### Cada cuánto se actualiza
 
-El workflow `actualizar` (`.github/workflows/actualizar.yml`) corre en GitHub 9 veces por día, cada 2 horas: 6:17, 8:17, 10:17, 12:17, 14:17, 16:17, 18:17, 20:17 y 22:17 de Paraguay. Son muchas corridas porque la DMH no publica a horario fijo. Cada corrida:
+El workflow `actualizar` (`.github/workflows/actualizar.yml`) corre 9 veces por día, cada 2 horas: 6:17, 8:17, 10:17, 12:17, 14:17, 16:17, 18:17, 20:17 y 22:17 de Paraguay. Son muchas corridas porque la DMH no publica a horario fijo.
+
+**Quién lo dispara:** un trabajo de [cron-job.org](https://cron-job.org) que llama a la API de GitHub (`workflow_dispatch`) con un token *fine-grained* con permiso solo de Actions en este repo. **El token vence el 11/12/2027**: hay que renovarlo y cargarlo en los dos trabajos de cron-job.org antes de esa fecha. El cron propio de GitHub queda de respaldo: en diciembre de 2026 casi nunca se disparó (en sus primeras 24 horas se disparó 1 vez de 7, unas 7 horas tarde). Si el disparador externo y el cron coinciden, las corridas se ponen en fila y la segunda no hace commit si no hay datos nuevos.
+
+Cada corrida:
 
 1. **Descarga.** DMH: Asunción y otras 10 estaciones de Paraguay, revisando los últimos 7 días por si hubo correcciones. ANA: las 9 estaciones de Brasil que usa el modelo, solo días completos (hora de Brasil), también revisando 7 días.
 2. **Recalcula.** Crecidas y crecida en curso, trayectorias, máximos anuales, escenarios por años parecidos y estado de la cuenca (percentil de cada estación contra todos los años).
@@ -23,7 +27,7 @@ El workflow `actualizar` (`.github/workflows/actualizar.yml`) corre en GitHub 9 
 
 - **Una fuente no responde:** se sigue con los datos anteriores, queda un aviso en la corrida y se reintenta 2 horas después.
 - **La cadena falla:** no se publica nada y la página queda como estaba; la próxima corrida (2 horas después) lo vuelve a intentar.
-- **Aviso diario** (`resumen-diario`, 23:40 de Paraguay): abre un solo *issue* (llega por mail) si fallaron todas las corridas del día, si falló la última publicación de la página o si el último dato de Asunción tiene 2 días o más (la DMH publicó todos los días desde 2024). Si todo anduvo, no manda nada. Para no recibir además un mail por cada corrida fallida: GitHub → Settings → Notifications → System → Actions.
+- **Aviso diario** (`resumen-diario`, 23:40 de Paraguay; también lo dispara cron-job.org, con el cron de GitHub de respaldo): abre un solo *issue* (llega por mail) si fallaron todas las corridas del día, si falló la última publicación de la página o si el último dato de Asunción tiene 2 días o más (la DMH publicó todos los días desde 2024). Si todo anduvo, no manda nada. Para no recibir además un mail por cada corrida fallida: GitHub → Settings → Notifications → System → Actions.
 - **Una frase deja de ser cierta:** la página la marca "(dato a revisar)" y se abre un *issue* en el repo (llega por mail). Hay que reescribirla a mano.
 - **Una estación de Brasil viene atrasada:** la página lo dice debajo de la proyección diaria.
 
@@ -38,7 +42,8 @@ El workflow `actualizar` (`.github/workflows/actualizar.yml`) corre en GitHub 9 
 
 - Si cambiás un `.js` o el CSS, subí el número `?v=` en `index.html` para que los navegadores no sigan usando la versión vieja.
 - Si corrés la cadena en una Mac, no subas la diferencia de 1 cm en `cuenca_series.csv`: es redondeo de la plataforma; vale la versión que calcula GitHub.
-- GitHub apaga los workflows programados si el repo pasa 60 días sin actividad; mientras la DMH publique, los commits automáticos lo evitan.
+- GitHub apaga los workflows programados si el repo pasa 60 días sin actividad; mientras la DMH publique, los commits automáticos lo evitan. Eso solo afecta al cron de respaldo: el disparador externo (`workflow_dispatch`) sigue andando.
+- La publicación (`pages`) a veces falla por un error transitorio de GitHub («No artifacts named "github-pages"»): se arregla con *Re-run failed jobs*.
 - **Reproducir exacto.** Cada proyección de `data/forecasts/` guarda el sha256 de cada archivo que usó (`archivos_entrada`), y cada corrida en que cambian los datos crudos agrega una línea a `data/entradas/registro.jsonl` con la huella de todos (la fecha de descarga de una versión es la primera corrida en que aparece). El backtest deja `<salida>.entradas.json` al lado. El `bt_v2.csv` publicado es anterior a esto: el v2 recalculado hoy difiere ~2,3 cm en promedio y no se puede saber cuánto es por datos y cuánto por máquina.
 - **Lluvia (CHIRPS):** probada en diciembre de 2026 y descartada (ver `experimentos/lluvia/README.md`). Si se vuelve a usar: es CHIRPS v2.0; si v2 deja de actualizarse, migrar todo a v3 (historia y preliminar) y repetir el backtest, sin mezclar versiones.
 

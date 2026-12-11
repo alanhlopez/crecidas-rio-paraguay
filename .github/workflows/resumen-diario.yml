@@ -4,6 +4,7 @@
 #   3. el último dato de Asunción tiene 2 días o más (la DMH publicó todos los días desde 2024: es la falla silenciosa,
 #      cuando la descarga no trae nada pero la cadena termina bien).
 # Si no pasa nada, no hace nada. Si el problema sigue, comenta en el mismo issue abierto en vez de abrir otro.
+# Lo dispara cron-job.org vía workflow_dispatch (token fine-grained, vence el 11/12/2027); el schedule es solo respaldo.
 name: resumen-diario
 on:
   schedule:
