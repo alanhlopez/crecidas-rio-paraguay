@@ -21,6 +21,7 @@ import numpy as np
 import pandas as pd
 
 from modelo.emitir_v2 import emitir, errores_backtest, meta_v2
+from pipeline.entradas import archivos_v2, huella
 from pipeline.rutas import ASU, FORECASTS, PROC, ROOT
 
 HZ_EVAL = [1, 3, 7, 15, 30]
@@ -54,6 +55,7 @@ def emitir_si_corresponde():
                datos_hasta=f'{D:%Y-%m-%d}', nivel_al_emitir_m=round(r['nivel0'], 2),
                emitida_utc=datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), entorno=entorno(),
                estaciones_aguas_arriba=r['entradas'],
+               archivos_entrada=huella(archivos_v2()),  # sha256 de cada archivo usado: reproducir exacto
                proyeccion=[{k: x[k] for k in ('fecha', 'dia', 'prediccion', 'p05', 'p20', 'p80', 'p95')} for x in fut],
                indicadores=r['IND'].to_dict(orient='records'))
     FORECASTS.mkdir(parents=True, exist_ok=True)

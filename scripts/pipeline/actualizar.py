@@ -3,10 +3,12 @@
 #
 # Orden: descargar_dmh → descargar_ana → corrientes → ev → prep → build_proy → cuenca → corto (observado de la proyección congelada)
 #        → modelo.registrar (proyección del día si hay dato nuevo de Asunción + evaluación)
-#        → estado (fechas y verificación de frases escritas a mano; imprime AVISO si alguna dejó de ser cierta) → copia a web/data/.
+#        → estado (fechas y verificación de frases escritas a mano; imprime AVISO si alguna dejó de ser cierta)
+#        → entradas (huella de los datos crudos en data/entradas/registro.jsonl, si cambiaron) → copia a web/data/.
 # Los pasos se importan recién al ejecutarse porque proy.py lee los datos al importarse.
 # Archivos ESTÁTICOS (resultado de método; no se regeneran acá): backtest.csv, bandas_todas.csv, temporadas.csv, calibracion.csv,
-# bt_v2.csv, bt_v3.csv, corto_indicadores.csv, corto_metricas.csv, corto_prueba.csv, terreno_asuncion.json.
+# bt_v2.csv, bt_v3.csv, corto_indicadores.csv, corto_metricas.csv, corto_prueba.csv, terreno_asuncion.json,
+# corto_subidas_nuevas.csv (experimentos/lluvia/exportar_web.py).
 import argparse
 import importlib
 import json
@@ -18,7 +20,7 @@ from pipeline.rutas import PROC, WEB, WEB_DATA
 
 DESCARGAS = ['pipeline.descargar_dmh', 'pipeline.descargar_ana']
 PASOS = ['pipeline.corrientes', 'pipeline.ev', 'pipeline.prep', 'pipeline.build_proy', 'pipeline.cuenca', 'pipeline.corto',
-         'modelo.registrar', 'pipeline.estado']
+         'modelo.registrar', 'pipeline.estado', 'pipeline.entradas']
 
 
 def copiar_web():

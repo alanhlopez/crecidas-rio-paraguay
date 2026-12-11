@@ -39,6 +39,8 @@ El workflow `actualizar` (`.github/workflows/actualizar.yml`) corre en GitHub 9 
 - Si cambiás un `.js` o el CSS, subí el número `?v=` en `index.html` para que los navegadores no sigan usando la versión vieja.
 - Si corrés la cadena en una Mac, no subas la diferencia de 1 cm en `cuenca_series.csv`: es redondeo de la plataforma; vale la versión que calcula GitHub.
 - GitHub apaga los workflows programados si el repo pasa 60 días sin actividad; mientras la DMH publique, los commits automáticos lo evitan.
+- **Reproducir exacto.** Cada proyección de `data/forecasts/` guarda el sha256 de cada archivo que usó (`archivos_entrada`), y cada corrida en que cambian los datos crudos agrega una línea a `data/entradas/registro.jsonl` con la huella de todos (la fecha de descarga de una versión es la primera corrida en que aparece). El backtest deja `<salida>.entradas.json` al lado. El `bt_v2.csv` publicado es anterior a esto: el v2 recalculado hoy difiere ~2,3 cm en promedio y no se puede saber cuánto es por datos y cuánto por máquina.
+- **Lluvia (CHIRPS):** probada en diciembre de 2026 y descartada (ver `experimentos/lluvia/README.md`). Si se vuelve a usar: es CHIRPS v2.0; si v2 deja de actualizarse, migrar todo a v3 (historia y preliminar) y repetir el backtest, sin mezclar versiones.
 
 ## Estructura
 
@@ -47,6 +49,8 @@ data/raw/asuncion/      Nivel diario del Puerto de Asunción (DMH 2000086218), 1
 data/raw/estaciones/    Estaciones de la ANA (Brasil) y estaciones paraguayas (ANA hasta 2024 + DMH desde abr-2024). <código ANA>_<nombre>.csv
 data/raw/parana/        Estaciones DMH del Paraná y la confluencia + Corrientes extendida (ver docs/LEEME_parana.txt)
 data/raw/otros/         Ladário 1900–2026, índice ONI (NOAA)
+data/raw/lluvia/        Lluvia diaria por zona (CHIRPS v2.0, 1981–hoy) y zonas.geojson; solo para experimentos/lluvia (no la usa la cadena)
+data/entradas/          registro.jsonl: huella de los datos crudos en cada corrida que los cambia
 data/processed/         Salidas de la cadena (crecidas, trayectorias, análogos, cuenca, modelo, backtests)
 scripts/pipeline/       Cadena de datos (ver orden abajo); rutas en rutas.py
 scripts/modelo/         Modelo experimental LightGBM (v1, v2 = elegido + emitir_v2.py, v3 = prueba del remanso, descartada)
@@ -55,6 +59,7 @@ data/forecasts/         Una proyección por día (nunca se borra ni se sobrescri
 web/                    Página estática (d3) + dash-shim.js + datasets.json + web/data/
 .github/workflows/      actualizar (cada 2 h), pages (publicación), resumen-diario (aviso), reemitir y probar-fuentes (manuales)
 docs/                   Notas de las fuentes
+experimentos/           Pruebas de método descartadas o en curso, con código y resultados (lluvia/: descartada)
 ```
 
 ## Entorno
@@ -71,11 +76,11 @@ uv pip install --python .venv/bin/python -r requirements.txt -e .
 .venv/bin/python -m pipeline.actualizar
 ```
 
-Descarga (`descargar_dmh`, `descargar_ana`; se saltea con `--sin-descarga`) y después corre, en orden: `corrientes` (extiende Corrientes con Itá Corá + Humaitá) → `ev` (`eventos.csv`) → `prep` (`trayectorias.csv`, `crecidas.csv` con `estado` y `el_nino`, `anual.csv`) → `build_proy` (`analogos.csv`, `proyeccion.json`) → `cuenca` (`cuenca_estado.csv`, `cuenca_series.csv`) → `corto` (completa `observado` en la proyección congelada) → `modelo.registrar` (proyección del día en `data/forecasts/`, `registro_eval.csv`, `registro_resumen.csv`, `corto_ultima.json`) → `estado` (`estado.json`, `afirmaciones.csv`) → copia a `web/data/` los archivos que pide `web/datasets.json`.
+Descarga (`descargar_dmh`, `descargar_ana`; se saltea con `--sin-descarga`) y después corre, en orden: `corrientes` (extiende Corrientes con Itá Corá + Humaitá) → `ev` (`eventos.csv`) → `prep` (`trayectorias.csv`, `crecidas.csv` con `estado` y `el_nino`, `anual.csv`) → `build_proy` (`analogos.csv`, `proyeccion.json`) → `cuenca` (`cuenca_estado.csv`, `cuenca_series.csv`) → `corto` (completa `observado` en la proyección congelada) → `modelo.registrar` (proyección del día en `data/forecasts/`, `registro_eval.csv`, `registro_resumen.csv`, `corto_ultima.json`) → `estado` (`estado.json`, `afirmaciones.csv`) → `entradas` (`data/entradas/registro.jsonl`) → copia a `web/data/` los archivos que pide `web/datasets.json`.
 
 **Proyección experimental congelada.** `data/processed/corto_proyeccion.json` (y `corto_indicadores.csv`) se emitieron el 8/12/2026 con datos hasta ese día y no se recalculan: la cadena solo completa `observado`. `python -m modelo.emitir_v2 --hasta AAAA-MM-DD --salida CARPETA` reemite la proyección con los datos hasta una fecha (celda 11 del notebook pasada a script).
 
-**Archivos estáticos** (resultado de una prueba de método; no se regeneran en la cadena diaria): `bt_v2.csv`, `bt_v3.csv` (backtests del modelo: `python -m modelo.proy_corto_v2`, ~6 min), `corto_metricas.csv`, `corto_prueba.csv`, `backtest.csv` (`pipeline/bt.py`), `bandas_todas.csv` y `temporadas.csv` (`pipeline/bands.py`), `calibracion.csv`, `terreno_asuncion.json` (`pipeline/build_mapa.py`, necesita el DEM). `anio_actual.csv` y `envolvente.csv` no los usa la página.
+**Archivos estáticos** (resultado de una prueba de método; no se regeneran en la cadena diaria): `bt_v2.csv`, `bt_v3.csv` (backtests del modelo: `python -m modelo.proy_corto_v2`, ~6 min), `corto_metricas.csv`, `corto_prueba.csv`, `backtest.csv` (`pipeline/bt.py`), `bandas_todas.csv` y `temporadas.csv` (`pipeline/bands.py`), `calibracion.csv`, `corto_subidas_nuevas.csv` (error del v2 en subidas posteriores a la emisión: `experimentos/lluvia/exportar_web.py`), `terreno_asuncion.json` (`pipeline/build_mapa.py`, necesita el DEM). `anio_actual.csv` y `envolvente.csv` no los usa la página.
 
 ## Ver la página
 

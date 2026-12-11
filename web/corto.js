@@ -92,6 +92,17 @@
       '. El mismo modelo, sin cambios, se corre de nuevo cada vez que la DMH publica un dato nuevo de Asunción; cada proyección queda guardada tal como salió y no se corrige después.' +
       (atr ? ' Las estaciones de Brasil (ANA) entran con su último día completo: ' + atr.value + '.' : ''));
   });
+  // Cautela con el dato del experimento 2 (data/processed/corto_subidas_nuevas.csv, generado por experimentos/lluvia/exportar_web.py)
+  dash.draw('corto-subidas-txt', el => {
+    const a = dash.data('corto_subidas');
+    if (a.status === 'loading') { el.textContent = ''; return; }
+    const r = filas(a).find(d => +d.horizonte_dias === 15);
+    const e = r ? num(r.error_medio_m) : null, s = r ? num(r.sesgo_m) : null;
+    const v = e === null ? '— (dato faltante)' : 'unos ' + e.toFixed(1).replace('.', ',') + ' m';
+    const debajo = (e && s !== null && s < 0 && -s >= 0.9 * e) ? ', casi siempre quedándose corta' : '';
+    el.textContent = ' Por eso, cuando empieza una subida nueva, no la ve venir: en la prueba con datos del pasado, cuando el río subió más de 1 m '
+      + 'en los 10 días previos a la fecha proyectada, la proyección a 15 días erró en promedio ' + v + debajo + '.';
+  });
   dash.draw('corto-ley-obs', el => { el.textContent = window.__vista === '8-12' ? 'Nivel registrado (DMH), también después de emitida la proyección' : 'Nivel registrado (DMH) hasta el día de emisión'; });
 
   // En la vista diaria: cómo va la del 8/12 a la fecha (último día con dato real), con enlace a esa vista

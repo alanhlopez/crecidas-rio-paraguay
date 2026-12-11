@@ -173,7 +173,7 @@ body{margin:0;background:#faf9f6}
 
   <div id="sec-corto" class="corto" role="region" aria-labelledby="h-corto">
   <h2 id="h-corto">Proyección experimental: los próximos 3 a 30 días</h2>
-  <p class="sub"><span class="tag">Experimental · no es un pronóstico oficial de la DMH</span><br>Un modelo de aprendizaje automático (LightGBM) aprendió de más de 120 años de datos diarios cómo suele moverse el río en Asunción según cuánto subió o bajó en los días anteriores, la época del año y cómo vienen las 9 estaciones de aguas arriba de la sección anterior. No ve la lluvia, así que no puede anticipar agua que todavía no llegó a ningún río. Es una tendencia estadística, no un modelo hidrológico. La franja clara muestra dónde quedó el nivel real alrededor de 8 de cada 10 veces cuando el modelo se probó en el pasado, sin conocer el futuro, en subidas rápidas como la actual.</p>
+  <p class="sub"><span class="tag">Experimental · no es un pronóstico oficial de la DMH</span><br>Un modelo de aprendizaje automático (LightGBM) aprendió de más de 120 años de datos diarios cómo suele moverse el río en Asunción según cuánto subió o bajó en los días anteriores, la época del año y cómo vienen las 9 estaciones de aguas arriba de la sección anterior. No ve la lluvia, así que no puede anticipar agua que todavía no llegó a ningún río.<span data-draw="corto-subidas-txt"></span> Es una tendencia estadística, no un modelo hidrológico. La franja clara muestra dónde quedó el nivel real alrededor de 8 de cada 10 veces cuando el modelo se probó en el pasado, sin conocer el futuro, en subidas rápidas como la actual.</p>
   <div class="mapa-modos corto-sel" id="corto-vista" role="group" aria-label="Qué proyección mostrar">
     <button type="button" class="mmodo on" data-vista="diaria" aria-pressed="true">Última proyección (se actualiza cada día)</button>
     <button type="button" class="mmodo" data-vista="8-12" aria-pressed="false">Seguimiento de la del <span data-draw="corto-emision">—</span></button>
@@ -334,12 +334,12 @@ body{margin:0;background:#faf9f6}
   <p>Niveles diarios del Puerto de Asunción publicados por la Dirección de Meteorología e Hidrología (DMH-DINAC), estación 2000086218, del 1 de enero de 1904 a hoy; <span data-draw="dias-sin-dato" data-source="estado" data-field="dias_sin_dato" data-row="0">—</span> días sin dato se interpolan en los gráficos. Umbrales de la Municipalidad de Asunción y la DMH: alerta amarilla 4,5 m, nivel crítico 5,5 m (desde el que se activa el protocolo de emergencia; el color de alerta que se usa a ese nivel varía según la fuente), evacuación o desastre 8 m. Años de El Niño (de agosto a julio) según Trenberth (1997) en la lista del CPTEC/INPE hasta 2015-16, y NOAA para 2018-19, 2023-24 y 2026-27; una crecida cuenta como "con El Niño" si su cruce de 4,5 m o su pico cayó en uno de esos períodos. La prueba de error usa análogos por forma de los últimos 60 días, ±30 días de época del año y nivel, excluyendo el mismo año.</p></details>
 </div>
 
-<script src="dash-shim.js?v=2026121004"></script>
-<script src="core.js?v=2026121004"></script>
-<script src="charts.js?v=2026121004"></script>
-<script src="corto.js?v=2026121004"></script>
-<script src="cuenca.js?v=2026121004"></script>
-<script src="registro.js?v=2026121004"></script>
-<script src="estado.js?v=2026121004"></script>
+<script src="dash-shim.js?v=2026121101"></script>
+<script src="core.js?v=2026121101"></script>
+<script src="charts.js?v=2026121101"></script>
+<script src="corto.js?v=2026121101"></script>
+<script src="cuenca.js?v=2026121101"></script>
+<script src="registro.js?v=2026121101"></script>
+<script src="estado.js?v=2026121101"></script>
 </body>
 </html>

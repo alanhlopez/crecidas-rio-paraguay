@@ -89,3 +89,5 @@ def backtest():
 if __name__ == '__main__':
     out = sys.argv[1] if len(sys.argv) > 1 else PROC / 'bt_v2_nuevo.csv'
     backtest().to_csv(out, index=False); print('backtest v2 escrito en', out)
+    import json; from pipeline.entradas import huella, archivos_v2, commit  # huella de las entradas, al lado del backtest
+    json.dump(dict(commit=commit(), archivos=huella(archivos_v2()[:-4] + [ONI])), open(f'{out}.entradas.json', 'w'), indent=1)

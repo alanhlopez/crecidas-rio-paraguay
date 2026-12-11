@@ -12,6 +12,7 @@
   "corto_ind": "corto_indicadores.csv",
   "corto_met": "corto_metricas.csv",
   "corto_bt": "corto_prueba.csv",
+  "corto_subidas": "corto_subidas_nuevas.csv",
   "cuenca": "cuenca_estado.csv",
   "cuenca_series": "cuenca_series.csv",
   "terreno": "terreno_asuncion.json",

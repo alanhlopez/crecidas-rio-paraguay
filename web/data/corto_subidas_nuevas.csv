@@ -1,0 +1,6 @@
+horizonte_dias,fechas,error_medio_m,sesgo_m,periodo,fuente
+1,472,0.04,-0.02,1980–2026,experimentos/lluvia/resultados/experimento2/metricas_experimento2.csv (v2)
+3,472,0.14,-0.1,1980–2026,experimentos/lluvia/resultados/experimento2/metricas_experimento2.csv (v2)
+7,472,0.52,-0.49,1980–2026,experimentos/lluvia/resultados/experimento2/metricas_experimento2.csv (v2)
+15,472,1.34,-1.34,1980–2026,experimentos/lluvia/resultados/experimento2/metricas_experimento2.csv (v2)
+30,472,1.58,-1.55,1980–2026,experimentos/lluvia/resultados/experimento2/metricas_experimento2.csv (v2)
