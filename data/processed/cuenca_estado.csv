@@ -1,12 +1,12 @@
 codigo,estacion,rio,zona,orden,ultimo_dato,nivel_hoy_m,promedio_14d_m,mediana_historica_m,p10_m,p90_m,percentil,anios,cambio_14d_m
-66010000,Barra do Bugres,Paraguay,Cabecera norte (Mato Grosso),1,2026-12-09,0.97,0.91,1.23,0.64,2.13,33,60,
-66070004,Cáceres,Paraguay,Cabecera norte (Mato Grosso),2,2026-12-09,2.05,1.82,2.44,1.37,3.51,25,60,0.16
-66120000,Porto Conceição,Paraguay,Cabecera norte (Mato Grosso),3,2026-12-09,3.14,2.8,3.58,2.68,4.07,12,49,0.44
-66600000,São Jerônimo,Piquiri,Cabecera norte (Mato Grosso),4,2026-12-09,2.37,2.26,2.49,2.07,2.89,20,54,0.2
-66870000,Coxim,Taquari,Afluentes del sur (Mato Grosso do Sul),5,2026-12-09,4.67,4.41,3.44,2.14,4.11,98,58,0.39
-66910000,Miranda,Miranda,Afluentes del sur (Mato Grosso do Sul),6,2026-12-09,7.29,6.92,2.84,1.55,6.04,100,60,1.63
-66825000,Ladário,Paraguay,Pantanal,7,2026-12-09,1.37,1.09,1.31,0.37,2.33,40,126,0.47
-66960008,Porto Esperança,Paraguay,Pantanal,8,2026-12-09,1.3,0.9,1.04,-0.36,2.2,45,62,0.77
+66010000,Barra do Bugres,Paraguay,Cabecera norte (Mato Grosso),1,2026-12-10,0.87,0.9,1.25,0.61,2.21,32,60,
+66070004,Cáceres,Paraguay,Cabecera norte (Mato Grosso),2,2026-12-10,2.07,1.84,2.46,1.38,3.54,27,60,0.27
+66120000,Porto Conceição,Paraguay,Cabecera norte (Mato Grosso),3,2026-12-10,3.15,2.83,3.59,2.69,4.08,12,49,0.44
+66600000,São Jerônimo,Piquiri,Cabecera norte (Mato Grosso),4,2026-12-10,2.39,2.27,2.51,2.09,2.89,20,54,0.19
+66870000,Coxim,Taquari,Afluentes del sur (Mato Grosso do Sul),5,2026-12-10,4.64,4.42,3.44,2.15,4.1,98,58,0.18
+66910000,Miranda,Miranda,Afluentes del sur (Mato Grosso do Sul),6,2026-12-10,7.24,7.02,2.87,1.53,6.04,100,60,1.34
+66825000,Ladário,Paraguay,Pantanal,7,2026-12-10,1.4,1.12,1.31,0.4,2.32,41,126,0.47
+66960008,Porto Esperança,Paraguay,Pantanal,8,2026-12-10,1.4,0.95,1.04,-0.37,2.2,45,62,0.8
 67005000,Bahía Negra,Paraguay,Río Paraguay en Paraguay,9,2026-12-10,3.89,3.53,1.23,0.73,2.56,96,28,0.91
 67024000,Fuerte Olimpo,Paraguay,Río Paraguay en Paraguay,10,2026-12-10,5.72,5.3,2.64,2.22,4.22,94,16,1.52
 67100000,Porto Murtinho,Paraguay,Río Paraguay en Paraguay,11,2026-12-09,5.73,5.53,2.76,1.62,4.78,97,86,1.34
