@@ -47,7 +47,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           grep -E "^AVISO|ERROR" cadena.log > avisos.txt || true
-          { echo "## Cadena"; echo '```'; grep -E "^(dmh|ana|registrar|estado|corto|web/data|AVISO)" cadena.log || true; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          { echo "## Cadena"; echo '```'; grep -E "^(dmh|ana|ina|lumajava|Corrientes|registrar|estado|corto|web/data|AVISO)" cadena.log || true; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           while IFS= read -r linea; do
             echo "::warning::$linea"
             case "$linea" in

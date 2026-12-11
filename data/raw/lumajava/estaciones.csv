@@ -1,0 +1,40 @@
+slug,nombre_lumajava,pais,rio,grupo_lumajava,dmh,ana,ina,otra_fuente
+saltos-del-guaira,Saltos del Guairá,PY,Paraná,Río Paraná Lado Py.,,,,
+puerto-tigre,Puerto Tigre,PY,Paraná,Río Paraná Lado Py.,,,,
+ciudad-del-este,Ciudad del Este,PY,Paraná,Río Paraná Lado Py.,,,,
+encarnacion,Encarnación,PY,Paraná,Río Paraná Lado Py.,parana/DMH_Encarnacion.csv,,,
+carmen-del-parana,Carmen del Paraná,PY,Paraná,Río Paraná Lado Py.,,,,
+san-cosme-y-d,San Cosme y D.,PY,Paraná,Río Paraná Lado Py.,,,,
+ayolas,Ayolas,PY,Paraná,Río Paraná Lado Py.,2000086261,,,DMH
+coratei,Coratei,PY,Paraná,Río Paraná Lado Py.,,,,
+panchito-lopez,Panchito López,PY,Paraná,Río Paraná Lado Py.,,,,
+cerrito,Cerrito,PY,Paraná,Río Paraná Lado Py.,parana/DMH_Cerrito.csv,,,
+ita-cora,Itá Corá,PY,Paraná,Río Paraná Lado Py.,2000086288,,,DMH
+ita-piru,Itá Pirú,PY,Paraná,Río Paraná Lado Py.,parana/DMH_Ita_Piru.csv,,,
+paso-de-patria,Paso de Patria,PY,Paraná,Río Paraná Lado Py.,2000086258,,,DMH
+caceres,Cáceres,BR,Paraguay,Río Paraguay Zona Norte,,66070004,,ANA
+ladario,Ladário,BR,Paraguay,Río Paraguay Zona Norte,,66825000,,ANA
+murtinho,Murtinho,BR,Paraguay,Río Paraguay Zona Norte,,67100000,,ANA
+bahia-negra,Bahía Negra,PY,Paraguay,Río Paraguay Zona Norte,2000086033,,,DMH
+fuerte-olimpo,Fuerte Olimpo,PY,Paraguay,Río Paraguay Zona Norte,2000086010,,,DMH
+isla-margarita,Isla Margarita,PY,Paraguay,Río Paraguay Zona Norte,estaciones/DMH_Isla_Margarita.csv,,,
+vallemi,Vallemí,PY,Paraguay,Río Paraguay Zona Norte,2000086088,,,DMH
+concepcion,Concepción,PY,Paraguay,Río Paraguay Zona Norte,2000086134,,,DMH
+antequera,Antequera,PY,Paraguay,Río Paraguay Zona Norte,,,,
+rosario,Rosario,PY,Paraguay,Río Paraguay Zona Norte,estaciones/DMH_Rosario.csv,,,
+asuncion,Asunción,PY,Paraguay,Río Paraguay Zona Sur,2000086218,,,DMH
+ita-enramada,Itá Enramada,PY,Paraguay,Río Paraguay Zona Sur,parana/DMH_Ita_Enramada.csv,,,
+villeta,Villeta,PY,Paraguay,Río Paraguay Zona Sur,estaciones/67700000_Villeta.csv,,,
+alberdi,Alberdi,PY,Paraguay,Río Paraguay Zona Sur,2000086254,,,DMH
+pilar,Pilar,PY,Paraguay,Río Paraguay Zona Sur,2000086255,,,DMH
+humaita,Humaitá,PY,Paraguay,Río Paraguay Zona Sur,2000086252,,,DMH
+yguazu,Yguazú,AR,Iguazú,Río Yguazú y Paraná Lado Arg.,,,9,INA
+ituzaingo,Ituzaingó,AR,Paraná,Río Yguazú y Paraná Lado Arg.,,,15,INA
+ita-ibate,Itá Ibaté,AR,Paraná,Río Yguazú y Paraná Lado Arg.,,,16,INA
+itati,Itatí,AR,Paraná,Río Yguazú y Paraná Lado Arg.,,,17,INA
+paso-de-la-patria,Paso de la Patria,AR,Paraná,Río Yguazú y Paraná Lado Arg.,,,18,INA
+corrientes,Corrientes,AR,Paraná,Río Yguazú y Paraná Lado Arg.,,"68100000 (histórica, hasta 2024)",19,INA
+posadas,Posadas,AR,Paraná,Río Yguazú y Paraná Lado Arg.,,,14,INA
+pozo-hondo,Pozo Hondo,PY,Pilcomayo,Río Pilcomayo,,,,
+villa-florida,Villa Florida,PY,Tebicuary,Río Tebicuary,,,,
+bermejo-gral-mansilla,Bermejo (Gral. Mansilla),AR,Bermejo,Río Bermejo,,,,

@@ -1,0 +1,40 @@
+estacion,pais,rio,dias_tabla,repetidos,saltos,var_no_cierra,var_controladas,grafico_vs_tabla_dias,grafico_vs_tabla_distintos,comparada_con,dias_comunes,dif_mediana_cm,dif_min_cm,dif_max_cm,dias_dif_mayor_2cm,sistematica
+saltos-del-guaira,PY,Paraná,30,0,0,2,29,30,0,,,,,,,
+puerto-tigre,PY,Paraná,30,1,0,2,29,30,0,,,,,,,
+ciudad-del-este,PY,Paraná,30,4,1,8,29,30,0,,,,,,,
+encarnacion,PY,Paraná,30,1,0,3,29,30,0,"DMH (archivo parana/DMH_Encarnacion.csv, no se actualiza a diario)",23.0,0.0,0.0,0.0,0.0,False
+carmen-del-parana,PY,Paraná,30,1,1,4,29,30,0,,,,,,,
+san-cosme-y-d,PY,Paraná,30,1,0,2,29,30,0,,,,,,,
+ayolas,PY,Paraná,30,0,0,0,29,30,0,DMH 2000086261,30.0,0.0,0.0,0.0,0.0,False
+coratei,PY,Paraná,30,0,0,0,29,30,0,,,,,,,
+panchito-lopez,PY,Paraná,30,0,0,0,29,30,0,,,,,,,
+cerrito,PY,Paraná,30,1,0,2,29,30,0,"DMH (archivo parana/DMH_Cerrito.csv, no se actualiza a diario)",26.0,0.0,0.0,0.0,0.0,False
+ita-cora,PY,Paraná,30,0,0,0,29,30,0,DMH 2000086288,30.0,0.0,0.0,0.0,0.0,False
+ita-piru,PY,Paraná,30,0,0,0,29,30,0,"DMH (archivo parana/DMH_Ita_Piru.csv, no se actualiza a diario)",27.0,0.0,0.0,27.0,1.0,False
+paso-de-patria,PY,Paraná,30,2,0,4,29,30,0,DMH 2000086258,28.0,0.0,0.0,0.0,0.0,False
+caceres,BR,Paraguay,30,5,2,11,29,30,0,ANA 66070004,22.0,-1.8,-20.0,14.9,12.0,False
+ladario,BR,Paraguay,30,4,0,11,29,30,0,ANA 66825000,25.0,0.2,-6.0,3.5,10.0,False
+murtinho,BR,Paraguay,30,5,1,11,29,30,0,ANA 67100000,23.0,-1.0,-51.5,6.8,17.0,False
+bahia-negra,PY,Paraguay,30,2,0,4,29,30,0,DMH 2000086033,28.0,0.0,0.0,0.0,0.0,False
+fuerte-olimpo,PY,Paraguay,30,0,0,0,29,30,0,DMH 2000086010,30.0,0.0,0.0,0.0,0.0,False
+isla-margarita,PY,Paraguay,30,0,0,0,29,30,0,"DMH (archivo estaciones/DMH_Isla_Margarita.csv, no se actualiza a diario)",27.0,0.0,0.0,0.0,0.0,False
+vallemi,PY,Paraguay,30,2,0,3,28,30,0,DMH 2000086088,28.0,0.0,0.0,0.0,0.0,False
+concepcion,PY,Paraguay,30,0,0,1,29,30,0,DMH 2000086134,30.0,0.0,0.0,0.0,0.0,False
+antequera,PY,Paraguay,30,1,0,2,29,30,0,,,,,,,
+rosario,PY,Paraguay,30,0,0,0,29,30,0,"DMH (archivo estaciones/DMH_Rosario.csv, no se actualiza a diario)",27.0,0.0,0.0,0.0,0.0,False
+asuncion,PY,Paraguay,30,0,0,0,29,30,0,DMH 2000086218,30.0,0.0,0.0,0.0,0.0,False
+ita-enramada,PY,Paraguay,30,0,0,0,29,30,0,"DMH (archivo parana/DMH_Ita_Enramada.csv, no se actualiza a diario)",27.0,0.0,0.0,0.0,0.0,False
+villeta,PY,Paraguay,30,1,1,6,29,30,0,"DMH (archivo estaciones/67700000_Villeta.csv, no se actualiza a diario)",26.0,0.0,-20.0,0.0,1.0,False
+alberdi,PY,Paraguay,30,0,0,0,29,30,0,DMH 2000086254,30.0,0.0,0.0,0.0,0.0,False
+pilar,PY,Paraguay,30,1,0,6,29,30,0,DMH 2000086255,29.0,0.0,0.0,0.0,0.0,False
+humaita,PY,Paraguay,30,1,0,2,29,30,0,DMH 2000086252,29.0,0.0,0.0,0.0,0.0,False
+yguazu,AR,Iguazú,30,2,2,5,29,30,0,INA (Prefectura) serie 9,26.0,0.0,0.0,100.0,6.0,False
+ituzaingo,AR,Paraná,30,1,0,1,29,30,0,INA (Prefectura) serie 15,29.0,0.0,-3.0,15.0,3.0,False
+ita-ibate,AR,Paraná,30,1,0,2,29,30,0,INA (Prefectura) serie 16,29.0,0.0,0.0,22.0,3.0,False
+itati,AR,Paraná,30,1,1,2,29,30,0,INA (Prefectura) serie 17,28.0,0.0,-7.0,21.0,4.0,False
+paso-de-la-patria,AR,Paraná,30,1,0,2,29,30,0,INA (Prefectura) serie 18,29.0,0.0,-2.0,9.0,4.0,False
+corrientes,AR,Paraná,30,1,1,7,29,30,0,INA (Prefectura) serie 19,28.0,0.0,-1.0,6.0,2.0,False
+posadas,AR,Paraná,30,1,1,4,29,30,0,INA (Prefectura) serie 14,28.0,0.0,-4.0,0.0,2.0,False
+pozo-hondo,PY,Pilcomayo,30,6,1,11,29,30,0,,,,,,,
+villa-florida,PY,Tebicuary,30,3,0,4,29,30,0,,,,,,,
+bermejo-gral-mansilla,AR,Bermejo,30,20,0,27,29,30,0,,,,,,,

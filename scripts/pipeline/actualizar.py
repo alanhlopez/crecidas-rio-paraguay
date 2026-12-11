@@ -1,7 +1,8 @@
 # actualizar.py — corre toda la cadena diaria y deja web/data/ al día.
 # Uso: python -m pipeline.actualizar [--sin-descarga]
 #
-# Orden: descargar_dmh → descargar_ana → corrientes → ev → prep → build_proy → cuenca → corto (observado de la proyección congelada)
+# Orden: descargar_dmh → descargar_ana → ina (Prefectura vía INA, 1 vez por día desde las 14:00, no bloquea)
+#        → lumajava (fuente secundaria, 1 vez por día desde las 8:00, no bloquea; control cruzado) → corrientes → ev → prep → build_proy → cuenca → corto (observado de la proyección congelada)
 #        → modelo.registrar (proyección del día si hay dato nuevo de Asunción + evaluación)
 #        → estado (fechas y verificación de frases escritas a mano; imprime AVISO si alguna dejó de ser cierta)
 #        → entradas (huella de los datos crudos en data/entradas/registro.jsonl, si cambiaron) → copia a web/data/.
@@ -36,6 +37,17 @@ def copiar_web():
     return cambiados
 
 
+def no_bloqueante(nombre, *mods):
+    """Fuentes que bajan una vez por día (INA, Lumajava): si fallan, se informa y la cadena sigue igual."""
+    t = time.time()
+    try:
+        for m in mods:
+            importlib.import_module(m).main()
+    except Exception as e:
+        print(f'{nombre}: AVISO falló ({type(e).__name__}: {e}); la actualización sigue sin esa fuente')
+    print(f'  [{nombre} {time.time() - t:.1f} s]')
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--sin-descarga', action='store_true', help='no descargar: recalcular con los datos que ya hay')
@@ -45,6 +57,8 @@ def main(argv=None):
         for nombre in DESCARGAS:
             r = importlib.import_module(nombre).main()
             fallas += r['fallas']
+        no_bloqueante('ina', 'pipeline.descargar_ina')
+        no_bloqueante('lumajava', 'pipeline.descargar_lumajava', 'pipeline.control_lumajava')
     for nombre in PASOS:
         t = time.time()
         mod = importlib.import_module(nombre)

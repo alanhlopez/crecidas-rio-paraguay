@@ -1,0 +1,10 @@
+serie,eje,n,pendiente_cm_por_m,ordenada_cm,r,rango_m
+2026,nivel_cor,55,-8.7,96.8,-0.53,3.40–7.44
+historico,nivel_cor,1443,3.1,-7.2,0.18,0.04–6.70
+"historico >4,5 m Corrientes",nivel_cor,153,1.8,1.9,0.08,4.52–6.70
+2026,hu,55,-8.7,90.1,-0.54,2.60–6.62
+historico,hu,1443,-0.0,0.0,-0.0,-0.25–7.74
+"historico >4,5 m Corrientes",hu,153,2.5,-4.2,0.21,4.46–7.74
+2026,ic,55,-9.5,107.5,-0.67,3.85–8.45
+historico,ic,1443,-0.0,0.0,-0.0,0.60–7.40
+"historico >4,5 m Corrientes",ic,153,-5.0,36.8,-0.32,3.94–7.40

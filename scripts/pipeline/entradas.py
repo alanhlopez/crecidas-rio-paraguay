@@ -3,7 +3,7 @@
 - huella(archivos): {ruta relativa: {sha256, bytes, ultimo_dato}} de una lista de archivos.
 - archivos_v2(): lo que lee el modelo v2 (Asunción, 9 estaciones ANA, el backtest guardado y el código del modelo).
 - registrar_corrida(): agrega una línea a data/entradas/registro.jsonl con la huella corta (16 hex) de todos los datos crudos
-  (data/raw/{asuncion,estaciones,parana,otros}), solo si algo cambió desde la línea anterior. La fecha de descarga de cada
+  (data/raw/{asuncion,estaciones,parana,otros,lumajava,ina}), solo si algo cambió desde la línea anterior. La fecha de descarga de cada
   versión de un archivo es la 'corrida_utc' de la primera línea en que aparece su huella.
 Con la huella completa de data/forecasts/AAAA-MM-DD.json se ubica en el historial de git la versión exacta de cada archivo.
 """
@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 
 from pipeline.rutas import ASU, PROC, RAW, ROOT, estacion
 
-CARPETAS_CRUDAS = ['asuncion', 'estaciones', 'parana', 'otros']
+CARPETAS_CRUDAS = ['asuncion', 'estaciones', 'parana', 'otros', 'lumajava', 'ina']
 REGISTRO = ROOT / 'data' / 'entradas' / 'registro.jsonl'
 
 
