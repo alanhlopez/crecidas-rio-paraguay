@@ -1,7 +1,7 @@
 id,ok,detalle
 crecida-en-curso,True,crecidas en curso: 1
 crecida-actual-2026,True,"core.js y charts.js usan la etiqueta ""2026 (actual)"""
-critico-alcanzado,True,pico de la crecida en curso: 6.08 m
+critico-alcanzado,True,pico de la crecida en curso: 6.38 m
 record-1983,True,máximo de la serie: 9.01 m el 1983-05-29
 cuenca-sur,True,"percentil Miranda 100, Porto Murtinho 98 (alto: ≥75)"
 cuenca-concepcion,True,percentil Concepción 100 (la frase dice: por encima de todos los años)
