@@ -1,15 +1,15 @@
 codigo,estacion,rio,zona,orden,ultimo_dato,nivel_hoy_m,promedio_14d_m,mediana_historica_m,p10_m,p90_m,percentil,anios,cambio_14d_m
-66010000,Barra do Bugres,Paraguay,Cabecera norte (Mato Grosso),1,2026-12-10,0.87,0.9,1.25,0.61,2.21,32,60,
-66070004,Cáceres,Paraguay,Cabecera norte (Mato Grosso),2,2026-12-10,2.07,1.84,2.46,1.38,3.54,27,60,0.27
-66120000,Porto Conceição,Paraguay,Cabecera norte (Mato Grosso),3,2026-12-10,3.15,2.83,3.59,2.69,4.08,12,49,0.44
-66600000,São Jerônimo,Piquiri,Cabecera norte (Mato Grosso),4,2026-12-10,2.39,2.27,2.51,2.09,2.89,20,54,0.19
-66870000,Coxim,Taquari,Afluentes del sur (Mato Grosso do Sul),5,2026-12-10,4.64,4.42,3.44,2.15,4.1,98,58,0.18
-66910000,Miranda,Miranda,Afluentes del sur (Mato Grosso do Sul),6,2026-12-10,7.24,7.02,2.87,1.53,6.04,100,60,1.34
-66825000,Ladário,Paraguay,Pantanal,7,2026-12-10,1.4,1.12,1.31,0.4,2.32,41,126,0.47
-66960008,Porto Esperança,Paraguay,Pantanal,8,2026-12-10,1.4,0.95,1.04,-0.37,2.2,45,62,0.8
+66010000,Barra do Bugres,Paraguay,Cabecera norte (Mato Grosso),1,2026-12-11,0.84,0.9,1.23,0.65,2.3,28,60,
+66070004,Cáceres,Paraguay,Cabecera norte (Mato Grosso),2,2026-12-11,2.08,1.87,2.48,1.38,3.62,27,60,0.4
+66120000,Porto Conceição,Paraguay,Cabecera norte (Mato Grosso),3,2026-12-11,3.16,2.87,3.61,2.71,4.11,12,49,0.44
+66600000,São Jerônimo,Piquiri,Cabecera norte (Mato Grosso),4,2026-12-11,2.4,2.28,2.52,2.1,2.91,22,54,0.18
+66870000,Coxim,Taquari,Afluentes del sur (Mato Grosso do Sul),5,2026-12-11,4.52,4.41,3.45,2.15,4.09,98,58,-0.14
+66910000,Miranda,Miranda,Afluentes del sur (Mato Grosso do Sul),6,2026-12-11,7.2,7.1,2.9,1.52,6.03,100,60,1.14
+66825000,Ladário,Paraguay,Pantanal,7,2026-12-11,1.44,1.16,1.31,0.42,2.31,45,126,0.52
+66960008,Porto Esperança,Paraguay,Pantanal,8,2026-12-11,1.47,1.01,1.05,-0.39,2.2,47,62,0.84
 67005000,Bahía Negra,Paraguay,Río Paraguay en Paraguay,9,2026-12-11,3.95,3.59,1.2,0.75,2.62,96,28,0.87
 67024000,Fuerte Olimpo,Paraguay,Río Paraguay en Paraguay,10,2026-12-11,5.78,5.4,2.62,2.23,4.23,94,16,1.28
-67100000,Porto Murtinho,Paraguay,Río Paraguay en Paraguay,11,2026-12-09,5.73,5.53,2.76,1.62,4.78,97,86,1.34
+67100000,Porto Murtinho,Paraguay,Río Paraguay en Paraguay,11,2026-12-11,6.03,5.66,2.76,1.61,4.77,98,86,0.95
 67120000,Vallemí,Paraguay,Río Paraguay en Paraguay,12,2026-12-11,6.26,6.06,1.9,1.4,3.85,100,16,0.81
 67400000,Concepción,Paraguay,Río Paraguay en Paraguay,13,2026-12-11,7.27,6.52,1.79,1.17,4.65,100,31,2.48
 2000086218,Asunción (DMH),Paraguay,Asunción y aguas abajo,14,2026-12-11,6.08,4.76,2.42,0.59,5.1,87,122,3.01
