@@ -2999,7 +2999,6 @@ codigo,estacion,fecha,nivel_m,p10_m,mediana_m,p90_m,reconstruido
 2000086258,Paso de Patria,2026-12-10,5.85,1.38,3.59,4.88,
 2000086258,Paso de Patria,2026-12-11,5.85,1.4,3.38,4.97,
 2000086258,Paso de Patria,2026-12-12,5.9,1.5,3.46,5.2,
-68100000,Corrientes (Argentina),2026-07-15,3.15,1.66,3.06,5.19,
 68100000,Corrientes (Argentina),2026-07-16,3.2,1.64,3.04,5.08,
 68100000,Corrientes (Argentina),2026-07-17,3.24,1.63,3.01,5.02,
 68100000,Corrientes (Argentina),2026-07-18,3.25,1.61,3.0,5.03,
@@ -3149,3 +3148,4 @@ codigo,estacion,fecha,nivel_m,p10_m,mediana_m,p90_m,reconstruido
 68100000,Corrientes (Argentina),2026-12-09,6.11,1.03,3.25,4.96,
 68100000,Corrientes (Argentina),2026-12-10,6.07,0.98,3.19,5.03,
 68100000,Corrientes (Argentina),2026-12-11,6.07,1.07,3.18,5.11,
+68100000,Corrientes (Argentina),2026-12-12,6.12,1.09,3.1,5.22,
