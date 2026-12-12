@@ -99,4 +99,8 @@ cd web && python3 -m http.server 8000   # abrir http://localhost:8000
 
 - DMH (Paraguay): https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php y `vermas_convencional.php?code=<código>&page=<n>` (15 filas por página).
 - ANA (Brasil): HidroSerieHistorica / DadosHidrometeorologicos en https://telemetriaws1.ana.gov.br/ServiceANA.asmx
-- NOAA ONI, Copernicus DEM GLO-30 (terreno), OpenStreetMap (mapa de fondo).
+- NOAA ONI, OpenStreetMap / OpenFreeMap (mapa de fondo y rellenos de las costaneras).
+- Terreno del mapa de zonas bajas: **FABDEM** (Universidad de Bristol / Fathom, derivado de Copernicus GLO-30), licencia
+  **CC BY-NC-SA 4.0: no comercial**. El archivo del terreno y el mapa van con esa licencia (`web/data/LICENSE-terreno.md`); el
+  resto del repo no cambia. **Si alguna vez se usa en un trabajo pago, hay que cambiar a GLO-30**
+  (`scripts/pipeline/build_mapa.py --dem glo30`) o conseguir una licencia comercial de Fathom.

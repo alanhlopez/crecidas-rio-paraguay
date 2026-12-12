@@ -17,13 +17,6 @@ body{margin:0;background:#faf9f6}
 /* fin variables */
 .rp{--color-fg:#1f1e1b;--color-fg-muted:#5f5d57;--color-bg:#ffffff;--color-panel:#ffffff;--color-border-line:#e4e2dc;--color-warn:#d9580f;--color-ok:#1d7a4c;--color-bad:#b42318;--cds-text-secondary:#5f5d57;--cds-chart-grid:#ecebe6;--cds-chart-axis:#b5b3ab;--cds-chart-reference:#8a8880;--cds-chart-muted:#9a988f;--cds-chart-status-critical:#b42318;--cds-surface-popover:#ffffff;--cds-border:#e4e2dc;--cds-shadow-popover:0 2px 10px rgba(0,0,0,.12);color-scheme:light;background:#faf9f6;border-radius:var(--cds-radius);padding:var(--cds-pad-lg);font-family:var(--font-anthropic-sans);color:var(--color-fg);max-width:1100px;margin:0 auto}
 .rp .mmodo.on{background:#1f1e1b;color:#ffffff;border-color:#1f1e1b}
-.rp .mapa-pan{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
-.rp .mapa-wrap.zoomed{cursor:grab;touch-action:none}
-.rp .mapa-wrap.dragging{cursor:grabbing}
-.rp .mapa-zoom{position:absolute;right:12px;top:52px;z-index:4;display:flex;flex-direction:column;gap:4px}
-.rp .mzbtn{width:30px;height:30px;font:inherit;font-size:18px;line-height:1;font-weight:600;border-radius:4px;border:1px solid #c9c7c0;background:rgba(255,255,255,.92);color:#1a1a1a;cursor:pointer;padding:0}
-.rp .mzbtn:hover{background:#fff;border-color:#8a8880}
-.rp .mzbtn:disabled{opacity:.4;cursor:default}
 .rp .cuenca-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:var(--cds-gap-sm)}
 .rp .cuenca-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:8px 10px;position:relative}
 .rp .cuenca-card h4{margin:0;font-size:var(--cds-font-size-caption);font-weight:var(--cds-font-weight-medium)}
@@ -58,11 +51,15 @@ body{margin:0;background:#faf9f6}
 .rp .tip b{color:var(--color-fg)}
 .rp .ctrl{display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm);align-items:center;margin:0 0 var(--cds-gap-sm);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
 .rp .legend{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-top:var(--cds-gap-xs)}
-.rp .mapa-wrap{position:relative;width:100%;max-width:760px;margin:0 auto;aspect-ratio:0.964;border-radius:var(--cds-radius);overflow:hidden;background:var(--color-panel)}
-.rp .mapa-box{position:absolute;inset:0}
-.rp .mapa-box img,.rp .mapa-box canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:auto}
-.rp .mlab{position:absolute;transform:translate(-50%,-50%);font-size:12px;font-weight:600;color:#1a1a1a;background:rgba(255,255,255,.78);padding:1px 6px;border-radius:4px;white-space:nowrap;pointer-events:none;z-index:3}
-.rp .mlab.agua{color:#0b3a6e}
+.rp .mapa-ctrl[hidden]{display:none}
+.rp .mapa-gl{position:relative;width:100%;height:min(72vh,620px);min-height:380px;border-radius:var(--cds-radius);overflow:hidden;background:#e9eef2}
+.rp .mapa-gl .maplibregl-canvas{outline:none}
+.rp .mapa-err{position:absolute;left:12px;right:12px;top:12px;z-index:5;background:var(--cds-surface-popover);padding:6px 9px;border-radius:var(--cds-radius);box-shadow:var(--cds-shadow-popover);margin:0}
+.rp .mpop .maplibregl-popup-content{font-family:var(--font-anthropic-sans);font-size:var(--cds-font-size-caption);color:#1f1e1b;padding:8px 26px 8px 10px;line-height:1.4}
+.rp .mpop .maplibregl-popup-content p{margin:4px 0 0}
+.rp .mapa-km2{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:var(--cds-gap-sm) 0 0}
+.rp .mapa-fuente{font-size:12px;color:var(--color-text-muted, #6b6b6b);margin:6px 0 0}
+.rp .sw.ray{background:repeating-linear-gradient(135deg,#2b6cb0 0 2px,rgba(43,108,176,.18) 2px 6px)!important}
 .rp .mapa-ctrl input[type=range]{flex:1 1 180px;min-width:140px}
 .rp .mbtn{font:inherit;font-size:var(--cds-font-size-caption);padding:3px 9px;border-radius:99px;border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--color-fg);cursor:pointer}
 .rp .mbtn:hover{border-color:var(--color-fg-muted)}
@@ -72,10 +69,6 @@ body{margin:0;background:#faf9f6}
 .rp .mapa-modos{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 var(--cds-gap-sm)}
 .rp .mmodo{font:inherit;font-size:var(--cds-font-size-caption);font-weight:var(--cds-font-weight-medium);padding:6px 12px;border-radius:var(--cds-radius);border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--color-fg);cursor:pointer}
 .rp .mmodo.on{background:var(--color-fg);color:var(--color-bg);border-color:var(--color-fg)}
-.rp .mapa-box canvas{transition:opacity .15s}
-.rp .mnorte{position:absolute;right:12px;top:10px;z-index:3;font-weight:700;font-size:12px;line-height:1;text-align:center;color:#1a1a1a;background:rgba(255,255,255,.85);padding:4px 6px;border-radius:4px}
-.rp .mescala{position:absolute;left:12px;bottom:12px;z-index:3;width:12.4%;font-size:11px;font-weight:600;color:#1a1a1a;background:rgba(255,255,255,.85);padding:2px 4px 3px;border-radius:3px;text-align:center}
-.rp .mescala i{display:block;height:5px;border:2px solid #1a1a1a;border-top:none;margin-bottom:2px}
 .rp .mapa-ley-box{margin-top:var(--cds-gap-sm)}
 .rp .mapa-ley{display:flex;flex-wrap:wrap;gap:6px var(--cds-gap-md);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);align-items:center}
 .rp .mapa-ley[hidden]{display:none}
@@ -258,7 +251,8 @@ body{margin:0;background:#faf9f6}
   </section>
   <section id="mapa" class="seccion" aria-label="Mapa">
   <h2 id="h-mapa">¿Qué zonas de Asunción quedan más cerca del agua?</h2>
-  <p class="sub">Tres formas de ver el mapa: <b>Elegir un nivel</b> pinta cada zona según cuántos metros le faltan al río para llegar ahí; <b>Tendencia</b> muestra hasta dónde llegaría el agua en los escenarios de la proyección de arriba; <b>Grandes crecidas</b> marca hasta dónde llegó el agua en 1905, 1919, 1982-83, 1988, 1992, 2015-16 y 2019, con los mismos colores del primer gráfico. La altura del terreno sale de un modelo satelital con celdas de 30 m, que mide la superficie con edificios y árboles: en zonas muy construidas el terreno real es más bajo de lo que muestra, y el mapa no considera defensas como la Costanera. Es una referencia, no un mapa oficial de riesgo. Mapa de fondo: © colaboradores de OpenStreetMap.</p>
+  <p class="sub">Tres formas de ver el mapa: <b>Elegir un nivel</b> pinta cada zona según cuántos metros le faltan al río para llegar ahí; <b>Tendencia</b> muestra hasta dónde llegaría el agua, según el terreno, en los escenarios de la proyección de arriba; <b>Grandes crecidas</b> muestra hasta dónde llegaría el agua, según el terreno, con el nivel máximo de 1905, 1919, 1982-83, 1988, 1992, 2015-16 y 2019, con los mismos colores del primer gráfico. Es un cálculo con el terreno de hoy, no la extensión que se observó en esas crecidas.</p>
+  <p class="sub">El mapa muestra zonas bajas cercanas al río para un nivel dado, no si el agua llega a una casa en particular. Cada cuadradito es una celda de unos 30 m de un modelo de terreno satelital (FABDEM, hecho a partir de tomas de radar de 2011 y 2012) al que se le quitaron edificios y árboles con un método estadístico: puede quedar bajo de más en algunos puntos, no considera defensas ni desagües, y el modelo original tiene un error típico de 1,4 a 1,7 m en terreno abierto. Los rellenos hechos después de esas tomas (Costanera Norte, Costanera Sur y la parte rellenada de la bahía) van en gris: el modelo no tiene su altura actual. El cero del puerto se convirtió al sistema del terreno con un único punto de referencia y puede tener un error de algunos decímetros. Las zonas rayadas quedan por debajo del nivel pero sin conexión directa con el río según el terreno: pueden anegarse por lluvia o desagües, o no. Tocá un punto para ver su altura aproximada. Es una referencia, no un mapa oficial de riesgo: las decisiones de evacuación las toman la Secretaría de Emergencia Nacional (SEN) y la Municipalidad de Asunción.</p>
   <div class="mapa-modos" id="mapa-modos" role="tablist" aria-label="Qué mostrar en el mapa">
     <button type="button" class="mmodo on" data-modo="nivel" role="tab">Elegir un nivel</button>
     <button type="button" class="mmodo" data-modo="proy" role="tab">Tendencia: próximos meses</button>
@@ -278,19 +272,9 @@ body{margin:0;background:#faf9f6}
     <input type="range" id="mapa-op" min="0" max="90" step="5" value="35" aria-label="Transparencia de los colores del mapa">
   </div>
   <div class="card">
-    <div class="mapa-wrap" id="mapa-asuncion">
-      <div class="mapa-pan" id="mapa-pan">
-        <div class="mapa-box" data-draw="mapa" data-source="terreno actual proy tray"></div>
-        <span class="mlab agua" style="left:36.6%;top:37.2%">● Puerto (hidrómetro)</span>
-      </div>
-      <div class="mapa-zoom" role="group" aria-label="Zoom del mapa">
-        <button type="button" class="mzbtn" data-zoom="in" aria-label="Acercar">+</button>
-        <button type="button" class="mzbtn" data-zoom="out" aria-label="Alejar">−</button>
-        <button type="button" class="mzbtn" data-zoom="reset" aria-label="Ver todo el mapa">⤢</button>
-      </div>
-      <span class="mnorte" aria-hidden="true">N<br>▲</span>
-      <span class="mescala" aria-hidden="true"><i></i>2 km</span>
-    </div>
+    <div class="mapa-gl" id="mapa-asuncion" data-draw="mapa" data-source="terreno actual proy tray" role="region"></div>
+    <p class="mapa-fuente">Terreno: FABDEM (Hawker et al., Universidad de Bristol / Fathom), derivado de Copernicus GLO-30, licencia CC BY-NC-SA 4.0. El mapa de zonas bajas se publica bajo la misma licencia. Calles: OpenFreeMap, © OpenMapTiles, © colaboradores de OpenStreetMap.</p>
+    <p class="mapa-km2" data-draw="mapa-km2" data-source="terreno actual proy" aria-live="polite"></p>
     <div class="mapa-ley-box">
       <div class="mapa-ley" data-ley="nivel">
         <b class="ley-tit">Metros sobre el río, con el nivel elegido</b>
@@ -300,6 +284,8 @@ body{margin:0;background:#faf9f6}
         <span><i class="sw sq" style="background:#f1c40f"></i>2 a 3 m</span>
         <span><i class="sw sq" style="background:#f7e7a1"></i>3 a 4 m</span>
         <span><i class="sw sq" style="background:transparent;border:1px solid var(--color-border-line)"></i>Más de 4 m (sin color)</span>
+        <span><i class="sw sq ray"></i>Rayado: zona baja sin conexión directa con el río</span>
+        <span><i class="sw sq" style="background:#808080;opacity:.67"></i>Gris: relleno posterior al terreno (2011–2012), sin datos</span>
       </div>
       <div class="mapa-ley" data-ley="proy" hidden>
         <b class="ley-tit">Hasta dónde llegaría el agua de aquí a <span data-draw="proy-fin" data-source="proy">—</span></b>
@@ -307,11 +293,14 @@ body{margin:0;background:#faf9f6}
         <span><i class="sw sq" style="background:#c0392b"></i>Escenario típico: el río llega a <b class="num" data-draw="lp-50" data-source="proy">—</b></span>
         <span><i class="sw sq" style="background:#e67e22"></i>Rango central, 1 de cada 4 años: <b class="num" data-draw="lp-75" data-source="proy">—</b></span>
         <span><i class="sw sq" style="background:#f1c40f"></i>Rango amplio, 1 de cada 10 años: <b class="num" data-draw="lp-90" data-source="proy">—</b></span>
+        <span><i class="sw sq ray"></i>Rayado: zona baja sin conexión directa con el río</span>
+        <span><i class="sw sq" style="background:#808080;opacity:.67"></i>Gris: relleno posterior al terreno (2011–2012), sin datos</span>
       </div>
       <div class="mapa-ley" data-ley="hist" hidden>
-        <b class="ley-tit">Hasta dónde llegó el agua en cada gran crecida (tocá una para rellenarla)</b>
+        <b class="ley-tit">Hasta dónde llegaría el agua según el terreno con el nivel máximo de cada gran crecida (tocá una para rellenarla)</b>
         <span><i class="sw sq" style="background:#2b6cb0"></i>Agua con el último dato</span>
         <span class="hist-chips" data-draw="hist-chips" data-source="tray"></span>
+        <span><i class="sw sq" style="background:#808080;opacity:.67"></i>Gris: relleno posterior al terreno (2011–2012), sin datos</span>
         <span class="ley-nota">Las líneas de 1919 (7,74 m) y 1988 (7,75 m) casi coinciden.</span>
       </div>
     </div>
@@ -358,17 +347,19 @@ body{margin:0;background:#faf9f6}
 
   <details id="notas"><summary>Fuente y método</summary>
   <p>Niveles diarios del Puerto de Asunción publicados por la Dirección de Meteorología e Hidrología (DMH-DINAC), estación 2000086218, del 1 de enero de 1904 a hoy; <span data-draw="dias-sin-dato" data-source="estado" data-field="dias_sin_dato" data-row="0">—</span> días sin dato se interpolan en los gráficos. Umbrales de la Municipalidad de Asunción y la DMH: alerta amarilla 4,5 m, nivel crítico 5,5 m (desde el que se activa el protocolo de emergencia; el color de alerta que se usa a ese nivel varía según la fuente), evacuación o desastre 8 m. Años de El Niño (de agosto a julio) según Trenberth (1997) en la lista del CPTEC/INPE hasta 2015-16, y NOAA para 2018-19, 2023-24 y 2026-27; una crecida cuenta como "con El Niño" si su cruce de 4,5 m o su pico cayó en uno de esos períodos. La prueba de error usa análogos por forma de los últimos 60 días, ±30 días de época del año y nivel, excluyendo el mismo año.</p>
-  <p>Paraná en Corrientes: ANA 68100000 hasta el 17 de mayo de 2024 y, desde ahí, INA – Sistema de Alerta (escala de Prefectura Naval Argentina); los días que le faltan a la serie de la ANA (2.090, casi todos de 2008 a 2012) se completan con el INA. Las dos series usan la misma escala: en los 42.939 días en que se superponen (1901–2024) la diferencia mediana es 0 cm. Hasta el 11 de diciembre de 2026, el tramo posterior a mayo de 2024 salía de una regresión con Itá Corá (día anterior) y Humaitá que, contra el dato oficial, erró en promedio 31 cm (máximo 1,02 m); hoy solo rellena días pasados sin dato oficial y se dibuja punteada. Si el INA todavía no cargó el dato del día, se muestra el último disponible con su fecha. Control cruzado de los niveles: Lumajava Hidrografía (con datos de ANNP, Prefectura y DMH).</p></details>
+  <p>Paraná en Corrientes: ANA 68100000 hasta el 17 de mayo de 2024 y, desde ahí, INA – Sistema de Alerta (escala de Prefectura Naval Argentina); los días que le faltan a la serie de la ANA (2.090, casi todos de 2008 a 2012) se completan con el INA. Las dos series usan la misma escala: en los 42.939 días en que se superponen (1901–2024) la diferencia mediana es 0 cm. Hasta el 11 de diciembre de 2026, el tramo posterior a mayo de 2024 salía de una regresión con Itá Corá (día anterior) y Humaitá que, contra el dato oficial, erró en promedio 31 cm (máximo 1,02 m); hoy solo rellena días pasados sin dato oficial y se dibuja punteada. Si el INA todavía no cargó el dato del día, se muestra el último disponible con su fecha. Control cruzado de los niveles: Lumajava Hidrografía (con datos de ANNP, Prefectura y DMH).</p>
+  <p>Mapa de zonas bajas: Terreno: FABDEM (Hawker et al., Universidad de Bristol / Fathom), derivado de Copernicus GLO-30, licencia CC BY-NC-SA 4.0. El mapa de zonas bajas se publica bajo la misma licencia. FABDEM V1-2 (Hawker et al. 2022, Environmental Research Letters 17, 024016), cuadro S26W058, alturas sobre el geoide EGM2008; FABDEM corrige estadísticamente edificios y vegetación; puede quedar bajo de más en algunos puntos. Viene del Copernicus DEM GLO-30 (tomas de radar TanDEM-X del 13 de julio de 2011 y del 14 de septiembre de 2012), cuya exactitud vertical en este cuadro es de 1,71 m (9 de cada 10 puntos, en terreno abierto). El cauce y las lagunas vienen aplanados en el modelo; el cauce permanente se completó con el agua visible en una imagen Sentinel-2 del 27 de octubre de 2024 (río en −1,42 m) y no cuenta en la superficie bajo el agua. Una zona cuenta como conectada al río si se llega a ella desde el cauce por celdas vecinas también bajo el nivel. Cero del hidrómetro: 53,32 m sobre el geoide EGM2008, convertido desde la medición CEMIT-UNA/DMH/FIUNA 2024 (54,107 m NMM) usando un único punto de referencia (punto RM #2 de la DISERGEMIL, donde NMM queda 0,79 m sobre EGM2008); puede tener un error de algunos decímetros. Rellenos posteriores al terreno (Costanera Norte, Costanera Sur y bahía): calzadas de las costaneras con 40 m a cada lado y parques sobre terreno ganado, tomados de OpenStreetMap; van en gris, sin cálculo de agua. Mapa de calles: OpenFreeMap, © OpenMapTiles, datos © colaboradores de OpenStreetMap. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.</p></details>
   </section>
 </div>
 
-<script src="dash-shim.js?v=2026121202"></script>
-<script src="core.js?v=2026121202"></script>
-<script src="charts.js?v=2026121202"></script>
-<script src="corto.js?v=2026121202"></script>
-<script src="cuenca.js?v=2026121202"></script>
-<script src="registro.js?v=2026121202"></script>
-<script src="estado.js?v=2026121202"></script>
-<script src="menu.js?v=2026121202"></script>
+<script src="dash-shim.js?v=2026121203"></script>
+<script src="core.js?v=2026121203"></script>
+<script src="charts.js?v=2026121203"></script>
+<script src="corto.js?v=2026121203"></script>
+<script src="cuenca.js?v=2026121203"></script>
+<script src="registro.js?v=2026121203"></script>
+<script src="estado.js?v=2026121203"></script>
+<script src="mapa.js?v=2026121203"></script>
+<script src="menu.js?v=2026121203"></script>
 </body>
 </html>
