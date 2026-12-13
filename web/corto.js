@@ -106,6 +106,21 @@
   dash.draw('corto-ley-obs', el => { el.textContent = window.__vista === '8-12' ? 'Nivel registrado (DMH), también después de emitida la proyección' : 'Nivel registrado (DMH) hasta el día de emisión'; });
 
   // En la vista diaria: cómo va la del 8/12 a la fecha (último día con dato real), con enlace a esa vista
+  // Seguimiento de la crecida en curso: error medio a 7 días de las proyecciones emitidas desde el cruce de 4,5 m
+  // (registro_eval.csv: solo proyecciones guardadas el día que se emitieron o la publicada del 8/12; error_m = proyectado − real)
+  dash.draw('corto-sesgo-crecida', el => {
+    const a = dash.data('corto_eval'), c = dash.data('crecidas');
+    if (a.status !== 'ok' || c.status !== 'ok') { el.textContent = ''; return; }
+    const cur = c.data.find(d => d.estado === 'en curso'); if (!cur) { el.textContent = ''; return; }
+    const v = a.data.filter(d => +d.horizonte_dias === 7 && d.emision >= cur.fecha_cruce_4_5m && d.error_m !== '' && d.error_m != null);
+    if (!v.length) {
+      const prox = a.data.filter(d => +d.horizonte_dias === 7 && d.emision >= cur.fecha_cruce_4_5m).map(d => d.fecha_objetivo).sort()[0];
+      el.textContent = 'En esta crecida, todavía ninguna proyección llegó a los 7 días' + (prox ? ' (la primera se cumple el ' + dm(prox) + ').' : '.'); return; }
+    const e = Math.round(100 * d3.mean(v, d => +d.error_m)), n = v.length, em = n === 1 ? 'emisión' : 'emisiones';
+    el.textContent = e < 0 ? `En esta crecida, a 7 días, el modelo se quedó corto en promedio ${-e} cm (${n} ${em}).`
+      : e > 0 ? `En esta crecida, a 7 días, el modelo se pasó en promedio ${e} cm (${n} ${em}).`
+      : `En esta crecida, a 7 días, el modelo acertó en promedio (${n} ${em}).`;
+  });
   dash.draw('corto-resumen-812', el => {
     if (window.__vista !== 'diaria') { el.hidden = true; return; }
     const R = filas(dash.data('corto')), e = emision('corto');
