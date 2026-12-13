@@ -1,0 +1,16 @@
+h,situacion,n,amplio_nominal,amplio_calibrado,ancho_amplio_cal_cm,central_nominal,central_calibrado
+1,bajada,1041,87,87,11,54,54
+1,estable,10976,86,86,9,52,52
+1,subida,1448,86,94,22,50,64
+3,bajada,1042,87,87,27,57,57
+3,estable,10975,87,87,23,54,54
+3,subida,1446,83,93,49,49,62
+7,bajada,1041,89,89,78,58,58
+7,estable,10977,87,87,57,55,55
+7,subida,1441,81,93,119,47,63
+15,bajada,1040,91,91,189,63,63
+15,estable,10973,87,87,127,55,55
+15,subida,1438,80,88,220,48,60
+30,bajada,1031,93,93,326,71,71
+30,estable,10972,87,87,234,56,56
+30,subida,1433,81,88,332,48,50

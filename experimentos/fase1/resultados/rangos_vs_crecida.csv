@@ -1,0 +1,12 @@
+emision,tipo,situacion,h,observado,prediccion,actual_p05,actual_p95,cal_p05,cal_p95,actual_amplio,cal_amplio,actual_central,cal_central
+2026-12-08,publicada (congelada),subida,1,5.73,5.65,5.59,5.74,5.57,5.78,True,True,False,False
+2026-12-08,publicada (congelada),subida,2,5.87,5.78,5.68,5.95,5.63,6.02,True,True,False,False
+2026-12-08,publicada (congelada),subida,3,6.08,5.89,5.75,6.14,5.67,6.24,True,True,False,False
+2026-12-08,publicada (congelada),subida,4,6.38,5.95,5.74,6.27,5.63,6.4,False,True,False,False
+2026-12-08,publicada (congelada),subida,5,6.63,6.08,5.8,6.48,5.65,6.64,False,True,False,False
+2026-12-10,registro diario,subida,1,6.08,5.99,5.94,6.09,5.91,6.12,True,True,False,False
+2026-12-10,registro diario,subida,2,6.38,6.08,5.98,6.25,5.93,6.32,False,False,False,False
+2026-12-10,registro diario,subida,3,6.63,6.16,6.02,6.41,5.94,6.51,False,False,False,False
+2026-12-11,registro diario,subida,1,6.38,6.25,6.2,6.34,6.17,6.38,False,False,False,False
+2026-12-11,registro diario,subida,2,6.63,6.39,6.29,6.56,6.24,6.63,False,False,False,False
+2026-12-12,registro diario,subida,1,6.63,6.57,6.52,6.67,6.49,6.7,True,True,False,False

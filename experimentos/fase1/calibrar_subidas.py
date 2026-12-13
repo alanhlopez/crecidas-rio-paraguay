@@ -13,7 +13,8 @@ Regla para un bloque de prueba k y un plazo h:
     Después se aplica ese τ con los errores de subida de todos los bloques < k. El bloque k no interviene en la elección.
 Primer bloque evaluado: 1990–94 (necesita dos bloques previos). Se informa cobertura y ancho por bloque, contra los cuantiles
 nominales sin calibrar.
-Uso: python experimentos/fase1/calibrar_subidas.py resultados_bt_fase1.csv SALIDA_DIR
+Uso: python experimentos/fase1/calibrar_subidas.py resultados_bt_fase1.csv SALIDA_DIR [COLUMNA_CENTRAL]
+(COLUMNA_CENTRAL = q50 por defecto; con v2 se calibra alrededor de la línea del modelo publicado, misma regla)
 """
 import sys
 from pathlib import Path
@@ -44,10 +45,10 @@ def elegir(S, k, taus, meta):
     return taus[-1]
 
 
-def main(f, out):
+def main(f, out, col='q50'):
     out = Path(out); out.mkdir(parents=True, exist_ok=True)
-    B = pd.read_csv(f, parse_dates=['fecha'], usecols=['fecha', 'h', 'd10', 'real', 'q50'])
-    B['bl'] = B.fecha.map(bloque); B['e'] = B.real - B.q50
+    B = pd.read_csv(f, parse_dates=['fecha'], usecols=['fecha', 'h', 'd10', 'real', col])
+    B['bl'] = B.fecha.map(bloque); B['e'] = B.real - B[col]
     B['reg'] = np.where(B.d10 > 0.5, 'subida', np.where(B.d10 < -0.5, 'bajada', 'estable'))
     R = []
     for h, Bh in B.groupby('h'):
@@ -62,7 +63,7 @@ def main(f, out):
                     r.update({f'{nm}_nominal_cob': round(100 * c0.mean()), f'{nm}_nominal_ancho_cm': round(100 * w0),
                               f'{nm}_tau_pct': round(100 * tau, 1), f'{nm}_calibrado_cob': round(100 * c1.mean()), f'{nm}_calibrado_ancho_cm': round(100 * w1)})
                 R.append(r)
-    R = pd.DataFrame(R); R.to_csv(out / 'calibracion_subidas.csv', index=False)
+    R = pd.DataFrame(R); R.to_csv(out / ('calibracion_subidas.csv' if col == 'q50' else f'calibracion_subidas_{col}.csv'), index=False)
     S = R[R.situacion == 'subida']
     print('SUBIDAS: cobertura por bloque (rango amplio, meta 90%; central, meta 60%)')
     print(S[['h', 'bloque', 'n', 'amplio_tau_pct', 'amplio_nominal_cob', 'amplio_calibrado_cob', 'amplio_nominal_ancho_cm', 'amplio_calibrado_ancho_cm',
@@ -72,7 +73,7 @@ def main(f, out):
         w = g.n / g.n.sum()
         T.append(dict(h=h, situacion=reg, n=g.n.sum(), amplio_nominal=round((g.amplio_nominal_cob * w).sum()), amplio_calibrado=round((g.amplio_calibrado_cob * w).sum()),
                       ancho_amplio_cal_cm=round((g.amplio_calibrado_ancho_cm * w).sum()), central_nominal=round((g.central_nominal_cob * w).sum()), central_calibrado=round((g.central_calibrado_cob * w).sum())))
-    T = pd.DataFrame(T); T.to_csv(out / 'calibracion_resumen.csv', index=False)
+    T = pd.DataFrame(T); T.to_csv(out / ('calibracion_resumen.csv' if col == 'q50' else f'calibracion_resumen_{col}.csv'), index=False)
     print('\nTotal 1990–2026 (ponderado por fechas)'); print(T.to_string(index=False))
 
 
