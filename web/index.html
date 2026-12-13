@@ -138,6 +138,14 @@ body{margin:0;background:#faf9f6}
     </div>
   </div>
 
+  <h2 id="h-delta">¿Cuánto sube por día?</h2>
+  <p class="lead" id="delta-resumen" data-draw="delta-resumen" data-source="delta">—</p>
+  <p class="sub">Cada barra es cuánto cambió el nivel de un día al siguiente, en centímetros: azul si subió, gris si bajó. La línea es el promedio de los últimos 7 días. Si a la DMH le falta un día, queda en blanco (no se rellena). Pasá el cursor o tocá el gráfico para ver la fecha.</p>
+  <div class="ctrl"><label for="sel-delta">Comparar con:</label> <select id="sel-delta" class="dash-select" data-draw="delta-sel" aria-label="Comparar con otra crecida"></select> <span data-draw="delta-pico" data-source="delta crecidas"></span></div>
+  <div class="card"><div class="chart" id="chart-delta" data-draw="delta" data-source="delta crecidas"></div>
+    <div class="legend"><span><i class="sw" style="height:10px;background:var(--cds-chart-1, #2f6fb0)"></i>Subió ese día</span><span><i class="sw" style="height:10px;background:var(--cds-chart-muted)"></i>Bajó ese día</span><span><i class="sw" style="background:var(--color-fg)"></i>Promedio de 7 días (2026)</span><span>Línea fina: crecida elegida en "Comparar con", con un punto en su pico</span></div>
+  </div>
+
   </section>
   <section id="meses" class="seccion" aria-label="Próximos meses">
   <h2 id="h-bandas">Con El Niño, el río tarda más en bajar y las grandes crecidas son más grandes</h2>
@@ -355,6 +363,7 @@ body{margin:0;background:#faf9f6}
 <script src="dash-shim.js?v=2026121203"></script>
 <script src="core.js?v=2026121203"></script>
 <script src="charts.js?v=2026121203"></script>
+<script src="delta.js?v=2026121301"></script>
 <script src="corto.js?v=2026121203"></script>
 <script src="cuenca.js?v=2026121203"></script>
 <script src="registro.js?v=2026121203"></script>
