@@ -1,0 +1,42 @@
+# Fase 1: revisión del modelo de proyección a 1–30 días (13/12/2026)
+
+Nada de esto cambia el modelo publicado. Bloques de 5 años 1980–2026, entrenando solo con fechas anteriores a cada bloque;
+IC 95% por bootstrap de **años** de emisión. Archivos: `backtest_fase1.py` → `resultados_bt_fase1.csv` (~35 min),
+`evaluar_fase1.py` → `resultados/` (mae.csv, sesgo.csv, cobertura.csv), `seguimiento_2026.py` → `seguimiento_2026.csv`.
+
+## Línea base honesta
+v2 con la ANA atrasada como llega (1 día; Porto Murtinho, 2). Respecto del v2 publicado, que la usa al día, empeora poco:
+a 7 días +0,6 cm en todas las fechas y +2,3 cm en subida rápida (IC +0,9 a +3,6). **Todo lo demás se compara contra esta.**
+
+## Error medio (MAE, cm) contra la línea base
+| Variante | Todas, 15 d | Subida rápida, 7 d | Subida rápida, 15 d | Bajada, 30 d | Veredicto |
+|---|---|---|---|---|---|
+| Aceleración (cambio de la tasa a 3 y 7 días) | −0,1 [−0,3; +0,1] | −0,2 [−0,9; +0,5] | −1,4 [−2,8; −0,0] | −0,1 [−2,0; +1,7] | No mejora (a 30 d en subida rápida, +1,0) |
+| Corrientes ANA + INA (remanso, repetida) | −0,2 [−0,5; +0,2] | −0,7 [−1,9; +0,6] | −1,1 [−4,1; +2,6] | −1,4 [−3,5; +0,8] | No mejora: todos los IC incluyen el cero |
+| Mediana de LightGBM (q50) en vez de la media | −1,8 [−2,6; −1,2] | 0,0 [−2,2; +2,6] | −2,0 [−6,3; +2,6] | −10,7 [−17,4; −4,8] | Mejora en bajadas y en total; en subidas, igual |
+
+Más de 7 m: desde 1980 solo 6 crecidas los pasaron (1982, 1988, 1992, 1997, 2015, 2019): no se reportan métricas.
+
+## Sesgo (predicción − real) de la línea base
+| Caso | 3 d | 7 d | 15 d | 30 d |
+|---|---|---|---|---|
+| Ya venía subiendo (d10 > 1 m al emitir), 34 años | −2,8 | −6,4 | −11,9 | −5,9 |
+| La subida empieza después (d10 ≤ 1 m al emitir; sube > 1 m en los 10 días previos a la fecha proyectada) | −20,7 | −65,2 | −140,7 | −159,8 |
+
+El segundo caso no se puede corregir: la condición depende del futuro y al emitir no se sabe si se va a cumplir.
+
+## Rangos (fechas de prueba desde 1990; calibrados solo con bloques anteriores)
+Cobertura del rango 5–95 (debería ser 90%) / ancho medio:
+| Situación al emitir | Plazo | Actual | Por régimen | LightGBM cuantiles |
+|---|---|---|---|---|
+| Subida (d10 > 0,5) | 7 d | 83% / 88 cm | 81% / 81 cm | 72% / 72 cm |
+| Subida | 15 d | 85% / 221 cm | 81% / 179 cm | 68% / 140 cm |
+| Estable | 7 d | 94% / 87 cm | 86% / 58 cm | 81% / 46 cm |
+| Bajada | 15 d | 94% / 222 cm | 91% / 193 cm | 74% / 117 cm |
+Ningún método llega a 90% en subidas; los cuantiles de LightGBM quedan angostos en todas las situaciones. Por bloque, la
+cobertura por régimen en subidas a 7 días va de 75% (2020–26) a 86% (2010–14): no es solo el último bloque.
+
+## Seguimiento de esta crecida (caso aparte, no regla)
+10 emisiones del v2 del 3 al 12/12 (4 registradas o publicadas, 6 reemitidas con los datos de hoy). Sesgo contra lo observado:
+−0,18 m a 3 días (8 casos), −0,52 m a 7 días (4), −0,84 m a 10 días (1); dentro del rango 5–95: 75% a 3 días y 50% a 7 días.
+En el backtest, en la misma situación, el sesgo a 7 días es −6 cm: esta crecida sube más sostenido de lo que el modelo vio.

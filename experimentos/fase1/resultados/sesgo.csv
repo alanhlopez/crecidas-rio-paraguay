@@ -1,0 +1,11 @@
+caso,h,n,anios,sesgo_cm,mae_cm,sesgo_v2_cm,sesgo_q50_cm
+ya venía subiendo (d10>1 al emitir),1,472,34,-0.9,3.3,-0.9,-1.2
+ya venía subiendo (d10>1 al emitir),3,470,34,-2.8,9.1,-2.7,-3.4
+ya venía subiendo (d10>1 al emitir),7,467,34,-6.4,24.6,-6.6,-5.9
+ya venía subiendo (d10>1 al emitir),15,461,34,-11.9,57.5,-10.6,-11.8
+ya venía subiendo (d10>1 al emitir),30,459,34,-5.9,77.6,-6.6,-9.2
+la subida empieza después,1,57,34,-5.1,6.7,-4.9,-6.2
+la subida empieza después,3,154,34,-20.7,24.1,-19.3,-22.8
+la subida empieza después,7,315,34,-65.2,67.5,-60.2,-69.2
+la subida empieza después,15,440,36,-140.7,140.9,-136.1,-150.4
+la subida empieza después,30,453,36,-159.8,161.7,-158.7,-175.2
