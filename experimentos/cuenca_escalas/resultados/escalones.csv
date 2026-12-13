@@ -1,0 +1,36 @@
+estacion,vecina,anios_comunes,desde,escalon_desde,escalon_m,riq_antes_m,riq_despues_m,anios_antes,anios_despues
+Barra do Bugres,Cáceres,61,1966–2026,1995,0.65,0.48,0.3,29,32
+Cáceres,Barra do Bugres,61,1966–2026,2002,-0.67,0.43,0.17,36,25
+Cáceres,Porto Conceição,48,1968–2026,2002,-0.45,0.31,0.18,25,23
+Porto Conceição,Cáceres,48,1968–2026,2002,0.45,0.33,0.17,25,23
+São Jerônimo,Porto Conceição,48,1968–2026,2022,0.5,0.41,0.15,43,5
+Coxim,Miranda,59,1966–2026,2024,1.97,1.11,0.43,56,3
+Miranda,Coxim,59,1966–2026,2024,-1.97,1.11,0.43,56,3
+Ladário,Porto Esperança,63,1964–2026,2022,0.36,0.37,0.2,58,5
+Porto Esperança,Ladário,63,1964–2026,2022,-0.37,0.37,0.19,58,5
+Porto Esperança,Porto Murtinho,63,1964–2026,1990,0.24,0.33,0.2,26,37
+Bahía Negra,Porto Esperança,14,2011–2026,2022,1.89,0.16,0.05,11,3
+Bahía Negra,Porto Murtinho,29,1939–2026,2022,1.91,0.23,0.02,26,3
+Fuerte Olimpo,Porto Murtinho,16,2011–2026,2022,0.51,0.48,0.14,11,5
+Fuerte Olimpo,Porto Esperança,16,2011–2026,2021,0.56,0.69,0.07,10,6
+Porto Murtinho,Porto Esperança,63,1964–2026,1990,-0.23,0.34,0.2,26,37
+Porto Murtinho,Vallemí,16,2011–2026,2022,-0.64,0.35,0.25,11,5
+Vallemí,Porto Murtinho,16,2011–2026,2022,0.64,0.35,0.25,11,5
+Vallemí,Concepción,16,2011–2026,2017,0.52,0.16,0.35,6,10
+Concepción,Vallemí,16,2011–2026,2017,-0.52,0.17,0.35,6,10
+Concepción,Asunción (DMH),31,1939–2026,2024,0.67,0.49,0.49,28,3
+Asunción (DMH),Concepción,31,1939–2026,2024,-0.67,0.49,0.5,28,3
+Asunción (DMH),Alberdi,38,1989–2026,1992,0.46,0.2,0.62,3,35
+Alberdi,Asunción (DMH),38,1989–2026,1992,-0.46,0.2,0.62,3,35
+Alberdi,Pilar,15,2012–2026,2024,-0.55,0.29,0.12,12,3
+Pilar,Alberdi,15,2012–2026,2024,0.55,0.29,0.12,12,3
+Pilar,Humaitá,8,2019–2026,2022,-0.95,0.72,0.13,3,5
+Humaitá,Pilar,8,2019–2026,2022,0.94,0.73,0.13,3,5
+Humaitá,Corrientes (Argentina),8,2019–2026,2022,0.42,0.74,0.22,3,5
+Ayolas,Itá Corá,10,2016–2026,2020,0.23,0.1,0.32,3,7
+Itá Corá,Paso de Patria,7,2020–2026,2023,-1.12,0.51,0.49,3,4
+Itá Corá,Corrientes (Argentina),10,2016–2026,2020,0.54,0.12,0.21,3,7
+Paso de Patria,Corrientes (Argentina),7,2020–2026,2023,1.1,0.35,0.23,3,4
+Paso de Patria,Itá Corá,7,2020–2026,2023,1.12,0.51,0.49,3,4
+Corrientes (Argentina),Paso de Patria,7,2020–2026,2023,-1.1,0.35,0.23,3,4
+Corrientes (Argentina),Itá Corá,10,2016–2026,2020,-0.54,0.12,0.21,3,7

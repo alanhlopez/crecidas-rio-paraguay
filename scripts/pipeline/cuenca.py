@@ -28,6 +28,13 @@ INFO = [  # archivo, código, estación, río, zona, orden aguas abajo
  (PAR / 'DMH_Paso_de_Patria.csv','2000086258','Paso de Patria','Paraná','Río Paraná',20),
  (PAR / '68100000_Corrientes_extendida.csv','68100000','Corrientes (Argentina)','Paraná','Confluencia con el Paraná',21)]
 
+# Series con un cambio de escala (cero o control de la regla) sin resolver: no se calcula percentil ni franja histórica,
+# porque mezclarían años medidos con escalas distintas. Prueba en experimentos/cuenca_escalas/ (13/12/2026).
+ESCALA_NO_COMPARABLE = {
+    '67005000': 'desde 2021 marca ~1,7–2 m más que antes para el mismo nivel en Porto Esperança',
+    '2000086258': 'desde mediados de 2022 marca ~1,3–1,5 m más que antes para el mismo nivel en Corrientes',
+}
+
 def load(fn):
     d = pd.read_csv(fn, parse_dates=['fecha']).set_index('fecha')
     return (d.nivel_m * 100 if 'nivel_m' in d else d.nivel_cm).groupby(level=0).mean().asfreq('D')
@@ -40,26 +47,29 @@ def stats(s, name, code, rio, zona, orden):
     est.append(dict(codigo=code, estacion=name, rio=rio, zona=zona, orden=orden, ultimo_dato=last.strftime('%Y-%m-%d'),
         nivel_hoy_m=round(s[last]/100, 2), promedio_14d_m=round(now/100, 2), mediana_historica_m=round(hist.median()/100, 2),
         p10_m=round(hist.quantile(.1)/100, 2), p90_m=round(hist.quantile(.9)/100, 2), percentil=int(round((hist < now).mean()*100)),
-        anios=len(hist), cambio_14d_m=None if np.isnan(prev) else round((s[last]-prev)/100, 2)))
+        anios=len(hist), cambio_14d_m=None if np.isnan(prev) else round((s[last]-prev)/100, 2), escala_nota=ESCALA_NO_COMPARABLE.get(code, '')))
+    if code in ESCALA_NO_COMPARABLE:
+        est[-1].update(mediana_historica_m=None, p10_m=None, p90_m=None, percentil=None, anios=None)
     h = s[s.index.year < last.year]; clim = h.groupby(h.index.dayofyear).quantile([.1, .5, .9]).unstack()
     for t in pd.date_range(last - pd.Timedelta(days=149), last):
         k = min(t.dayofyear, 365)
         if k not in clim.index: continue
-        q = clim.loc[k]
+        q = clim.loc[k]; nc = code in ESCALA_NO_COMPARABLE
         ser.append(dict(codigo=code, estacion=name, fecha=t.strftime('%Y-%m-%d'),
                         nivel_m=None if np.isnan(s.get(t, np.nan)) else round(s[t]/100, 2),
-                        p10_m=round(q[.1]/100, 2), mediana_m=round(q[.5]/100, 2), p90_m=round(q[.9]/100, 2)))
+                        p10_m=None if nc else round(q[.1]/100, 2), mediana_m=None if nc else round(q[.5]/100, 2), p90_m=None if nc else round(q[.9]/100, 2)))
 
 def main():
     est.clear(); ser.clear()
     for fn, code, name, rio, zona, orden in INFO: stats(load(fn), name, code, rio, zona, orden)
     E, S = pd.DataFrame(est), pd.DataFrame(ser)
+    E[['percentil', 'anios']] = E[['percentil', 'anios']].astype('Int64')
     # Corrientes: días rellenados con la reconstrucción (respaldo) -> la página los dibuja punteados
     fu = pd.read_csv(PAR / '68100000_Corrientes_extendida.csv', usecols=['fecha', 'fuente']).set_index('fecha').fuente
     rec = set(fu[fu.str.startswith('reconstruido')].index)
     S['reconstruido'] = [1 if (c == '68100000' and f in rec) else '' for c, f in zip(S.codigo, S.fecha)]
     E.to_csv(PROC / 'cuenca_estado.csv', index=False); S.to_csv(PROC / 'cuenca_series.csv', index=False)
-    print(E[['estacion', 'ultimo_dato', 'nivel_hoy_m', 'percentil', 'anios']].to_string(index=False))
+    print(E[['estacion', 'ultimo_dato', 'nivel_hoy_m', 'percentil', 'anios', 'escala_nota']].to_string(index=False))
     return E
 
 
