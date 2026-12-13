@@ -142,7 +142,7 @@
       const row = k==='sí' ? 0 : 1, ly = m.t + 14 + row*20;
       svg.append('rect').attr('x',m.l+10).attr('y',ly-10).attr('width',10).attr('height',10).attr('fill','none').style('stroke', style[k].line).attr('stroke-width',2);
       svg.append('text').attr('x',m.l+26).attr('y',ly).style('fill', style[k].line).style('font-weight','600')
-        .text((k==='sí'?'Con El Niño':'Sin El Niño')+': nivel típico más alto '+f2(pk.avg)+' m, día '+pk.x); }
+        .text((k==='sí'?'Con El Niño':'Sin El Niño')+(W<500 ? ': pico típico '+f2(pk.avg)+' m, día '+pk.x : ': nivel típico más alto '+f2(pk.avg)+' m, día '+pk.x)); }
     if (now.length) svg.append('path').attr('d', d3.line().x(d=>x(d.x)).y(d=>y(d.y))(now)).attr('fill','none').style('stroke','var(--color-warn)').attr('stroke-width',3.5);
     const tip = d3.select(el).append('div').attr('class','tip').style('display','none');
     const rule = svg.append('line').attr('y1',m.t).attr('y2',H-m.b).style('stroke','var(--color-fg-muted)').style('display','none');
