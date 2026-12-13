@@ -5,11 +5,12 @@
 #        → lumajava (fuente secundaria, 1 vez por día desde las 8:00, no bloquea; control cruzado) → corrientes → ev → prep → build_proy → cuenca → corto (observado de la proyección congelada)
 #        → modelo.registrar (proyección del día si hay dato nuevo de Asunción + evaluación)
 #        → estado (fechas y verificación de frases escritas a mano; imprime AVISO si alguna dejó de ser cierta)
-#        → entradas (huella de los datos crudos en data/entradas/registro.jsonl, si cambiaron) → copia a web/data/.
+#        → entradas (huella de los datos crudos en data/entradas/registro.jsonl, si cambiaron)
+#        → modelo.candidato (modelo en paralelo, no bloquea; data/forecasts_candidato/, no va a la web) → copia a web/data/.
 # Los pasos se importan recién al ejecutarse porque proy.py lee los datos al importarse.
 # Archivos ESTÁTICOS (resultado de método; no se regeneran acá): backtest.csv, bandas_todas.csv, temporadas.csv, calibracion.csv,
 # bt_v2.csv, bt_v3.csv, corto_indicadores.csv, corto_metricas.csv, corto_prueba.csv, terreno_asuncion.json,
-# corto_subidas_nuevas.csv (experimentos/lluvia/exportar_web.py).
+# corto_subidas_nuevas.csv (experimentos/lluvia/exportar_web.py), candidato_rangos.csv (experimentos/fase1/rangos_candidato.py).
 import argparse
 import importlib
 import json
@@ -64,6 +65,7 @@ def main(argv=None):
         mod = importlib.import_module(nombre)
         mod.main()
         print(f'  [{nombre} {time.time() - t:.1f} s]')
+    no_bloqueante('candidato', 'modelo.candidato')   # modelo en paralelo: se guarda, no se publica; si falla, la cadena sigue
     copiar_web()
     if fallas:
         print('AVISO: estaciones sin descargar: ' + ', '.join(fallas), file=sys.stderr)

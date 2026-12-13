@@ -40,3 +40,14 @@ cobertura por régimen en subidas a 7 días va de 75% (2020–26) a 86% (2010–
 10 emisiones del v2 del 3 al 12/12 (4 registradas o publicadas, 6 reemitidas con los datos de hoy). Sesgo contra lo observado:
 −0,18 m a 3 días (8 casos), −0,52 m a 7 días (4), −0,84 m a 10 días (1); dentro del rango 5–95: 75% a 3 días y 50% a 7 días.
 En el backtest, en la misma situación, el sesgo a 7 días es −6 cm: esta crecida sube más sostenido de lo que el modelo vio.
+
+## Calibración de rangos en subidas (regla fijada antes; `calibrar_subidas.py`)
+Línea central q50. En subidas se elige el nivel de cola con la cobertura que habría tenido en los bloques anteriores; el
+bloque de prueba no interviene. Rango amplio (meta 90%), cobertura nominal → calibrada, 1990–2026:
+1 d 84 → 93% · 3 d 83 → 94% · 7 d 80 → 92% · 15 d 81 → 90% · 30 d 81 → 86%. Más ancho: a 7 días ~114 cm.
+Por bloque, a 7 días: 94, 99, 91, 95, 94, 91 y **87% (2020–26)**; a 15 días el peor es 82% (2015–19). Estable y bajada,
+sin calibrar: 85–90%. Tabla completa en `resultados/calibracion_subidas.csv`.
+
+## Candidato en paralelo (desde el 13/12/2026)
+`scripts/modelo/candidato.py`: q50 + estos rangos, con la ANA atrasada. Se guarda cada día en `data/forecasts_candidato/`
+y no se publica. Reemplaza al v2 solo si mejora en la validación por bloques y en el seguimiento de esta crecida.
