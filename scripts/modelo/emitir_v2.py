@@ -1,8 +1,12 @@
 # emitir_v2.py — emite la proyección experimental 1–30 días (modelo v2) con los datos disponibles hasta una fecha.
 # Es la celda 11 del notebook (2026-12-09) pasada a script, sin cambios de método:
 #   - modelo final: LightGBM por horizonte entrenado con todos los datos hasta `hasta`;
-#   - bandas: cuantiles 5/20/80/95 de los errores fuera de muestra de bt_v2.csv en subidas rápidas (d10 > 1 m),
-#     interpolados entre 1, 3, 7, 15 y 30 días (no se recalcula el backtest).
+#   - bandas hasta el 13/12/2026: cuantiles 5/20/80/95 de los errores fuera de muestra de bt_v2.csv en subidas rápidas
+#     (d10 > 1 m), interpolados entre 1, 3, 7, 15 y 30 días (no se recalcula el backtest).
+#   - bandas desde las emisiones con datos al 14/12/2026 (RANGOS_DESDE): recalibradas por situación al emitir (subida
+#     d10 > 0,5 m, bajada < −0,5 m, estable), con las subidas calibradas por una regla fijada de antemano y validación por
+#     bloques desde 1990 (experimentos/fase1/; data/processed/rangos_v2.csv, con la cobertura medida en esa validación).
+#     La línea central no cambia. Reemitir una fecha anterior da los rangos de entonces.
 # Uso: python -m modelo.emitir_v2 [--hasta AAAA-MM-DD] --salida CARPETA
 #      escribe corto_proyeccion.json, corto_indicadores.csv, corto_metricas.csv y corto_prueba.csv en CARPETA.
 import argparse
@@ -18,6 +22,12 @@ from pipeline.rutas import PROC
 
 AQUI = Path(__file__).parent
 SEL = 'lgbm_aguas_arriba'
+RANGOS_DESDE = pd.Timestamp('2026-12-14')
+RANGOS = PROC / 'rangos_v2.csv'
+
+
+def situacion(d10):
+    return 'subida' if d10 > 0.5 else ('bajada' if d10 < -0.5 else 'estable')
 MOD = ['persistencia', 'lgbm_asuncion', 'lgbm_aguas_arriba', 'lgbm_aguas_arriba_oni']
 NOMBRES_UP = {'66010000': 'Barra do Bugres', '66070004': 'Cáceres', '66120000': 'Porto Conceição', '66600000': 'São Jerônimo',
               '66825000': 'Ladário', '66870000': 'Coxim', '66910000': 'Miranda', '66960008': 'Porto Esperança', '67100000': 'Porto Murtinho'}
@@ -63,6 +73,10 @@ def emitir(hasta=None, eb=None):
     for h in H:
         tr = ok & Y[h].notna(); pred[h] = lvl0 + float(lgb.LGBMRegressor(**PARAMS).fit(X[tr], Y.loc[tr, h]).predict(x0)[0])
     Q, COV, MET, BT, REGIME = eb['Q'], eb['COV'], eb['MET'], eb['BT'], eb['REGIME']
+    sit = situacion(float(XB.d10.iloc[-1])); nuevos = t0 >= RANGOS_DESDE
+    if nuevos:   # rangos recalibrados por situación (13/12/2026)
+        RG = pd.read_csv(RANGOS); RG = RG[RG.situacion == sit].set_index('horizonte_dias').loc[HV]
+        Q = {h: RG.loc[h, ['e_p05', 'e_p20', 'e_p80', 'e_p95']].values.astype(float) for h in HV}
     qint = lambda h, j: float(np.interp(h, HV, [Q[k][j] for k in HV]))
     rows = []
     for k in range(-90, 1):
@@ -77,9 +91,10 @@ def emitir(hasta=None, eb=None):
     for h in [3, 7, 15, 30]:
         s = BT[REGIME & (BT.h == h)]; e = (s.real - s[SEL]).values; p = pred[h]; dl = p - lvl0
         m = MET[(MET.regimen == 'subida rápida (>1 m en 10 días)') & (MET.horizonte_dias == h)].set_index('modelo')
+        extra = dict(situacion=sit, cobertura_amplio_pct=int(RG.loc[h, 'cobertura_amplio_pct']), cobertura_central_pct=int(RG.loc[h, 'cobertura_central_pct'])) if nuevos else {}
         IND.append(dict(horizonte_dias=h, fecha_final=(t0 + pd.Timedelta(days=h)).strftime('%Y-%m-%d'), ultimo_nivel_m=round(lvl0, 2), nivel_proyectado_m=round(p, 2), diferencia_m=round(dl, 2),
                         tendencia='creciente' if dl > 0.10 else ('descendente' if dl < -0.10 else 'estable'), rango_amplio_min_m=round(p + Q[h][0], 2), rango_amplio_max_m=round(p + Q[h][3], 2),
-                        cobertura_rango_amplio_prueba=COV[h], error_medio_m=float(m.loc[SEL, 'mae_m']), error_persistencia_m=float(m.loc['persistencia', 'mae_m']), error_modelo_anterior_m=float(m.loc['lgbm_asuncion', 'mae_m']),
+                        cobertura_rango_amplio_prueba=round(RG.loc[h, 'cobertura_amplio_pct'] / 100, 2) if nuevos else COV[h], **extra, error_medio_m=float(m.loc[SEL, 'mae_m']), error_persistencia_m=float(m.loc['persistencia', 'mae_m']), error_modelo_anterior_m=float(m.loc['lgbm_asuncion', 'mae_m']),
                         prob_sobre_5_5_pct=round(100 * float(np.mean(p + e > 5.5))), n_errores=len(e)))
     return dict(t0=t0, nivel0=lvl0, rows=rows, IND=pd.DataFrame(IND), entradas=entradas, pred=pred)
 
@@ -89,7 +104,7 @@ def meta_v2(t0, entradas):
     ult_ana = max(e['ultimo_dato'] for e in entradas)
     return [{"label": "Modelo", "value": "LightGBM directo, un modelo por horizonte (1–30 días), que predice el cambio de nivel en Asunción. Versión 2: además del nivel de Asunción usa 9 estaciones de aguas arriba (ANA, Brasil). Elegido frente a persistencia, la versión solo-Asunción y una versión con índice El Niño (ONI), por menor error fuera de muestra."},
             {"label": "Variables", "value": "Asunción: nivel, cambios a 1–90 días, desvíos de medias de 7/30/90 días, variabilidad, aceleración, época del año. Aguas arriba (Barra do Bugres, Cáceres, Porto Conceição, São Jerônimo, Ladário, Coxim, Miranda, Porto Esperança, Porto Murtinho): nivel y cambios a 7, 15, 30 y 60 días."},
-            {"label": "Incertidumbre", "value": "Percentiles 5–95 y 20–80 de los errores fuera de muestra en fechas con subida de más de 1 m en 10 días, interpolados entre 1, 3, 7, 15 y 30 días."},
+            {"label": "Incertidumbre", "value": ("Rangos recalibrados el 13/12/2026: errores fuera de muestra del modelo en la misma situación al emitir (subida, bajada o estable), con las subidas calibradas por una regla fijada de antemano y validación por bloques desde 1990 (experimentos/fase1/ en el repositorio), interpolados entre 1, 3, 7, 15 y 30 días. La línea central no cambió." if t0 >= RANGOS_DESDE else "Percentiles 5–95 y 20–80 de los errores fuera de muestra en fechas con subida de más de 1 m en 10 días, interpolados entre 1, 3, 7, 15 y 30 días.")},
             {"label": "Entrada", "value": f"nivel_rio_asuncion_1904_2026.csv (DMH, hasta {t0.strftime('%d/%m/%Y')}); estaciones ANA hasta {pd.Timestamp(ult_ana).strftime('%d/%m/%Y')}"},
             {"label": "proy_corto_v2.py", "value": code, "type": "code", "lang": "python"}]
 

@@ -18,7 +18,7 @@
   window.__hz = window.__hz || 7;
   window.__vista = leerHash() || 'diaria';
 
-  const NAMES = ['corto','corto-bt','corto-vista-txt','corto-ley-obs','corto-resumen-812','ct-emi','ct-ult','ct-fecha','ct-proy','ct-dif','ct-tend','ct-err','ct-errp','ct-prob','ct-probw'];
+  const NAMES = ['corto','corto-bt','corto-vista-txt','corto-ley-obs','corto-ley-central','corto-ley-amplio','corto-resumen-812','ct-emi','ct-ult','ct-fecha','ct-proy','ct-dif','ct-tend','ct-err','ct-errp','ct-prob','ct-probw'];
   const marcar = () => {
     document.querySelectorAll('#corto-hz .mmodo').forEach(o => { const on = +o.dataset.h === window.__hz; o.classList.toggle('on', on); o.setAttribute('aria-pressed', String(on)); });
     document.querySelectorAll('#corto-vista .mmodo').forEach(o => { const on = o.dataset.vista === window.__vista; o.classList.toggle('on', on); o.setAttribute('aria-pressed', String(on)); });
@@ -103,6 +103,16 @@
     el.textContent = ' Por eso, cuando empieza una subida nueva, no la ve venir: en la prueba con datos del pasado, cuando el río subió más de 1 m '
       + 'en los 10 días previos a la fecha proyectada, la proyección a 15 días erró en promedio ' + v + debajo + '.';
   });
+  // Leyenda de los rangos: con los rangos recalibrados (emisiones desde el 14/12/2026) dice la cobertura medida en la
+  // validación por bloques para la situación al emitir y el plazo elegido; si no, el texto anterior.
+  const deCada10 = p => { const f = Math.floor(p / 10), r = p % 10; return r <= 3 ? `${f} de cada 10` : `${f} o ${f + 1} de cada 10`; };
+  const SIT = {subida: 'subidas', bajada: 'bajadas', estable: 'días sin subida ni bajada marcada'};
+  const leyRango = (campo, viejo, nombre) => el => {
+    const {r} = indRow(); const p = r && window.__vista !== '8-12' ? num(r[campo]) : null;
+    el.textContent = p === null ? viejo : `${nombre} (${deCada10(p)} veces a ${window.__hz} días, en ${SIT[r.situacion] || 'esta situación'})`;
+  };
+  dash.draw('corto-ley-central', leyRango('cobertura_central_pct', 'Rango central (la mitad de las veces)', 'Rango central'));
+  dash.draw('corto-ley-amplio', leyRango('cobertura_amplio_pct', 'Rango amplio (7 u 8 de cada 10 veces)', 'Rango amplio'));
   dash.draw('corto-ley-obs', el => { el.textContent = window.__vista === '8-12' ? 'Nivel registrado (DMH), también después de emitida la proyección' : 'Nivel registrado (DMH) hasta el día de emisión'; });
 
   // En la vista diaria: cómo va la del 8/12 a la fecha (último día con dato real), con enlace a esa vista
