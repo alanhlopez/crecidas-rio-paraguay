@@ -2,13 +2,10 @@
   const {f2,TH,NOW} = window.RP;
   const fd = (s)=>{const [y,m,d]=s.split('-');return d+'/'+m+'/'+y;};
 
-  dash.draw('sel-crecida', sel => {
-    const a = dash.data('tray');
-    const names = a.status==='ok' ? Array.from(new Set(a.data.map(d=>d.crecida))).filter(n=>n!==NOW) : [];
-    sel.replaceChildren(new Option('Ninguna', ''), ...names.map(n => new Option(n, n)));
-    sel.value = window.__rpSel || '';
-    sel.onchange = () => { window.__rpSel = sel.value; dash.draw('tray'); };
-  });
+  // "Resaltar": hasta 4 crecidas con botones; la selección queda en el link (?resaltar=1982,2015)
+  window.__rpElegidas = window.RP.leerLink('resaltar');
+  dash.draw('chips-tray', el => window.RP.chips(el, window.__rpElegidas, nuevas => {
+    window.__rpElegidas = nuevas; window.RP.guardarLink('resaltar', nuevas); dash.draw('chips-tray'); dash.draw('tray'); }));
 
   const legItems = (el, flag) => {
     const a = dash.data('tray');
@@ -53,24 +50,33 @@
     const tg = svg.append('g');
     ths.forEach(([v,l])=>{ tg.append('line').attr('x1',m.l).attr('x2',W-m.r).attr('y1',y(v)).attr('y2',y(v)).attr('stroke','var(--cds-chart-reference)').attr('stroke-dasharray','4 4');
       tg.append('text').attr('x',m.l+4).attr('y',y(v)-4).text(l+' '+f2(v)+' m'); });
-    const sel = window.__rpSel || '';
+    const eleg = new Set(window.__rpElegidas || []), isSel = k => eleg.has(k);
     const line = d3.line().x(d=>x(d.x)).y(d=>y(d.y));
     const HL = window.RP.HL, hc = window.RP.hlColor, isHL = k => HL.includes(k);
-    const rank = k => k===NOW ? 3 : k===sel ? 2 : isHL(k) ? 1 : 0;
-    const strokeOf = k => k===NOW ? 'var(--color-warn)' : k===sel ? 'var(--cds-chart-status-critical)' : isHL(k) ? hc(k) : 'var(--cds-chart-muted)';
-    const widthOf = k => k===NOW ? 3.5 : k===sel ? 2.5 : isHL(k) ? 2.2 : noNino.has(k) ? 1 : 1.4;
-    const opOf = k => k===NOW||k===sel ? 1 : isHL(k) ? 0.4 : noNino.has(k) ? 0.07 : 0.18;
+    const rank = k => k===NOW ? 3 : isSel(k) ? 2 : isHL(k) ? 1 : 0;
+    const strokeOf = k => k===NOW ? 'var(--color-warn)' : isSel(k) || isHL(k) ? hc(k) : 'var(--cds-chart-muted)';
+    const widthOf = k => k===NOW ? 3.5 : isSel(k) ? 2.6 : isHL(k) ? 2.2 : noNino.has(k) ? 1 : 1.4;
+    const opOf = k => k===NOW||isSel(k) ? 1 : eleg.size ? (isHL(k) ? 0.25 : noNino.has(k) ? 0.06 : 0.14) : isHL(k) ? 0.4 : noNino.has(k) ? 0.07 : 0.18;
     const hideO = window.__rpHideOthers === true;
-    const shown = k => !hideO || k===NOW || k===sel || isHL(k);
+    const shown = k => !hideO || k===NOW || isSel(k) || isHL(k);
     const order = Array.from(groups.keys()).filter(shown).sort((p,q)=> rank(p)-rank(q));
     const paths = svg.append('g').selectAll('path').data(order).join('path')
       .attr('d', k=>line(groups.get(k))).attr('fill','none')
       .style('stroke', strokeOf).attr('stroke-width', widthOf).attr('opacity', opOf)
-      .attr('stroke-dasharray', k => noNino.has(k) && k!==sel ? '4 3' : null);
-    const labelKeys = new Set([NOW, sel, ...HL].filter(Boolean));
+      .attr('stroke-dasharray', k => noNino.has(k) && !isSel(k) ? '4 3' : null);
+    // con crecidas elegidas: su año al final de cada línea (separados para que no se pisen); sin elegidas, como antes
+    const labelKeys = new Set(eleg.size ? [NOW] : [NOW, ...HL]);
     const lab = svg.append('g'); const kept = [];
     const hit = (a,b) => !(a.x+a.width+3 < b.x || b.x+b.width+3 < a.x || a.y+a.height < b.y || b.y+b.height < a.y);
     tg.selectAll('text').each(function(){ kept.push(this.getBBox()); });
+    if (eleg.size) {
+      const fines = [...eleg].map(k => { const v = groups.get(k); return v && {k, p: v[v.length-1]}; }).filter(Boolean).sort((a,b) => y(a.p.y) - y(b.p.y));
+      let prev = -Infinity;
+      for (const f of fines) { const ty = Math.max(y(f.p.y) - 6, prev + 15); prev = ty;
+        const t = lab.append('text').attr('x', x(f.p.x) - 2).attr('y', ty).attr('text-anchor', 'end').style('fill', hc(f.k)).style('font-weight', '700')
+          .style('paint-order', 'stroke').style('stroke', 'var(--color-panel)').style('stroke-width', 3).text(f.k);
+        kept.push(t.node().getBBox()); }
+    }
     for (const k of labelKeys) { const v = groups.get(k); if(!v) continue; const pk = v.reduce((a,b)=>b.y>a.y?b:a);
       const t = lab.append('text').attr('x',x(pk.x)).attr('y',y(pk.y)-6).attr('text-anchor', x(pk.x)>W-60?'end':(x(pk.x)<m.l+40?'start':'middle'))
         .style('fill', k===NOW?'var(--color-warn)': isHL(k) ? hc(k) : 'var(--cds-text-secondary)').style('font-weight', k===NOW||isHL(k)?'600':'400').text(k);
@@ -86,7 +92,7 @@
         let best=null, bd=1e9;
         for (const [k,v] of groups){ if (!shown(k)) continue; const p=v.find(d=>d.x===dx); if(p){const dd=Math.abs(y(p.y)-py); if(dd<bd){bd=dd;best=p;}} }
         if(!best) return;
-        paths.attr('opacity', k=> k===best.c||k===NOW||k===sel?1: isHL(k)?0.25:0.06).attr('stroke-width', k=> k===best.c? 3 : widthOf(k));
+        paths.attr('opacity', k=> k===best.c||k===NOW||isSel(k)?1: isHL(k)?0.25:0.06).attr('stroke-width', k=> k===best.c? 3 : widthOf(k));
         dot.style('display',null).attr('cx',x(best.x)).attr('cy',y(best.y));
         tip.style('display',null).selectAll('*').remove();
         tip.append('b').text(best.c); tip.append('div').text(fd(best.f)+' · día '+best.x); tip.append('div').text('Nivel: '+f2(best.y)+' m'); tip.append('div').text(best.n==='sí' ? 'Con El Niño' : 'Sin El Niño');

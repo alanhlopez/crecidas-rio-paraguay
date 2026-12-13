@@ -6,11 +6,52 @@ window.RP = (function(){
   const fdateLong = (s)=>{const d=new Date(s+"T00:00:00Z");const m=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];return d.getUTCDate()+" de "+m[d.getUTCMonth()]+" de "+d.getUTCFullYear();};
   const NOW = "2026 (actual)";
   const HL = ["1905","1919","1982-83","1988","1992","2015-16","2019"];
-  const hlColor = (k) => dash.colors[HL.indexOf(k) % dash.colors.length];
+  // Color fijo por crecida, igual en todos los gráficos (y en las imágenes de experimentos/capturas/hilo).
+  // Ninguno naranja: el naranja es de la crecida actual.
+  const COLORES = {"1905":"#475569","1911-12":"#7c3aed","1919":"#78350f","1982-83":"#15803d","1988":"#2f6fb0",
+                   "1992":"#a16207","2015-16":"#0e7490","2019":"#be185d"};
+  const GRANDES = ["1905","1911-12","1919","1982-83","1988","1992","2015-16","2019"];   // las que se pueden elegir con los botones
+  const hlColor = (k) => COLORES[k] || 'var(--cds-chart-muted)';
+  const MAX_ELEGIDAS = 4;
+  // Selección en el link: ?comparar=2015,1911 → ['2015-16','1911-12'] (se acepta el año de inicio o la etiqueta completa)
+  const leerLink = (param) => {
+    const v = new URLSearchParams(location.search).get(param); if (!v) return [];
+    const out = [];
+    for (const t of v.split(',').map(s => s.trim()).filter(Boolean)) {
+      const k = GRANDES.find(g => g === t || g.slice(0, 4) === t.slice(0, 4));
+      if (k && !out.includes(k) && out.length < MAX_ELEGIDAS) out.push(k);
+    }
+    return out;
+  };
+  const guardarLink = (param, elegidas) => {
+    const u = new URL(location.href);
+    if (elegidas.length) u.searchParams.set(param, elegidas.map(k => k.slice(0, 4)).join(',')); else u.searchParams.delete(param);
+    history.replaceState(history.state, '', u.pathname + (u.searchParams.toString() ? '?' + u.searchParams.toString().replace(/%2C/g, ',') : '') + u.hash);
+  };
+  // Botones que se prenden y apagan (hasta MAX_ELEGIDAS) más "Ninguna". cambiar(lista) se llama con la selección nueva.
+  const chips = (el, elegidas, cambiar) => {
+    el.replaceChildren();
+    const aviso = document.createElement('span'); aviso.className = 'chip-aviso'; aviso.setAttribute('aria-live', 'polite');
+    const btns = GRANDES.map(k => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = k;
+      b.style.setProperty('--chip', hlColor(k));
+      const on = elegidas.includes(k); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.onclick = () => {
+        const i = elegidas.indexOf(k);
+        if (i >= 0) { aviso.textContent = ''; cambiar(elegidas.filter(x => x !== k)); return; }
+        if (elegidas.length >= MAX_ELEGIDAS) { aviso.textContent = 'máximo ' + MAX_ELEGIDAS; clearTimeout(aviso._t); aviso._t = setTimeout(() => aviso.textContent = '', 3000); return; }
+        aviso.textContent = ''; cambiar([...elegidas, k]);
+      };
+      return b;
+    });
+    const ning = document.createElement('button'); ning.type = 'button'; ning.className = 'chip chip-ninguna'; ning.textContent = 'Ninguna';
+    ning.disabled = !elegidas.length; ning.onclick = () => { aviso.textContent = ''; cambiar([]); };
+    el.append(...btns, ning, aviso);
+  };
   const MESES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
   const mesAnio = (s)=>{const d=new Date(s+"T00:00:00Z");return MESES[d.getUTCMonth()]+" de "+d.getUTCFullYear();};
   const dm = (s)=>{const [y,m,d]=s.split('-');return (+d)+'/'+(+m);};
-  return {loc,TH,f2,f1,f0,fdate,fdateLong,mesAnio,dm,NOW,HL,hlColor};
+  return {loc,TH,f2,f1,f0,fdate,fdateLong,mesAnio,dm,NOW,HL,hlColor,COLORES,GRANDES,MAX_ELEGIDAS,leerLink,guardarLink,chips};
 })();
 
 dash.calc('actual', {

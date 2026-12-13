@@ -65,6 +65,15 @@ body{margin:0;background:#faf9f6}
 .rp .mbtn:hover{border-color:var(--color-fg-muted)}
 .rp .mbtn.on{background:#efeee9;border-color:#8a8880}
 .rp .mbtn[aria-pressed="false"]{color:var(--color-fg-muted);text-decoration:line-through}
+.rp .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;max-width:100%}
+.rp .chip{font:inherit;font-size:var(--cds-font-size-caption);padding:3px 10px;border-radius:99px;border:1.5px solid var(--chip,var(--color-border-line));background:var(--color-panel);color:var(--color-fg);cursor:pointer;font-variant-numeric:tabular-nums}
+.rp .chip.on{background:var(--chip);color:#fff}
+.rp .chip-ninguna{border-color:var(--color-border-line)}
+.rp .chip:disabled{opacity:.45;cursor:default}
+.rp .chip-aviso{color:var(--cds-chart-status-critical,#b42318);font-weight:600}
+.rp .delta-picos{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0 0 var(--cds-gap-sm)}
+.rp .delta-picos:empty{display:none}
+@media (max-width:600px){.rp .ctrl>span[id^="lbl-"]{flex-basis:100%}}
 .rp .sw.sq{width:12px;height:12px;border-radius:2px}
 .rp .mapa-modos{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 var(--cds-gap-sm)}
 .rp .mmodo{font:inherit;font-size:var(--cds-font-size-caption);font-weight:var(--cds-font-weight-medium);padding:6px 12px;border-radius:var(--cds-radius);border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--color-fg);cursor:pointer}
@@ -128,10 +137,10 @@ body{margin:0;background:#faf9f6}
   </div>
 
   <h2 id="h-comp">¿Qué pasó en las grandes crecidas después de llegar a la alerta amarilla, <span data-afirma="crecida-en-curso">como ahora</span>?</h2>
-  <p class="sub">Día 0 = primer día con el río en 4,5 m o más, después de al menos 60 días por debajo. La línea gruesa es la crecida actual; en colores, siete grandes crecidas (1905, 1919, 1982-83, 1988, 1992, 2015-16 y 2019); en gris, las demás. Las crecidas que no coincidieron con El Niño van punteadas. Con el botón "Otras crecidas" podés ocultar las grises. El eje llega a 460 días para que entren los picos de 1905 y 1983, que tardaron más de 8 meses. Pasá el cursor para ver cada una, o elegí una para resaltarla.</p>
-  <div class="ctrl"><label for="sel-crecida">Resaltar:</label> <select id="sel-crecida" class="dash-select" data-draw="sel-crecida" aria-label="Resaltar crecida" data-source="tray"></select> <button type="button" class="mbtn on" id="btn-otras" aria-pressed="true" title="Mostrar u ocultar las crecidas en gris">Otras crecidas</button></div>
+  <p class="sub">Día 0 = primer día con el río en 4,5 m o más, después de al menos 60 días por debajo. La línea gruesa es la crecida actual; en colores, siete grandes crecidas (1905, 1919, 1982-83, 1988, 1992, 2015-16 y 2019); en gris, las demás. Las crecidas que no coincidieron con El Niño van punteadas. Con el botón "Otras crecidas" podés ocultar las grises. El eje llega a 460 días para que entren los picos de 1905 y 1983, que tardaron más de 8 meses. Pasá el cursor para ver cada una, o elegí hasta 4 con los botones para resaltarlas (la selección queda en el link, para compartirla).</p>
+  <div class="ctrl"><span id="lbl-resaltar">Resaltar (hasta 4):</span> <span class="chips" role="group" aria-labelledby="lbl-resaltar" data-draw="chips-tray" data-source="tray"></span> <button type="button" class="mbtn on" id="btn-otras" aria-pressed="true" title="Mostrar u ocultar las crecidas en gris">Otras crecidas</button></div>
   <div class="card"><div class="chart" id="chart-tray" data-draw="tray" data-source="tray"></div>
-    <div class="legend"><span><i class="sw" style="background:var(--color-warn)"></i>Crecida actual (2026)</span><span><i class="sw" style="background:var(--cds-chart-status-critical)"></i>Elegida en "Resaltar"</span><span><i class="sw" style="background:var(--cds-chart-reference)"></i>Umbrales: alerta amarilla, crítico, evacuación</span></div>
+    <div class="legend"><span><i class="sw" style="background:var(--color-warn)"></i>Crecida actual (2026)</span><span>Elegidas en "Resaltar": línea fuerte con su año al final</span><span><i class="sw" style="background:var(--cds-chart-reference)"></i>Umbrales: alerta amarilla, crítico, evacuación</span></div>
     <div class="lgroups" id="leyenda-nino">
       <div class="lgrp"><span class="lgt">Con El Niño</span><span class="lgi" data-draw="leg-nino" data-source="tray"></span></div>
       <div class="lgrp"><span class="lgt">Sin El Niño</span><span class="lgi" data-draw="leg-sin" data-source="tray"></span></div>
@@ -141,9 +150,10 @@ body{margin:0;background:#faf9f6}
   <h2 id="h-delta">¿Cuánto sube por día?</h2>
   <p class="lead" id="delta-resumen" data-draw="delta-resumen" data-source="delta">—</p>
   <p class="sub">Cada barra es cuánto cambió el nivel de un día al siguiente, en centímetros: azul si subió, gris si bajó. La línea es el promedio de los últimos 7 días. Si a la DMH le falta un día, queda en blanco (no se rellena). Pasá el cursor o tocá el gráfico para ver la fecha.</p>
-  <div class="ctrl"><label for="sel-delta">Comparar con:</label> <select id="sel-delta" class="dash-select" data-draw="delta-sel" aria-label="Comparar con otra crecida"></select> <span data-draw="delta-pico" data-source="delta crecidas"></span></div>
+  <div class="ctrl"><span id="lbl-comparar">Comparar con (hasta 4):</span> <span class="chips" role="group" aria-labelledby="lbl-comparar" data-draw="delta-chips" data-source="delta"></span></div>
+  <div class="delta-picos" data-draw="delta-pico" data-source="delta crecidas"></div>
   <div class="card"><div class="chart" id="chart-delta" data-draw="delta" data-source="delta crecidas"></div>
-    <div class="legend"><span><i class="sw" style="height:10px;background:var(--cds-chart-1, #2f6fb0)"></i>Subió ese día</span><span><i class="sw" style="height:10px;background:var(--cds-chart-muted)"></i>Bajó ese día</span><span><i class="sw" style="background:var(--color-fg)"></i>Promedio de 7 días (2026)</span><span>Línea fina: crecida elegida en "Comparar con", con un punto en su pico</span></div>
+    <div class="legend"><span><i class="sw" style="height:10px;background:var(--cds-chart-1, #2f6fb0)"></i>Subió ese día</span><span><i class="sw" style="height:10px;background:var(--cds-chart-muted)"></i>Bajó ese día</span><span><i class="sw" style="background:var(--color-fg)"></i>Promedio de 7 días (2026)</span><span>Líneas finas: crecidas elegidas, con un punto en su pico de nivel</span></div>
   </div>
 
   </section>
@@ -360,15 +370,15 @@ body{margin:0;background:#faf9f6}
   </section>
 </div>
 
-<script src="dash-shim.js?v=2026121203"></script>
-<script src="core.js?v=2026121203"></script>
-<script src="charts.js?v=2026121203"></script>
-<script src="delta.js?v=2026121301"></script>
-<script src="corto.js?v=2026121203"></script>
-<script src="cuenca.js?v=2026121203"></script>
-<script src="registro.js?v=2026121203"></script>
-<script src="estado.js?v=2026121203"></script>
-<script src="mapa.js?v=2026121203"></script>
-<script src="menu.js?v=2026121203"></script>
+<script src="dash-shim.js?v=2026121301"></script>
+<script src="core.js?v=2026121301"></script>
+<script src="charts.js?v=2026121301"></script>
+<script src="delta.js?v=2026121302"></script>
+<script src="corto.js?v=2026121301"></script>
+<script src="cuenca.js?v=2026121301"></script>
+<script src="registro.js?v=2026121301"></script>
+<script src="estado.js?v=2026121301"></script>
+<script src="mapa.js?v=2026121301"></script>
+<script src="menu.js?v=2026121301"></script>
 </body>
 </html>
