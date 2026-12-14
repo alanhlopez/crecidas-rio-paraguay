@@ -1,0 +1,41 @@
+comparacion,zona,recorte,coincidencia_pct,a_km2,b_km2,ambos_km2,solo_a_km2,solo_b_km2,sin_dato_nubes_km2
+mapa GLO-30 vs S2 2026-12-13,todo,todo el recorte,40.1,49.04,23.2,20.67,28.37,2.53,0.05
+mapa FABDEM vs S2 2026-12-13,todo,todo el recorte,32.2,68.88,23.2,22.41,46.47,0.8,0.05
+mapa GLO-30 vs S2 2026-11-13,todo,todo el recorte,6.2,1.03,0.91,0.11,0.92,0.8,0.08
+mapa FABDEM vs S2 2026-11-13,todo,todo el recorte,7.1,1.16,0.91,0.14,1.02,0.77,0.08
+S1 12/12 vs S2 13/12,todo,todo el recorte,50.7,41.61,23.2,21.8,19.8,1.4,0.05
+mapa GLO-30 vs S2 2026-12-13,todo,lado Asunción,21.6,13.1,3.31,2.91,10.19,0.39,0.02
+mapa FABDEM vs S2 2026-12-13,todo,lado Asunción,17.7,16.13,3.31,2.92,13.21,0.38,0.02
+mapa GLO-30 vs S2 2026-11-13,todo,lado Asunción,7.9,0.75,0.5,0.09,0.65,0.41,0.04
+mapa FABDEM vs S2 2026-11-13,todo,lado Asunción,7.9,0.71,0.5,0.09,0.62,0.41,0.04
+S1 12/12 vs S2 13/12,todo,lado Asunción,30.7,8.76,3.31,2.83,5.93,0.47,0.02
+mapa GLO-30 vs S2 2026-12-13,barrios densos,todo el recorte,1.0,1.5,0.34,0.02,1.49,0.32,0.0
+mapa FABDEM vs S2 2026-12-13,barrios densos,todo el recorte,0.7,3.37,0.34,0.03,3.34,0.31,0.0
+mapa GLO-30 vs S2 2026-11-13,barrios densos,todo el recorte,0.0,0.01,0.21,0.0,0.01,0.21,0.0
+mapa FABDEM vs S2 2026-11-13,barrios densos,todo el recorte,0.0,0.01,0.21,0.0,0.01,0.21,0.0
+S1 12/12 vs S2 13/12,barrios densos,todo el recorte,1.8,0.8,0.34,0.02,0.78,0.32,0.0
+mapa GLO-30 vs S2 2026-12-13,barrios densos,lado Asunción,0.3,1.39,0.32,0.01,1.38,0.32,0.0
+mapa FABDEM vs S2 2026-12-13,barrios densos,lado Asunción,0.3,3.09,0.32,0.01,3.08,0.31,0.0
+mapa GLO-30 vs S2 2026-11-13,barrios densos,lado Asunción,0.0,0.01,0.21,0.0,0.01,0.21,0.0
+mapa FABDEM vs S2 2026-11-13,barrios densos,lado Asunción,0.0,0.01,0.21,0.0,0.01,0.21,0.0
+S1 12/12 vs S2 13/12,barrios densos,lado Asunción,0.9,0.69,0.32,0.01,0.68,0.31,0.0
+mapa GLO-30 vs S2 2026-12-13,vegetación,todo el recorte,35.4,35.05,13.12,12.58,22.47,0.54,0.01
+mapa FABDEM vs S2 2026-12-13,vegetación,todo el recorte,26.1,49.42,13.12,12.96,36.46,0.15,0.01
+mapa GLO-30 vs S2 2026-11-13,vegetación,todo el recorte,0.6,0.44,0.26,0.0,0.43,0.25,0.0
+mapa FABDEM vs S2 2026-11-13,vegetación,todo el recorte,0.8,0.46,0.26,0.01,0.45,0.25,0.0
+S1 12/12 vs S2 13/12,vegetación,todo el recorte,46.2,26.87,13.12,12.63,14.23,0.48,0.01
+mapa GLO-30 vs S2 2026-12-13,vegetación,lado Asunción,20.9,8.71,1.88,1.83,6.88,0.05,0.0
+mapa FABDEM vs S2 2026-12-13,vegetación,lado Asunción,18.6,9.84,1.88,1.84,8.0,0.05,0.0
+mapa GLO-30 vs S2 2026-11-13,vegetación,lado Asunción,0.0,0.27,0.05,0.0,0.27,0.05,0.0
+mapa FABDEM vs S2 2026-11-13,vegetación,lado Asunción,0.0,0.26,0.05,0.0,0.26,0.05,0.0
+S1 12/12 vs S2 13/12,vegetación,lado Asunción,34.4,5.13,1.88,1.79,3.33,0.09,0.0
+mapa GLO-30 vs S2 2026-12-13,abierto,todo el recorte,57.0,12.49,9.74,8.07,4.42,1.68,0.04
+mapa FABDEM vs S2 2026-12-13,abierto,todo el recorte,57.4,16.08,9.74,9.42,6.67,0.33,0.04
+mapa GLO-30 vs S2 2026-11-13,abierto,todo el recorte,12.0,0.59,0.44,0.11,0.48,0.33,0.07
+mapa FABDEM vs S2 2026-11-13,abierto,todo el recorte,13.1,0.7,0.44,0.13,0.57,0.31,0.07
+S1 12/12 vs S2 13/12,abierto,todo el recorte,63.0,13.94,9.74,9.15,4.79,0.59,0.04
+mapa GLO-30 vs S2 2026-12-13,abierto,lado Asunción,35.5,3.0,1.1,1.07,1.93,0.03,0.02
+mapa FABDEM vs S2 2026-12-13,abierto,lado Asunción,33.3,3.2,1.1,1.07,2.13,0.03,0.02
+mapa GLO-30 vs S2 2026-11-13,abierto,lado Asunción,15.0,0.47,0.23,0.09,0.38,0.14,0.03
+mapa FABDEM vs S2 2026-11-13,abierto,lado Asunción,15.1,0.44,0.23,0.09,0.35,0.15,0.03
+S1 12/12 vs S2 13/12,abierto,lado Asunción,34.1,2.95,1.1,1.03,1.92,0.07,0.02

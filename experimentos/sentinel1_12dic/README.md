@@ -39,3 +39,29 @@ Sensibilidad del umbral (todo el recorte / abierto): −12 dB → GLO-30 45,6 / 
 ```
 <python con rasterio y scipy> experimentos/sentinel1_12dic/comparar.py SALIDA [UMBRAL_VV_DB]
 ```
+
+## Sentinel-2 (13/12/2026; base 13/11/2026) — `s2.py`, reglas en su encabezado
+Escenas L2A, 13:47 UTC (10:47 en Paraguay), cuadros 21JVN y 21JVM: sobre Asunción casi sin nubes (0,05 km² sin dato el
+13/12). Agua: MNDWI (B03, B11) > 0, umbral fijo. Asunción: 1,92 m el 13/11 y 6,63 m el 13/12.
+
+| Comparación (13/12, mapa a 6,63 m) | Todo el recorte | Abierto | Vegetación | Barrios densos | Lado Asunción |
+|---|---|---|---|---|---|
+| Mapa GLO-30 vs S2 | 40,1% | 57,0% | 35,4% | 1,0% | 21,6% |
+| Mapa FABDEM vs S2 | 32,2% | 57,4% | 26,1% | 0,7% | 17,7% |
+| S1 (12/12) vs S2 (13/12) | 50,7% | 63,0% | 46,2% | 1,8% | 30,7% |
+
+- **S2 ve menos agua que S1**: 23,2 km² contra 41,6. De lo que ve S2, S1 ve casi todo (21,8 km²; solo S2, 1,4 km²); S1 ve
+  además 19,8 km² que S2 no (14,2 en vegetación, 4,8 en zonas abiertas), con 30 horas de diferencia y el río 25 cm más alto
+  para S2. El óptico pierde el agua bajo vegetación y entre plantas emergentes más que el radar: **S1 es la mejor referencia**.
+- **Base 13/11** (río a 1,92 m): el mapa marca ~1 km² y S2 0,9 km² fuera del cauce permanente (lagunas y bañados). El ruido de
+  fondo es chico.
+- **De nuevo, en zonas abiertas GLO-30 y FABDEM empatan** (57,0 vs 57,4%). Donde difieren (vegetación, 35 vs 49 km² bajo
+  agua según el mapa) los dos satélites ven poco. Ni S1 ni S2 deciden entre los dos terrenos.
+
+## Contexto: agua alrededor del Jejuí Guazú y del Aguaray Guazú (San Pedro), S2, franja de 3 km a cada lado del cauce
+| Río | Franja | 13/11/2026 | 13/12/2026 | Sin dato por nubes el 13/12 |
+|---|---|---|---|---|
+| Jejuí Guazú | 1.827 km² | 69 km² | **312 km²** | 13,4% (el agua real puede ser más) |
+| Aguaray Guazú (San Pedro) | 920 km² | 2 km² | **211 km²** | 3,5% |
+Sin validar: MNDWI a ~30 m sobre reflectancias promediadas; puede contar suelo muy húmedo y arrozales. Es contexto, no una
+medición de daño. El Aguaray Guazú del Chaco (otro río con el mismo nombre) quedó afuera.
