@@ -3,6 +3,7 @@
 #
 # Orden: descargar_dmh → descargar_ana → ina (Prefectura vía INA, 1 vez por día desde las 14:00, no bloquea)
 #        → lumajava (fuente secundaria, 1 vez por día desde las 8:00, no bloquea; control cruzado)
+#        → annp (planilla diaria de la ANNP, solo las nuevas, no bloquea; se guarda)
 #        → dmh_pronosticos (boletines e informes de pronóstico de la DMH, 1 vez por día, no bloquea; uso interno)
 #        → dmh_automaticas (última lectura de las estaciones automáticas de la DMH en cada corrida, no bloquea; solo se guarda) → corrientes → ev → prep → build_proy → cuenca → corto (observado de la proyección congelada)
 #        → modelo.registrar (proyección del día si hay dato nuevo de Asunción + evaluación)
@@ -64,6 +65,7 @@ def main(argv=None):
         no_bloqueante('lumajava', 'pipeline.descargar_lumajava', 'pipeline.control_lumajava')
         no_bloqueante('dmh_automaticas', 'pipeline.descargar_dmh_automaticas')   # se guarda; no va al modelo ni a la web
         no_bloqueante('dmh_pronosticos', 'pipeline.descargar_dmh_pronosticos')   # 1 vez por día; uso interno (experimentos/dmh_pronosticos)
+        no_bloqueante('annp', 'pipeline.descargar_annp')   # planilla diaria de la ANNP (incluye Coímbra); se guarda, no se usa todavía
     for nombre in PASOS:
         t = time.time()
         mod = importlib.import_module(nombre)
