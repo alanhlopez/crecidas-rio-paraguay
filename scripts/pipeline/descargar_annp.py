@@ -6,7 +6,9 @@
 #   data/raw/annp/niveles.csv   una fila por (planilla, estación). La variación viene sin signo: la flecha (↑ ↓ =) es un
 #                               ícono que pdftotext no lee; queda como 'variacion_cm_sin_signo'.
 #   data/raw/annp/pdf/          copia local de los PDF (no va al repositorio: .gitignore)
+#   data/raw/annp/pdf_lista.csv  nombre, fecha, id de Drive, tamaño y sha256 de cada PDF bajado, para verificarlos después
 # Uso: python -m pipeline.descargar_annp [--todo]   (--todo: sin tope por corrida, para la historia 2025–2026)
+import hashlib
 import re
 import subprocess
 import sys
@@ -20,7 +22,7 @@ from pipeline.rutas import ROOT
 
 INDICE = 'https://annp.gov.py/include/listar_documentos.php?archivo=niveles_de_los_rios'
 HEADERS = {'User-Agent': 'Mozilla/5.0 (compatible; crecidas-rio-paraguay/1.0; datos publicos)'}
-DIR = ROOT / 'data' / 'raw' / 'annp'; PDF = DIR / 'pdf'; CSV = DIR / 'niveles.csv'
+DIR = ROOT / 'data' / 'raw' / 'annp'; PDF = DIR / 'pdf'; CSV = DIR / 'niveles.csv'; LISTA = DIR / 'pdf_lista.csv'
 MAX, PAUSA = 5, 3
 COLS = ['fecha_planilla', 'estacion', 'km', 'rio', 'nivel_m', 'variacion_cm_sin_signo', 'ultima_actualizacion', 'horario', 'texto', 'descargado_utc']
 FILA = re.compile(r'^\s*(.+?)\s{2,}(\d+|S/KM)\s+(.+?)\s{2,}(-?\d+[.,]\d+|S/D|S/E)\s+(?:(\d+)\s+)?(\d{1,2}/\d{1,2}/\d{4}|S/D)\s*$')
@@ -82,22 +84,38 @@ def leer(pdf, fecha):
     return filas
 
 
+def registrar_pdfs(I, sin_texto=()):
+    """Agrega a pdf_lista.csv los PDF locales que todavía no figuran (en GitHub la carpeta empieza vacía: nunca se borran filas)."""
+    L = pd.read_csv(LISTA, dtype=str) if LISTA.exists() else pd.DataFrame(columns=['archivo', 'fecha_planilla', 'drive_id', 'bytes', 'sha256', 'registrado_utc', 'sin_texto'])
+    ya = set(L.archivo); filas = []
+    for p in sorted(PDF.glob('*.pdf')):
+        if p.name in ya: continue
+        b = p.read_bytes()
+        filas.append(dict(archivo=p.name, fecha_planilla=p.stem, drive_id=I.get(p.stem, ''), bytes=len(b), sha256=hashlib.sha256(b).hexdigest(),
+                          registrado_utc=datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), sin_texto='sí' if p.stem in sin_texto else ''))
+    if filas: pd.concat([L, pd.DataFrame(filas).astype(str)], ignore_index=True).sort_values('fecha_planilla').to_csv(LISTA, index=False)
+
+
 def main(todo=False):
     DIR.mkdir(parents=True, exist_ok=True); PDF.mkdir(exist_ok=True)
     s = requests.Session(); I = indice(s)
     A = pd.read_csv(CSV, dtype=str) if CSV.exists() else pd.DataFrame(columns=COLS)
-    hechas = set(A.fecha_planilla); faltan = sorted((f for f in I if f not in hechas), reverse=True)
+    # una planilla que es solo imagen (pdftotext no saca filas) queda marcada en la lista y no se vuelve a bajar cada corrida
+    L = pd.read_csv(LISTA, dtype=str) if LISTA.exists() else pd.DataFrame(columns=['fecha_planilla', 'sin_texto'])
+    imagen = set(L.loc[L.get('sin_texto', pd.Series(dtype=str)).fillna('') == 'sí', 'fecha_planilla'])
+    hechas = set(A.fecha_planilla) | imagen; faltan = sorted((f for f in I if f not in hechas), reverse=True)
     if not todo: faltan = faltan[:MAX]
-    nuevas, errores = [], []
+    nuevas, errores, sin_texto = [], [], set()
     for f in faltan:
         p = PDF / f'{f}.pdf'
         try:
             if not p.exists(): bajar(s, I[f], p); time.sleep(PAUSA)
             filas = leer(p, f)
-            if not filas: errores.append(f'{f}: sin filas'); continue
+            if not filas: errores.append(f'{f}: sin filas (¿solo imagen?)'); sin_texto.add(f); continue
             ahora = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'); nuevas += [dict(x, descargado_utc=ahora) for x in filas]
         except Exception as e:
             errores.append(f'{f}: {e}')
+    registrar_pdfs(I, sin_texto)
     if nuevas:
         A = pd.concat([A, pd.DataFrame(nuevas, columns=COLS).astype(str)], ignore_index=True).sort_values('fecha_planilla', kind='stable')
         A.to_csv(CSV, index=False)
