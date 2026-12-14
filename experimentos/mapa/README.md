@@ -140,3 +140,11 @@ Las Mercedes sigue conectada por los arroyos. Como la Chacarita figura entre los
   (decidido el 12/12/2026); si aparece una referencia oficial de «NMM» contra EGM2008, rehacer la conversión.
 - Las Mercedes (zona baja de los arroyos Las Mercedes y Perú detrás de la Costanera): el mapa la pinta a 6,08 m y ningún
   reporte de diciembre de 2026 la nombra. Revisar si aparece información.
+
+## Terreno decidido (14/12/2026): FABDEM, cero 53,32 m EGM2008
+Se comparó con el agua vista por Sentinel-1 (12/12) y Sentinel-2 (13/12) en `experimentos/sentinel1_12dic/`: en zonas abiertas
+FABDEM y GLO-30 empatan (~60%); donde difieren (vegetación) los satélites no ven el agua, así que no deciden.
+**Licencia: FABDEM es CC BY-NC-SA 4.0 (no comercial). Si el mapa se usa en un trabajo comercial (pago, por encargo o con
+publicidad), hay que pasar a GLO-30**: `python scripts/pipeline/build_mapa.py --dem glo30` (licencia de Copernicus, permite uso
+comercial con atribución) y sacar web/data/LICENSE-terreno.md.
+

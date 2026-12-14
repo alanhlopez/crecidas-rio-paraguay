@@ -61,6 +61,18 @@ body{margin:0;background:#faf9f6}
 .rp .ctrl{display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm);align-items:center;margin:0 0 var(--cds-gap-sm);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
 .rp .legend{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-top:var(--cds-gap-xs)}
 .rp .mapa-ctrl[hidden]{display:none}
+.rp .mapa-card{position:relative}
+.rp .mapa-capas label{display:inline-flex;align-items:center;gap:5px;margin-right:12px}
+.rp .niv-vert{position:absolute;right:20px;top:128px;height:calc(min(72vh,620px) - 210px);min-height:170px;display:flex;flex-direction:column;align-items:center;gap:6px;z-index:3;background:rgba(255,255,255,.88);border-radius:10px;padding:8px 6px;box-shadow:var(--cds-shadow-popover)}
+.rp .niv-vert input{writing-mode:vertical-lr;direction:rtl;flex:1;width:22px;margin:0}
+.rp .niv-vert b{font-size:13px;white-space:nowrap}
+.rp .niv-v-k{font-size:10px;color:var(--color-fg-muted);writing-mode:vertical-lr;transform:rotate(180deg)}
+.rp .niv-vert[hidden]{display:none}
+.rp .radar-badge{position:absolute;left:20px;top:20px;z-index:3;background:#7c3aed;color:#fff;font-size:12px;font-weight:600;padding:4px 9px;border-radius:99px;box-shadow:var(--cds-shadow-popover)}
+.rp .radar-badge[hidden]{display:none}
+.rp .radar-ley{margin-top:6px}
+@media (min-width:601px){.rp #mapa-ctrl #niv-rio{display:none}}
+@media (max-width:600px){.rp .niv-vert{display:none}.rp .radar-badge{left:22px;top:22px;max-width:calc(100% - 120px);font-size:11px;border-radius:8px}}
 .rp .mapa-gl{position:relative;width:100%;height:min(72vh,620px);min-height:380px;border-radius:var(--cds-radius);overflow:hidden;background:#e9eef2}
 .rp .mapa-gl .maplibregl-canvas{outline:none}
 .rp .mapa-err{position:absolute;left:12px;right:12px;top:12px;z-index:5;background:var(--cds-surface-popover);padding:6px 9px;border-radius:var(--cds-radius);box-shadow:var(--cds-shadow-popover);margin:0}
@@ -283,7 +295,7 @@ body{margin:0;background:#faf9f6}
   <section id="mapa" class="seccion" aria-label="Mapa">
   <h2 id="h-mapa">¿Qué zonas de Asunción quedan más cerca del agua?</h2>
   <p class="sub">Tres formas de ver el mapa: <b>Elegir un nivel</b> pinta cada zona según cuántos metros le faltan al río para llegar ahí; <b>Tendencia</b> muestra hasta dónde llegaría el agua, según el terreno, en los escenarios de la proyección de arriba; <b>Grandes crecidas</b> muestra hasta dónde llegaría el agua, según el terreno, con el nivel máximo de 1905, 1919, 1982-83, 1988, 1992, 2015-16 y 2019, con los mismos colores del primer gráfico. Es un cálculo con el terreno de hoy, no la extensión que se observó en esas crecidas.</p>
-  <p class="sub">El mapa muestra zonas bajas cercanas al río para un nivel dado, no si el agua llega a una casa en particular. Cada cuadradito es una celda de unos 30 m de un modelo de terreno satelital (FABDEM, hecho a partir de tomas de radar de 2011 y 2012) al que se le quitaron edificios y árboles con un método estadístico: puede quedar bajo de más en algunos puntos, no considera defensas ni desagües, y el modelo original tiene un error típico de 1,4 a 1,7 m en terreno abierto. Los rellenos hechos después de esas tomas (Costanera Norte, Costanera Sur y la parte rellenada de la bahía) van en gris: el modelo no tiene su altura actual. El cero del puerto se convirtió al sistema del terreno con un único punto de referencia y puede tener un error de algunos decímetros. Las zonas rayadas quedan por debajo del nivel pero sin conexión directa con el río según el terreno: pueden anegarse por lluvia o desagües, o no. Tocá un punto para ver su altura aproximada. Es una referencia, no un mapa oficial de riesgo: las decisiones de evacuación las toman la Secretaría de Emergencia Nacional (SEN) y la Municipalidad de Asunción.</p>
+  <p class="sub">El mapa muestra zonas bajas cercanas al río para un nivel dado, no si el agua llega a una casa en particular. Cada cuadradito es una celda de unos 30 m de un modelo de terreno satelital (FABDEM, hecho a partir de tomas de radar de 2011 y 2012) al que se le quitaron edificios y árboles con un método estadístico: puede quedar bajo de más en algunos puntos, no considera defensas ni desagües, y el modelo original tiene un error típico de 1,4 a 1,7 m en terreno abierto. Los rellenos hechos después de esas tomas (Costanera Norte, Costanera Sur y la parte rellenada de la bahía) van en gris: el modelo no tiene su altura actual. El cero del puerto se convirtió al sistema del terreno con un único punto de referencia y puede tener un error de algunos decímetros. Las zonas rayadas quedan por debajo del nivel pero sin conexión directa con el río según el terreno: pueden anegarse por lluvia o desagües, o no. Tocá un punto para ver su altura aproximada. En zonas abiertas, el mapa coincidió con el radar en ~60% (imagen Sentinel-1 del 12/12/2026, con el río en 6,38 m). En barrios densos no se pudo comparar: el radar no ve el agua entre edificios. Es una referencia, no un mapa oficial de riesgo: las decisiones de evacuación las toman la Secretaría de Emergencia Nacional (SEN) y la Municipalidad de Asunción.</p>
   <div class="mapa-modos" id="mapa-modos" role="tablist" aria-label="Qué mostrar en el mapa">
     <button type="button" class="mmodo on" data-modo="nivel" role="tab">Elegir un nivel</button>
     <button type="button" class="mmodo" data-modo="proy" role="tab">Tendencia: próximos meses</button>
@@ -302,11 +314,28 @@ body{margin:0;background:#faf9f6}
     <label for="mapa-op">Transparencia de los colores:</label>
     <input type="range" id="mapa-op" min="0" max="90" step="5" value="35" aria-label="Transparencia de los colores del mapa">
   </div>
-  <div class="card">
-    <div class="mapa-gl" id="mapa-asuncion" data-draw="mapa" data-source="terreno actual proy tray" role="region"></div>
+  <div class="ctrl mapa-capas" id="mapa-capas">
+    <span class="sel-k">Capas:</span>
+    <label><input type="checkbox" id="capa-relieve"> Relieve (metros sobre el cero del puerto)</label>
+    <label><input type="checkbox" id="capa-radar"> Agua observada por radar (Sentinel-1, 12/12/2026)</label>
+  </div>
+  <div class="card mapa-card">
+    <div class="mapa-gl" id="mapa-asuncion" data-draw="mapa" data-source="terreno actual proy tray radar_s1" role="region"></div>
+    <div class="niv-vert" id="niv-vert" aria-hidden="false"><b class="num" data-draw="niv-txt-v">—</b><input type="range" id="niv-rio-v" min="0" max="10" step="0.05" aria-label="Nivel del río en el puerto de Asunción, en metros (control vertical)"><span class="niv-v-k">nivel del río</span></div>
+    <div class="radar-badge" id="radar-badge" hidden>Radar Sentinel-1 · 12/12/2026, 06:20 · río en 6,38 m</div>
     <p class="mapa-fuente">Terreno: FABDEM (Hawker et al., Universidad de Bristol / Fathom), derivado de Copernicus GLO-30, licencia CC BY-NC-SA 4.0. El mapa de zonas bajas se publica bajo la misma licencia. Calles: OpenFreeMap, © OpenMapTiles, © colaboradores de OpenStreetMap.</p>
     <p class="mapa-km2" data-draw="mapa-km2" data-source="terreno actual proy" aria-live="polite"></p>
     <div class="mapa-ley-box">
+      <div class="mapa-ley" data-ley="relieve" hidden>
+        <b class="ley-tit">Relieve: altura aproximada del terreno sobre el cero del puerto; celdas de 30 m, error de 1 a 2 m</b>
+        <span><i class="sw sq" style="background:#2b6cb0"></i>Hasta 4,5 m (alerta amarilla)</span>
+        <span><i class="sw sq" style="background:#c0392b"></i>4,5 a 5,5 m (crítico)</span>
+        <span><i class="sw sq" style="background:#e67e22"></i>5,5 a 8 m (evacuación)</span>
+        <span><i class="sw sq" style="background:#f1c40f"></i>8 a 9 m (récord 1983: 9,01 m)</span>
+        <span><i class="sw sq" style="background:#f7e7a1"></i>9 a 12 m</span>
+        <span><i class="sw sq" style="background:transparent;border:1px solid var(--color-border-line)"></i>Más de 12 m (sin color)</span>
+        <span class="ley-nota">Un color dice con qué nivel del río en el puerto la celda quedaría a la altura del agua; no dice si el agua llega (puede no haber conexión con el río).</span>
+      </div>
       <div class="mapa-ley" data-ley="nivel">
         <b class="ley-tit">Metros sobre el río, con el nivel elegido</b>
         <span><i class="sw sq" style="background:#2b6cb0"></i>Bajo el agua</span>
@@ -333,6 +362,9 @@ body{margin:0;background:#faf9f6}
         <span class="hist-chips" data-draw="hist-chips" data-source="tray"></span>
         <span><i class="sw sq" style="background:#808080;opacity:.67"></i>Gris: relleno posterior al terreno (2011–2012), sin datos</span>
         <span class="ley-nota">Las líneas de 1919 (7,74 m) y 1988 (7,75 m) casi coinciden.</span>
+      </div>
+      <div class="mapa-ley radar-ley" id="radar-ley" hidden>
+        <span><i class="sw sq" style="background:#7c3aed"></i><b>Agua observada por radar el 12/12/2026 a las 06:20</b> (Sentinel-1C, río en 6,38 m), sin el cauce permanente. El radar no ve el agua entre edificios ni bajo árboles. Contiene datos modificados de Copernicus Sentinel (2026).</span>
       </div>
     </div>
   </div>
@@ -395,7 +427,7 @@ body{margin:0;background:#faf9f6}
 <script src="cuenca.js?v=2026121402"></script>
 <script src="registro.js?v=2026121301"></script>
 <script src="estado.js?v=2026121301"></script>
-<script src="mapa.js?v=2026121301"></script>
+<script src="mapa.js?v=2026121401"></script>
 <script src="menu.js?v=2026121301"></script>
 </body>
 </html>

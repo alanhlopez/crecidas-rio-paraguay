@@ -71,7 +71,7 @@
     return out;
   };
   const resolverColor = css => { const s = document.createElement('span'); s.style.color = css; document.body.appendChild(s); const c = getComputedStyle(s).color; s.remove(); const m = c.match(/\d+(\.\d+)?/g) || [0,0,0]; return [+m[0], +m[1], +m[2]]; };
-  const redibujar = () => { for (const n of ['mapa', 'niv-txt', 'mapa-km2']) dash.draw(n); };
+  const redibujar = () => { for (const n of ['mapa', 'niv-txt', 'niv-txt-v', 'mapa-km2']) dash.draw(n); };
   const setLevel = v => { window.__mapLvl = Math.round(v*100)/100; redibujar(); };
   document.querySelectorAll('#mapa-ctrl .mbtn').forEach(b => b.addEventListener('click', () => {
     if (b.dataset.nivel === 'hoy') { window.__mapLvl = null; redibujar(); } else setLevel(+b.dataset.nivel);
@@ -82,7 +82,12 @@
     const m = window.__mapModo;
     document.querySelectorAll('#mapa-modos .mmodo').forEach(b => { const on = b.dataset.modo === m; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
     document.querySelectorAll('.mapa-ley[data-ley]').forEach(l => { l.hidden = l.dataset.ley !== m; });
-    const c = document.getElementById('mapa-ctrl'); if (c) c.hidden = m !== 'nivel';   // el nivel elegido solo se usa en "Elegir un nivel"
+    const rel = !!window.__relieve;
+    if (rel) document.querySelectorAll('.mapa-ley[data-ley]').forEach(l => { l.hidden = l.dataset.ley !== 'relieve'; });
+    const c = document.getElementById('mapa-ctrl'); if (c) c.hidden = m !== 'nivel' || rel;   // el nivel elegido solo se usa en "Elegir un nivel"
+    const vv = document.getElementById('niv-vert'); if (vv) vv.hidden = m !== 'nivel' || rel;
+    const rb = document.getElementById('radar-badge'), rl = document.getElementById('radar-ley');
+    if (rb) rb.hidden = !window.__radar; if (rl) rl.hidden = !window.__radar;
   };
   document.querySelectorAll('#mapa-modos .mmodo').forEach(b => b.addEventListener('click', () => {
     if (window.__mapModo === b.dataset.modo) return;
@@ -90,6 +95,11 @@
     aplicarModo(); redibujar();
   }));
   aplicarModo();
+  // capas opcionales: relieve (reemplaza los colores del modo elegido) y agua vista por radar (encima)
+  const chkRel = document.getElementById('capa-relieve'), chkRad = document.getElementById('capa-radar');
+  if (chkRel) chkRel.addEventListener('change', () => { window.__relieve = chkRel.checked; aplicarModo(); redibujar(); });
+  if (chkRad) chkRad.addEventListener('change', () => { window.__radar = chkRad.checked; aplicarModo();
+    if (map && map.getLayer('radar')) map.setLayoutProperty('radar', 'visibility', window.__radar ? 'visible' : 'none'); });
   const opIn = document.getElementById('mapa-op');
   const opacidad = () => opIn ? 1 - (+opIn.value) / 100 : 0.65;
   if (opIn) opIn.addEventListener('input', () => { if (map && map.getLayer('agua')) map.setPaintProperty('agua', 'raster-opacity', opacidad()); });
@@ -106,11 +116,14 @@
       b.addEventListener('click', () => { window.__histSel = window.__histSel === h.k ? null : h.k; dash.draw('hist-chips'); dash.draw('mapa'); });
       return b; }));
   });
-  dash.draw('niv-txt', el => {
+  const rngV = document.getElementById('niv-rio-v');   // control vertical al costado del mapa (en el celular se usa el horizontal)
+  if (rngV) rngV.addEventListener('input', () => setLevel(+rngV.value));
+  for (const nm of ['niv-txt', 'niv-txt-v']) dash.draw(nm, el => {
     const v = mapLevel();
     if (v == null) { el.textContent = '—'; return; }
     el.textContent = f2(v) + ' m';
     if (rng && document.activeElement !== rng) rng.value = v;
+    if (rngV && document.activeElement !== rngV) rngV.value = v;
   });
   // superficie: sin el cauce permanente, separada por lado, y aparte las zonas bajas sin conexión
   const fkm = v => v < 10 ? v.toLocaleString('es-PY', {maximumFractionDigits: 1, minimumFractionDigits: 1}) : Math.round(v).toLocaleString('es-PY');
@@ -141,7 +154,11 @@
     const put0 = put;
     for (let i = 0; i < n; i++) if (T.rell[i]) put0(i, COL.rell, 170, false);
     const putA = (i, c, a, ray) => { if (!T.rell[i]) put0(i, c, a, ray); };
-    if (modo === 'proy') {
+    if (window.__relieve) {   // altura sobre el cero del puerto, en franjas ligadas a los niveles de la página
+      const cortes = [4.5, 5.5, 8, 9, 12], C = [COL.agua, COL.c1, COL.c2, COL.c3, COL.c4], A = [170, 170, 160, 150, 140];
+      for (let i = 0; i < n; i++) { if (T.cauce[i] || T.q[i] >= 255) continue; const r = H(i) - T.cero;
+        const k = cortes.findIndex(c => r <= c); if (k >= 0) putA(i, C[k], A[k], false); }
+    } else if (modo === 'proy') {
       const p = proyNiveles(); if (!p) return false;
       const Ls = [p.hoy, Math.max(p.p50, p.hoy), Math.max(p.p75, p.p50, p.hoy), Math.max(p.p90, p.p75, p.p50, p.hoy)].map(v => T.cero + v);
       const C = [COL.agua, COL.c1, COL.c2, COL.c3], A = [200, 200, 190, 180], M = Ls.map(conectado);
@@ -171,9 +188,24 @@
     return true;
   };
   const actualizar = () => {
+    agregarRadar();
     if (!pintar() || !listo) return;
     const s = map.getSource('agua'); if (!s) return;
     s.play(); map.once('render', () => s.pause()); map.triggerRepaint();
+  };
+
+  // agua observada por radar (Sentinel-1, 12/12/2026): se dibuja una vez, cuando están el mapa y el archivo
+  const agregarRadar = () => {
+    if (!map || !listo || map.getSource('radar')) return;
+    const rd = dash.data('radar_s1'); if (rd.status !== 'ok' || !rd.data || !rd.data.agua_b64) return;
+    const primerTexto = (map.getStyle().layers.find(l => l.type === 'symbol') || {}).id;
+    const R0 = rd.data, b = atob(R0.agua_b64), rc = document.createElement('canvas'); rc.width = R0.ancho; rc.height = R0.alto;
+    const rx = rc.getContext('2d'), ri = rx.createImageData(R0.ancho, R0.alto), rp = new Uint32Array(ri.data.buffer);
+    for (let i = 0; i < R0.ancho * R0.alto; i++) if ((b.charCodeAt(i >> 3) >> (i & 7)) & 1) rp[i] = (215 << 24) | (237 << 16) | (58 << 8) | 124;   // #7c3aed
+    rx.putImageData(ri, 0, 0);
+    map.addSource('radar', {type: 'canvas', canvas: rc, animate: false, coordinates: [[R0.oeste, R0.norte], [R0.este, R0.norte], [R0.este, R0.sur], [R0.oeste, R0.sur]]});
+    map.addLayer({id: 'radar', type: 'raster', source: 'radar', layout: {visibility: window.__radar ? 'visible' : 'none'},
+      paint: {'raster-resampling': 'nearest', 'raster-opacity': 0.75, 'raster-fade-duration': 0}}, primerTexto);
   };
 
   // ---------- consulta de un punto ----------
@@ -240,6 +272,7 @@
       map.addLayer({id: 'agua', type: 'raster', source: 'agua',
         paint: {'raster-resampling': 'nearest', 'raster-opacity': opacidad(), 'raster-fade-duration': 0}}, primerTexto);
       listo = true; actualizar();
+      agregarRadar();
       // límite del área calculada: afuera no hay dato (no quiere decir que no se inunde)
       map.addSource('area', {type: 'geojson', data: {type: 'Feature', properties: {}, geometry: {type: 'LineString',
         coordinates: [[T.W, T.N], [T.E, T.N], [T.E, T.S], [T.W, T.S], [T.W, T.N]]}}});
