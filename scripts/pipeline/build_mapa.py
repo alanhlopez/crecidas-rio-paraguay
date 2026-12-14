@@ -42,6 +42,7 @@ FABDEM = ('/vsizip//vsicurl/https://data.bris.ac.uk/datasets/s5hqmjcdj8yo2ibzi9b
 RELLENO = RAIZ / 'data' / 'mapa' / 'relleno_costaneras.geojson'
 S2 = 'https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/21/J/VN/2024/10/S2A_21JVN_20241027_1_L2A/'
 CENTRO = (-25.29, -57.60)  # punto en tierra del lado Asunción
+PUERTO = (-25.27590, -57.64137)  # regla principal del puerto (lat, lon)
 TERRENO = {'fabdem': "FABDEM V1-2 (Copernicus GLO-30 2021_1 con edificios y árboles quitados; Hawker et al. 2022, Universidad de Bristol y Fathom), cuadro S26W058. Licencia CC BY-NC-SA 4.0. Alturas sobre el geoide EGM2008."}
 LICENCIA = ('produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided '
             'under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus '
@@ -75,7 +76,11 @@ def b64(a):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--cero', type=float, default=53.32)
     ap.add_argument('--dem', choices=['fabdem', 'glo30'], default='fabdem'); ap.add_argument('--salida', default=str(SALIDA))
+    ap.add_argument('--recorte', nargs=4, type=float, metavar=('OESTE', 'SUR', 'ESTE', 'NORTE'), help='otro recorte (por defecto el de Asunción)')
+    ap.add_argument('--radio-km', type=float, default=None, help='calcular el agua solo hasta esta distancia del puerto (fuera: sin datos)')
     args = ap.parse_args(); cero = args.cero
+    global W, S, E, N
+    if args.recorte: W, S, E, N = args.recorte
     wbm = leer(WBM); a = leer(DEM if args.dem == 'glo30' else FABDEM).astype('float32'); ny, nx = a.shape
     assert a.shape == wbm.shape, (a.shape, wbm.shape)
     geo = json.load(open(RELLENO))
@@ -103,7 +108,10 @@ def main():
         {"label": "Licencia del terreno", "value": ("Terreno: FABDEM (Hawker et al., Universidad de Bristol / Fathom), derivado de Copernicus GLO-30, licencia CC BY-NC-SA 4.0. El mapa de zonas bajas se publica bajo la misma licencia. Ver web/data/LICENSE-terreno.md. " if args.dem == "fabdem" else "") + LICENCIA},
         {"label": "Codificación", "value": "alturas_b64: uint8 por celda, altura = 50 + valor/10 m; 255 = 75,5 m o más. clases_b64: 2 bits por celda (4 por byte, la primera en los bits bajos): bit 0 cauce permanente, bit 1 lado Asunción. relleno_b64: 1 bit por celda (8 por byte, la primera en el bit bajo), 1 = relleno posterior al terreno. Filas de norte a sur."},
     ]
-    json.dump({"ancho": nx, "alto": ny, "oeste": W, "sur": S, "este": E, "norte": N, "cero_hidrometrico_msnm": cero,
+    extra = {"radio_km": args.radio_km, "centro_radio": [PUERTO[1], PUERTO[0]]} if args.radio_km else {}
+    if args.radio_km:
+        meta.append({"label": "Área calculada", "value": f"Solo hasta {args.radio_km:g} km del puerto de Asunción: el cálculo supone el agua horizontal al nivel del puerto y el río tiene pendiente, así que el error crece con la distancia. No se pudo estimar la pendiente con confianza (no hay ceros de regla en un sistema comparable para Villeta, Puerto Pilcomayo ni Concepción)."})
+    json.dump({"ancho": nx, "alto": ny, "oeste": W, "sur": S, "este": E, "norte": N, "cero_hidrometrico_msnm": cero, **extra,
                "celda_m2": round(30.87 * 30.87 * float(np.cos(np.radians(lat_c))), 1),
                "alturas_b64": b64(q), "clases_b64": b64(packed), "relleno_b64": b64(rb), "meta": meta},
               open(args.salida, 'w'), ensure_ascii=False)

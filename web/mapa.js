@@ -29,7 +29,13 @@
     }
     // rellenos posteriores al terreno (costaneras, bahía): sin datos de altura, en gris, sin cálculo de agua
     if (t.data.relleno_b64) { const p = dec(t.data.relleno_b64); for (let i = 0; i < n; i++) rell[i] = (p[i >> 3] >> (i & 7)) & 1; }
-    T = {src: t.data.alturas_b64.length, q, nx, ny, n, cauce, asu, rell, cero: +t.data.cero_hidrometrico_msnm,
+    // área calculada limitada a un radio del puerto (terreno ampliado): afuera no hay cálculo (el agua no es horizontal lejos del puerto)
+    const fuera = new Uint8Array(n), radio = +t.data.radio_km || 0;
+    if (radio) { const [lon0, lat0] = t.data.centro_radio, kx = 111.32 * Math.cos(lat0 * Math.PI / 180), W0 = +t.data.oeste, N0 = +t.data.norte;
+      const dx = (+t.data.este - W0) / nx, dy = (N0 - +t.data.sur) / ny;
+      for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) { const i = y*nx + x, la = N0 - (y + .5) * dy, lo = W0 + (x + .5) * dx;
+        if (Math.hypot((la - lat0) * 111.32, (lo - lon0) * kx) > radio) { fuera[i] = 1; q[i] = 255; cauce[i] = 0; } } }
+    T = {src: t.data.alturas_b64.length, q, nx, ny, n, cauce, asu, rell, fuera, radio, centro: t.data.centro_radio, cero: +t.data.cero_hidrometrico_msnm,
          W: +t.data.oeste, E: +t.data.este, N: +t.data.norte, S: +t.data.sur, km2: (+t.data.celda_m2 || 861) / 1e6, cache: new Map()};
     return T;
   };
@@ -135,7 +141,7 @@
     const lim = T.cero + v, con = conectado(lim), qlim = (lim - 50) * 10 + 1e-6;
     let a = 0, c = 0, ais = 0;
     for (let i = 0; i < T.n; i++) { if (T.cauce[i] || T.rell[i] || T.q[i] > qlim) continue; if (!con[i]) ais++; else if (T.asu[i]) a++; else c++; }
-    el.textContent = `Con el río en ${f2(v)} m${m === 'nivel' ? '' : ' (último dato)'}, quedarían bajo el agua según el terreno, sin contar el cauce permanente: ${fkm(a*T.km2)} km² del lado de Asunción y ${fkm(c*T.km2)} km² del lado del Chaco. Zonas bajas sin conexión directa con el río (rayadas): ${fkm(ais*T.km2)} km².`;
+    el.textContent = `Con el río en ${f2(v)} m${m === 'nivel' ? '' : ' (último dato)'}, quedarían bajo el agua según el terreno, sin contar el cauce permanente: ${fkm(a*T.km2)} km² del lado de Asunción y ${fkm(c*T.km2)} km² del lado del Chaco${T.radio ? ' (incluye Clorinda, Argentina)' : ''}${T.radio ? `, hasta ${T.radio} km del puerto` : ''}. Zonas bajas sin conexión directa con el río (rayadas): ${fkm(ais*T.km2)} km².`;
   });
 
   // ---------- capa de agua (lienzo) ----------
@@ -216,6 +222,7 @@
     if (x < 0 || y < 0 || x >= T.nx || y >= T.ny) return null;
     const i = y*T.nx + x, q = T.q[i], h = H(i), rel = h - T.cero;
     const div = document.createElement('div'), linea = (t, b) => { const p = document.createElement(b ? 'b' : 'p'); p.textContent = t; div.append(p); };
+    if (T.fuera[i]) { linea('Fuera del área calculada', true); linea(`Más de ${T.radio} km del puerto: lejos del puerto el río tiene otra altura y el cálculo con el nivel del puerto no sirve.`); return div; }
     if (T.rell[i]) { linea('Relleno posterior al terreno (2011–2012): sin datos', true); linea('Esta zona se rellenó (avenidas costaneras, bahía) después de las tomas del modelo de terreno; el modelo no tiene su altura actual, así que no se calcula el agua acá.'); return div; }
     if (T.cauce[i]) { linea('Cauce del río o laguna', true); linea('En el modelo de terreno la superficie del agua está aplanada: no hay altura del suelo para este punto.'); return div; }
     if (q >= 255) { linea('Terreno alto', true); linea('Más de 21 m sobre el cero del puerto (más de 75,5 m s.n.m.).'); return div; }
@@ -242,7 +249,7 @@
     if (map) return;
     try {
       map = new maplibregl.Map({container: el, style: ESTILO, bounds: [[T.W, T.S], [T.E, T.N]], fitBoundsOptions: {padding: 8},
-        maxBounds: [[T.W - 0.12, T.S - 0.09], [T.E + 0.12, T.N + 0.09]], minZoom: 10, maxZoom: ZMAX,
+        maxBounds: [[T.W - 0.15, T.S - 0.15], [T.E + 0.15, T.N + 0.15]], minZoom: 10, maxZoom: ZMAX,
         cooperativeGestures: true, attributionControl: false, dragRotate: false, pitchWithRotate: false, touchPitch: false, locale: {
           'CooperativeGesturesHandler.WindowsHelpText': 'Usá Ctrl + rueda del mouse para acercar o alejar el mapa',
           'CooperativeGesturesHandler.MacHelpText': 'Usá ⌘ + rueda del mouse para acercar o alejar el mapa',
@@ -252,6 +259,11 @@
           'AttributionControl.ToggleAttribution': 'Fuentes del mapa', 'Popup.Close': 'Cerrar'}});
     } catch (e) { aviso(el, 'Tu navegador no puede mostrar el mapa interactivo (necesita WebGL).'); return; }
     map.touchZoomRotate.disableRotation();
+    // si el contenedor cambia de tamaño después de crear el mapa (la página termina de acomodarse, rota el celular, cambia
+    // el ancho de la columna), MapLibre tiene que volver a medir; si no, dibuja solo una parte y deja el resto gris
+    const ajustar = () => { if (!map) return; map.resize(); if (listo) actualizar(); };
+    if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(ajustar)).observe(el);
+    window.addEventListener('load', ajustar); map.once('idle', ajustar);
     map.addControl(new maplibregl.NavigationControl({showCompass: false}), 'top-right');
     // "Mi ubicación": usa la ubicación del navegador y solo centra el mapa; no se envía a ningún servidor de este sitio
     map.addControl(new maplibregl.GeolocateControl({positionOptions: {enableHighAccuracy: false, timeout: 10000}, trackUserLocation: false,
@@ -274,8 +286,10 @@
       listo = true; actualizar();
       agregarRadar();
       // límite del área calculada: afuera no hay dato (no quiere decir que no se inunde)
-      map.addSource('area', {type: 'geojson', data: {type: 'Feature', properties: {}, geometry: {type: 'LineString',
-        coordinates: [[T.W, T.N], [T.E, T.N], [T.E, T.S], [T.W, T.S], [T.W, T.N]]}}});
+      const borde = T.radio ? d3.range(0, 361, 3).map(a => { const r = a * Math.PI / 180, [lo, la] = T.centro;
+          return [lo + T.radio / (111.32 * Math.cos(la * Math.PI / 180)) * Math.cos(r), la + T.radio / 111.32 * Math.sin(r)]; })
+        : [[T.W, T.N], [T.E, T.N], [T.E, T.S], [T.W, T.S], [T.W, T.N]];
+      map.addSource('area', {type: 'geojson', data: {type: 'Feature', properties: {}, geometry: {type: 'LineString', coordinates: borde}}});
       map.addLayer({id: 'area', type: 'line', source: 'area', paint: {'line-color': '#5f5d57', 'line-width': 1.2, 'line-dasharray': [3, 2]}});
       // hidrómetro como capa del mapa (así los nombres de la ciudad se acomodan y no quedan tapados)
       map.addSource('puerto', {type: 'geojson', data: {type: 'Feature', properties: {t: 'Puerto (hidrómetro)'}, geometry: {type: 'Point', coordinates: PUERTO}}});
