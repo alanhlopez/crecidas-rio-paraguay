@@ -24,7 +24,7 @@
     const rows = a.data.map(d => ({...d, orden:+d.orden, p: d.escala_nota ? null : +d.percentil})).sort((x,y)=>x.orden-y.orden);
     const W = Math.max(300, el.clientWidth), narrow = W < 560;
     const zones = [...new Set(rows.map(r=>r.zona))];
-    const rowH = 30, zoneH = 22, m = {t:24, r:16, b:28, l: narrow ? 118 : 160};
+    const rowH = narrow ? 46 : 30, zoneH = 22, m = {t:24, r:16, b:28, l: narrow ? 118 : 160};
     let y = m.t; const pos = [];
     for (const z of zones) { pos.push({zona:z, y}); y += zoneH; for (const r of rows.filter(r=>r.zona===z)) { r.y = y + rowH/2; y += rowH; } }
     const H = y + m.b;
@@ -45,8 +45,17 @@
       .text(narrow ? 'cambio de escala: sin percentil' : 'cambio de escala en la serie: percentil no comparable');
     const g2 = g.filter(d => d.p !== null);
     g2.append('circle').attr('cx',d=>x(d.p)).attr('cy',d=>d.y).attr('r',7).style('fill',d=>pctColor(d.p)).style('stroke','#fff').attr('stroke-width',1.5);
-    if (!narrow) g2.append('text').attr('x',d => d.p > 70 ? x(d.p)-12 : x(d.p)+12).attr('y',d=>d.y+4).attr('text-anchor',d => d.p > 70 ? 'end' : 'start')
-      .text(d => f2(+d.promedio_14d_m)+' m (típico '+f2(+d.mediana_historica_m)+' m)');
+    // El punto se ubica con el promedio de 14 días; la etiqueta dice también el último dato, para que no se confundan
+    const ultimo = d3.max(rows, r => String(r.ultimo_dato));
+    const cuando = d => String(d.ultimo_dato) === ultimo ? 'hoy' : 'al ' + fdc(String(d.ultimo_dato));   // las de la ANA llegan con 1 día de atraso
+    const halo = t => t.style('paint-order','stroke').style('stroke','var(--color-panel)').style('stroke-width',4).style('stroke-linejoin','round');
+    if (!narrow) g2.append('text').attr('x',d => d.p > 70 ? x(d.p)-12 : x(d.p)+12).attr('y',d=>d.y+4).attr('text-anchor',d => d.p > 70 ? 'end' : 'start').call(halo)
+      .text(d => f2(+d.nivel_hoy_m)+' m '+cuando(d)+' · promedio 14 días '+f2(+d.promedio_14d_m)+' m (típico '+f2(+d.mediana_historica_m)+' m)');
+    // en el celular no entra al lado del punto: va en una línea chica debajo de cada estación
+    if (narrow) g.append('text').attr('x',12).attr('y',d=>d.y+20).style('font-size','11px').style('fill','var(--color-fg-muted)').call(halo)
+      .text(d => (cuando(d) === 'hoy' ? 'hoy ' : cuando(d) + ': ')+f2(+d.nivel_hoy_m)+' m' + (d.p === null ? '' : ' · prom. 14 días '+f2(+d.promedio_14d_m)+' m · típico '+f2(+d.mediana_historica_m)+' m'));
+    if (!narrow) nc.append('text').attr('x', x(100)).attr('y', d=>d.y+4).attr('text-anchor','end').style('fill','var(--color-fg-muted)').call(halo)
+      .text(d => f2(+d.nivel_hoy_m)+' m '+cuando(d));
     const tip = d3.select(el).append('div').attr('class','tip').style('display','none');
     g.on('pointerenter', (ev, d) => { tip.style('display',null).selectAll('*').remove(); tip.append('b').text(d.estacion + ' · río ' + d.rio);
         tip.append('div').text('Últimas 2 semanas: '+f2(+d.promedio_14d_m)+' m (hoy '+f2(+d.nivel_hoy_m)+' m)');
