@@ -1,0 +1,33 @@
+terreno,polarizacion,zona,recorte,coincidencia_pct,modelo_km2,radar_km2,ambos_km2,solo_modelo_km2,solo_radar_km2
+GLO-30,VV,todo,todo el recorte,27.0,46.3,13.27,12.67,33.63,0.6
+GLO-30,VV,todo,lado Asunción,18.0,12.46,2.3,2.26,10.21,0.05
+GLO-30,VV,barrios densos,todo el recorte,0.1,1.26,0.0,0.0,1.26,0.0
+GLO-30,VV,barrios densos,lado Asunción,0.0,1.16,0.0,0.0,1.16,0.0
+GLO-30,VV,vegetación,todo el recorte,20.8,32.9,7.13,6.89,26.01,0.24
+GLO-30,VV,vegetación,lado Asunción,16.0,8.43,1.35,1.35,7.09,0.0
+GLO-30,VV,abierto,todo el recorte,46.3,12.14,6.15,5.78,6.36,0.36
+GLO-30,VV,abierto,lado Asunción,31.2,2.87,0.96,0.91,1.96,0.05
+GLO-30,VH,todo,todo el recorte,51.2,46.3,31.78,26.42,19.88,5.35
+GLO-30,VH,todo,lado Asunción,36.4,12.46,6.74,5.12,7.34,1.62
+GLO-30,VH,barrios densos,todo el recorte,3.0,1.26,0.87,0.06,1.2,0.81
+GLO-30,VH,barrios densos,lado Asunción,2.5,1.16,0.82,0.05,1.11,0.77
+GLO-30,VH,vegetación,todo el recorte,49.7,32.9,19.19,17.3,15.6,1.89
+GLO-30,VH,vegetación,lado Asunción,39.9,8.43,3.65,3.44,4.99,0.21
+GLO-30,VH,abierto,todo el recorte,61.2,12.14,11.71,9.06,3.09,2.66
+GLO-30,VH,abierto,lado Asunción,46.4,2.87,2.27,1.63,1.24,0.64
+FABDEM,VV,todo,todo el recorte,20.5,64.03,13.27,13.16,50.86,0.11
+FABDEM,VV,todo,lado Asunción,14.5,15.81,2.3,2.29,13.52,0.02
+FABDEM,VV,barrios densos,todo el recorte,0.0,3.15,0.0,0.0,3.15,0.0
+FABDEM,VV,barrios densos,lado Asunción,0.0,2.93,0.0,0.0,2.93,0.0
+FABDEM,VV,vegetación,todo el recorte,15.5,45.67,7.13,7.07,38.6,0.06
+FABDEM,VV,vegetación,lado Asunción,13.8,9.72,1.35,1.34,8.37,0.0
+FABDEM,VV,abierto,todo el recorte,39.9,15.21,6.15,6.09,9.11,0.05
+FABDEM,VV,abierto,lado Asunción,29.8,3.16,0.96,0.94,2.22,0.01
+FABDEM,VH,todo,todo el recorte,43.3,64.03,31.78,28.96,35.07,2.82
+FABDEM,VH,todo,lado Asunción,30.4,15.81,6.74,5.26,10.55,1.48
+FABDEM,VH,barrios densos,todo el recorte,2.5,3.15,0.87,0.1,3.05,0.78
+FABDEM,VH,barrios densos,lado Asunción,2.0,2.93,0.82,0.07,2.86,0.74
+FABDEM,VH,vegetación,todo el recorte,39.7,45.67,19.19,18.44,27.23,0.75
+FABDEM,VH,vegetación,lado Asunción,35.1,9.72,3.65,3.48,6.24,0.18
+FABDEM,VH,abierto,todo el recorte,63.2,15.21,11.71,10.42,4.78,1.29
+FABDEM,VH,abierto,lado Asunción,45.8,3.16,2.27,1.71,1.45,0.56

@@ -1,0 +1,24 @@
+{
+ "escena": "S1C_IW_GRDH_1SDV_20261212T092000_20261212T092025_010739_0157E5_rtc",
+ "fecha_utc": "2026-12-12T09:20:13.099518Z",
+ "plataforma": "sentinel-1c",
+ "orbita": "descending",
+ "orbita_relativa": 141,
+ "polarizaciones": [
+  "VV",
+  "VH"
+ ],
+ "producto": "RTC gamma0 (Planetary Computer)",
+ "umbral_vv_db": -9.13,
+ "umbral_vh_db": -15.99,
+ "nivel_m": 6.38,
+ "cero_m": 53.32,
+ "cota_agua_m": 59.7,
+ "celdas": 311040,
+ "celdas_excluidas_cauce_permanente": 30444,
+ "zonas_km2": {
+  "barrios densos": 101.68,
+  "vegetación": 116.32,
+  "abierto": 49.99
+ }
+}
