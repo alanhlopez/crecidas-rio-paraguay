@@ -31,7 +31,11 @@ PASOS = ['pipeline.corrientes', 'pipeline.ev', 'pipeline.prep', 'pipeline.build_
 def copiar_web():
     cfg = json.load(open(WEB / 'datasets.json'))
     cambiados = []
+    from pipeline.control_mapa import ARCH as TERRENO, verificar
+    ctl = verificar()   # el terreno del mapa solo se publica si es el aprobado y da agua con el río alto
+    if not ctl['ok']: print('mapa: AVISO no se publica el terreno nuevo, queda el anterior: ' + '; '.join(ctl['motivos']), file=sys.stderr)
     for f in sorted(set(cfg.values())):
+        if f == TERRENO and not ctl['ok']: continue
         src, dst = PROC / f, WEB_DATA / f
         if not src.exists():
             raise FileNotFoundError(f'datasets.json pide {f} y no está en data/processed')

@@ -42,6 +42,9 @@ jobs:
           echo "DMH Asunción: último dato $DMH ($DIAS días)"
           if [ "$DIAS" -ge 2 ]; then PROBLEMAS+="- El último dato de Asunción es del $DMH ($DIAS días). La DMH publicó todos los días desde 2024: revisar si la página de la DMH cambió o no responde."$'\n'; fi
 
+          if [ -f data/processed/control_mapa.json ] && [ "$(jq -r '.ok' data/processed/control_mapa.json)" != "true" ]; then
+            PROBLEMAS+="- Mapa: no se publicó el terreno nuevo, quedó el anterior ($(jq -r '.motivos | join("; ")' data/processed/control_mapa.json))."$'\n'
+          fi
           if [ -z "$PROBLEMAS" ]; then echo "Todo bien, sin aviso."; exit 0; fi
           CUERPO="Chequeo del $HOY:"$'\n\n'"$PROBLEMAS"$'\n'"Corridas: ${{ github.server_url }}/${{ github.repository }}/actions"
           TIT="Problemas en la actualización automática"
