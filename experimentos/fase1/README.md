@@ -64,6 +64,7 @@ y no se publica. Reemplaza al v2 solo si mejora en la validación por bloques y 
   "Desde el [fecha], la línea central usa la mediana (validación por bloques: mejora en bajadas, igual en subidas)".
   Las proyecciones ya emitidas (data/forecasts/, la publicada del 8/12) no se tocan.
 - **Si no se cumple la condición:** sigue el v2 y se vuelve a mirar con más emisiones; no se ajusta nada para que pase.
-- Pendiente de decidir antes de ese día: los rangos. Hoy el candidato guarda sus propios rangos calibrados alrededor de
-  la mediana (`candidato_rangos.csv`) y el v2 publica los calibrados alrededor de su línea (`rangos_v2.csv`); si cambia la
-  línea, los rangos deberían ser los del candidato.
+- **Rangos (decidido el 14/12/2026):** al cambiar la línea, los rangos pasan a ser los del candidato: calibrados alrededor
+  de la mediana con la misma regla fijada de antemano (`calibrar_subidas.py`, `candidato_rangos.csv`). El día del cambio,
+  antes de publicar, se muestra su cobertura por bloque (`resultados/calibracion_subidas.csv`) y la leyenda pasa a decir la
+  cobertura de esos rangos.
