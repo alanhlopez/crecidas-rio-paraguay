@@ -51,3 +51,19 @@ sin calibrar: 85–90%. Tabla completa en `resultados/calibracion_subidas.csv`.
 ## Candidato en paralelo (desde el 13/12/2026)
 `scripts/modelo/candidato.py`: q50 + estos rangos, con la ANA atrasada. Se guarda cada día en `data/forecasts_candidato/`
 y no se publica. Reemplaza al v2 solo si mejora en la validación por bloques y en el seguimiento de esta crecida.
+
+## Regla para pasar el candidato a la web (escrita el 14/12/2026, antes de que se cumpla)
+- **Cuándo:** el día en que el promedio de 7 días del cambio diario de Asunción (`media7_cm` de `delta_diario.csv`, el de
+  "¿Cuánto sube por día?") pase a negativo, es decir, cuando empiece la bajada.
+- **Condición:** que en el seguimiento de esta crecida el candidato no haya sido peor que el v2 en las emisiones
+  originales cumplidas. Cómo se mide (definido acá, antes de ver los datos): pares (fecha de emisión, plazo) en que existen
+  la proyección guardada del candidato (`data/forecasts_candidato/`) y la del v2 (`data/forecasts/`), las dos emitidas ese
+  día y con el nivel observado; error medio absoluto del candidato ≤ el del v2, en todos los plazos juntos. Se informa
+  también por plazo (1, 3, 7, 15, 30), sin que eso cambie la decisión.
+- **Ese día:** la línea central de la proyección diaria pasa a ser la mediana del candidato y en el método se agrega:
+  "Desde el [fecha], la línea central usa la mediana (validación por bloques: mejora en bajadas, igual en subidas)".
+  Las proyecciones ya emitidas (data/forecasts/, la publicada del 8/12) no se tocan.
+- **Si no se cumple la condición:** sigue el v2 y se vuelve a mirar con más emisiones; no se ajusta nada para que pase.
+- Pendiente de decidir antes de ese día: los rangos. Hoy el candidato guarda sus propios rangos calibrados alrededor de
+  la mediana (`candidato_rangos.csv`) y el v2 publica los calibrados alrededor de su línea (`rangos_v2.csv`); si cambia la
+  línea, los rangos deberían ser los del candidato.
