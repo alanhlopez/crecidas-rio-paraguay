@@ -18,7 +18,7 @@
   window.__hz = window.__hz || 7;
   window.__vista = leerHash() || 'diaria';
 
-  const NAMES = ['corto','corto-ref-oficial','corto-bt','corto-vista-txt','corto-ley-obs','corto-ley-central','corto-ley-amplio','corto-resumen-812','ct-emi','ct-ult','ct-fecha','ct-proy','ct-dif','ct-tend','ct-err','ct-errp','ct-prob','ct-probw'];
+  const NAMES = ['corto','corto-ritmo-nota','corto-ref-oficial','corto-bt','corto-vista-txt','corto-ley-obs','corto-ley-central','corto-ley-amplio','corto-resumen-812','ct-emi','ct-ult','ct-fecha','ct-proy','ct-dif','ct-tend','ct-err','ct-errp','ct-prob','ct-probw'];
   const marcar = () => {
     document.querySelectorAll('#corto-hz .mmodo').forEach(o => { const on = +o.dataset.h === window.__hz; o.classList.toggle('on', on); o.setAttribute('aria-pressed', String(on)); });
     document.querySelectorAll('#corto-vista .mmodo').forEach(o => { const on = o.dataset.vista === window.__vista; o.classList.toggle('on', on); o.setAttribute('aria-pressed', String(on)); });
@@ -116,6 +116,11 @@
   };
   dash.draw('corto-ley-central', leyRango('cobertura_central_pct', 'Rango central (la mitad de las veces)', 'Rango central'));
   dash.draw('corto-ley-amplio', leyRango('cobertura_amplio_pct', 'Rango amplio (7 u 8 de cada 10 veces)', 'Rango amplio'));
+  dash.draw('corto-ritmo-nota', el => {
+    const cfg = VISTAS[window.__vista], P = prep(cfg.id, window.__hz);
+    el.textContent = P.rows.length && ritmo(cfg, P.rows) ? 'La línea gris de puntos no es un pronóstico: muestra dónde estaría el río si siguiera subiendo igual que en la última semana (hasta 7 días). En el pasado, este cálculo se pasó de largo cerca de los picos (unos 27 cm a 7 días); el modelo se equivocó menos en promedio.' : '';
+    el.style.display = el.textContent ? '' : 'none';
+  });
   dash.draw('corto-ref-oficial', el => {
     const r = refOficial(); el.replaceChildren(); if (!r) return;
     const b = document.createElement('b'); b.textContent = 'Perspectiva oficial DMH (IV Foro Hidroclimático, 10–11/12/2026): ';
@@ -153,6 +158,16 @@
     el.replaceChildren('La proyección publicada el ' + dm(e.f) + ' daba ' + f2(p) + ' m para el ' + dm(u.fecha) + '; el río marcó ' + f2(o) + ' m, ' + dif + '. ', ir);
   });
 
+  // Escenario (no es un modelo): "si sigue al ritmo de la última semana" = nivel de hoy + subida media de los últimos 7 días × días,
+  // hasta 7 días. Solo en "Última proyección" y solo si el río viene subiendo (d10 > 0,5 m, la definición del backtest).
+  const ritmo = (cfg, rows) => {
+    if (cfg.seguimiento) return null;
+    const o = k => { const r = rows.find(d => d.dia === k); return r && r.o !== null ? r.o : null; };
+    const h0 = o(0), h7 = o(-7), h10 = o(-10);
+    if (h0 === null || h7 === null || h10 === null || h0 - h10 <= 0.5) return null;
+    const t = (h0 - h7) / 7, e = rows.find(d => d.dia === 0);
+    return d3.range(0, 8).map(k => ({t: new Date(e.t.getTime() + k * 864e5), v: h0 + t * k, k}));
+  };
   // Un solo gráfico para las dos vistas: cambia la fuente, la fecha de emisión y si dibuja el real posterior
   let yaDesplazado = false;
   const dibujarProy = (el, cfg) => {
@@ -218,6 +233,17 @@
       t.attr('transform', `translate(0,${base - bb.height - bb.y})`);
       g.insert('path','text').attr('d', `M${px},${py-5} L${px},${base-4} L${lx+4},${base-4}`).attr('fill','none').style('stroke','var(--color-warn)').attr('stroke-width',1);
     }
+    const R7 = ritmo(cfg, rows);
+    if (R7) { const vis = R7.filter(d => d.k <= Math.min(7, hz));
+      svg.append('path').attr('d', d3.line().x(d=>x(d.t)).y(d=>y(d.v))(vis)).attr('fill','none').style('stroke','var(--cds-chart-muted)').attr('stroke-width',1.5).attr('stroke-dasharray','2 4');
+      const u = vis[vis.length-1], fp = fut[fut.length-1];
+      // etiqueta al final de la línea; si queda pegada a la del modelo (mismo día), se corre hacia afuera
+      let ly = y(u.v) + 4; const lm = y(fp.p) + 4;
+      if (+u.t === +fp.t && Math.abs(ly - lm) < 32) ly = u.v >= fp.p ? lm - 32 : lm + 32;
+      if (W < 560 && hz > 7) { /* en el celular, con plazos largos, la etiqueta tapa las franjas: alcanza con la nota de abajo */ } else {
+      const tx = svg.append('text').attr('class','halo').attr('x', x(u.t) + 6).attr('y', ly).style('fill','var(--color-fg-muted)');
+      tx.append('tspan').style('font-weight', 600).text(f2(u.v) + ' m');
+      tx.append('tspan').attr('x', x(u.t) + 6).attr('dy', '1.2em').style('font-size', '11px').text('ritmo 7 d'); } }
     const fin = fut[fut.length-1];
     svg.append('circle').attr('cx',x(fin.t)).attr('cy',y(fin.p)).attr('r',4).style('fill',c0);
     svg.append('text').attr('x',x(fin.t)+6).attr('y',y(fin.p)+4).style('fill','var(--color-fg)').style('font-weight','600').text(f2(fin.p)+' m');
