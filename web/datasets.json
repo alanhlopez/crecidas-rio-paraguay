@@ -21,5 +21,6 @@
   "corto_eval_res": "registro_resumen.csv",
   "estado": "estado.json",
   "afirmaciones": "afirmaciones.csv",
-  "delta": "delta_diario.csv"
+  "delta": "delta_diario.csv",
+  "ref_oficial": "referencias_oficiales.json"
 }

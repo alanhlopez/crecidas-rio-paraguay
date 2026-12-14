@@ -18,7 +18,7 @@
   window.__hz = window.__hz || 7;
   window.__vista = leerHash() || 'diaria';
 
-  const NAMES = ['corto','corto-bt','corto-vista-txt','corto-ley-obs','corto-ley-central','corto-ley-amplio','corto-resumen-812','ct-emi','ct-ult','ct-fecha','ct-proy','ct-dif','ct-tend','ct-err','ct-errp','ct-prob','ct-probw'];
+  const NAMES = ['corto','corto-ref-oficial','corto-bt','corto-vista-txt','corto-ley-obs','corto-ley-central','corto-ley-amplio','corto-resumen-812','ct-emi','ct-ult','ct-fecha','ct-proy','ct-dif','ct-tend','ct-err','ct-errp','ct-prob','ct-probw'];
   const marcar = () => {
     document.querySelectorAll('#corto-hz .mmodo').forEach(o => { const on = +o.dataset.h === window.__hz; o.classList.toggle('on', on); o.setAttribute('aria-pressed', String(on)); });
     document.querySelectorAll('#corto-vista .mmodo').forEach(o => { const on = o.dataset.vista === window.__vista; o.classList.toggle('on', on); o.setAttribute('aria-pressed', String(on)); });
@@ -50,11 +50,14 @@
   // Si la vista congelada tiene nivel real posterior a la emisión, el techo deja al menos ESPACIO px sobre ese punto
   // para su etiqueta (se calcula igual para las dos vistas, con el alto del gráfico).
   const ESPACIO = 64;
+  // Referencia oficial (IV Foro, DMH): rango del nivel MÁXIMO de la temporada, sin fecha. Separada de nuestro modelo.
+  const refOficial = () => { const a = dash.data('ref_oficial'); const r = a.status === 'ok' && Array.isArray(a.data) ? a.data.find(d => d.id === 'iv_foro_2026') : null; return r || null; };
   const dominioY = (hz, alto) => {
     let lo = Infinity, hi = TH.cr + 0.3;
     for (const v of Object.values(VISTAS)) { const P = prep(v.id, hz); if (!P.rows.length) continue;
       lo = Math.min(lo, d3.min(P.obs, d=>d.o) ?? Infinity, d3.min(P.fut, d=>d.p05) ?? Infinity);
       hi = Math.max(hi, d3.max(P.fut, d=>d.p95) ?? -Infinity, d3.max(P.obs, d=>d.o) ?? -Infinity); }
+    const ro = refOficial(); if (ro) hi = Math.max(hi, ro.maximo_max_m);
     lo = Math.floor(lo); let top = Math.ceil(hi + 0.2);
     const ult = prep(VISTAS['8-12'].id, hz).obs.filter(d => d.dia > 0).pop();
     if (ult) while (top < ult.o + 10 && (top - ult.o) / (top - lo) * alto < ESPACIO) top++;
@@ -113,6 +116,12 @@
   };
   dash.draw('corto-ley-central', leyRango('cobertura_central_pct', 'Rango central (la mitad de las veces)', 'Rango central'));
   dash.draw('corto-ley-amplio', leyRango('cobertura_amplio_pct', 'Rango amplio (7 u 8 de cada 10 veces)', 'Rango amplio'));
+  dash.draw('corto-ref-oficial', el => {
+    const r = refOficial(); el.replaceChildren(); if (!r) return;
+    const b = document.createElement('b'); b.textContent = 'Perspectiva oficial DMH (IV Foro Hidroclimático, 10–11/12/2026): ';
+    const a = Object.assign(document.createElement('a'), {href: r.url, target: '_blank', rel: 'noopener', textContent: 'informe final, tabla 1'});
+    el.append(b, `nivel máximo en Asunción entre ${f2(r.maximo_min_m)} y ${f2(r.maximo_max_m)} m entre diciembre y febrero, sin fecha de pico (nivel al 10/12: ${f2(r.nivel_al_10_12_m)} m). ${r.metodo.replace('Se elaboró tomando 2015 como año hidrológicamente semejante (observación de la tabla 1).', 'Se elaboró tomando 2015 como año parecido.')} Es una referencia aparte: no sale de nuestro modelo ni se mezcla con él (`, a, ').');
+  });
   dash.draw('corto-ley-obs', el => { el.textContent = window.__vista === '8-12' ? 'Nivel registrado (DMH), también después de emitida la proyección' : 'Nivel registrado (DMH) hasta el día de emisión'; });
 
   // En la vista diaria: cómo va la del 8/12 a la fecha (último día con dato real), con enlace a esa vista
@@ -166,6 +175,15 @@
     [[TH.am,'alerta amarilla'],[TH.cr,'crítico'],[TH.ev,'evacuación']].filter(([v])=>v>=y.domain()[0] && v<=y.domain()[1]).forEach(([v,l])=>{
       svg.append('line').attr('x1',m.l).attr('x2',W-m.r).attr('y1',y(v)).attr('y2',y(v)).attr('stroke','var(--cds-chart-reference)').attr('stroke-dasharray','4 4');
       svg.append('text').attr('class','obst').attr('x',m.l+4).attr('y',y(v)-4).text(l+' '+f2(v)+' m'); });
+    const ro = refOficial();
+    if (ro) {   // franja horizontal en todo el ancho futuro: no tiene fecha de pico
+      const x0 = x(rows.find(d=>d.dia===0).t), x1 = W - m.r;
+      svg.append('rect').attr('x', x0).attr('width', x1 - x0).attr('y', y(ro.maximo_max_m)).attr('height', y(ro.maximo_min_m) - y(ro.maximo_max_m))
+        .style('fill', 'none').style('stroke', '#7c3aed').attr('stroke-width', 1.5).attr('stroke-dasharray', '5 3');
+      svg.append('rect').attr('x', x0).attr('width', x1 - x0).attr('y', y(ro.maximo_max_m)).attr('height', y(ro.maximo_min_m) - y(ro.maximo_max_m)).style('fill', '#7c3aed').attr('opacity', 0.08);
+      svg.append('text').attr('class','halo obst').attr('x', x0 - 4).attr('y', W < 560 ? y(ro.maximo_min_m) + 14 : y(ro.maximo_max_m) + 4).attr('text-anchor', 'end').style('fill', '#7c3aed').style('font-weight', 600)
+        .text(W < 560 ? 'DMH: máx. 7,80–8,20' : 'Perspectiva oficial DMH: máximo 7,80–8,20 m (dic–feb)');
+    }
     const c0 = dash.colors[0];
     svg.append('path').attr('d', d3.area().x(d=>x(d.t)).y0(d=>y(d.p05)).y1(d=>y(d.p95))(fut)).style('fill',c0).attr('opacity',0.18);
     svg.append('path').attr('d', d3.area().x(d=>x(d.t)).y0(d=>y(d.p20)).y1(d=>y(d.p80))(fut)).style('fill',c0).attr('opacity',0.4);
