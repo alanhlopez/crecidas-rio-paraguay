@@ -31,7 +31,8 @@ from scipy import ndimage
 
 RAIZ = Path(__file__).resolve().parents[2]
 CACHE = RAIZ / 'data' / 'raw' / 'terreno'
-SALIDA = RAIZ / 'web' / 'data' / 'terreno_asuncion.json'
+SALIDA = RAIZ / 'data' / 'processed' / 'terreno_asuncion.json'   # la cadena diaria lo copia a web/data (antes se escribía directo ahí
+# y la copia vieja de data/processed pisó el mapa publicado el 12/12/2026)
 W, S, E, N = -57.70, -25.37, -57.54, -25.22
 AWS = 'https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_S26_00_W058_00_DEM/'
 DEM = AWS + 'Copernicus_DSM_COG_10_S26_00_W058_00_DEM.tif'
