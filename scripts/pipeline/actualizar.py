@@ -70,6 +70,7 @@ def main(argv=None):
         no_bloqueante('dmh_automaticas', 'pipeline.descargar_dmh_automaticas')   # se guarda; no va al modelo ni a la web
         no_bloqueante('dmh_pronosticos', 'pipeline.descargar_dmh_pronosticos')   # 1 vez por día; uso interno (experimentos/dmh_pronosticos)
         no_bloqueante('annp', 'pipeline.descargar_annp')   # planilla diaria de la ANNP (incluye Coímbra); se guarda, no se usa todavía
+        no_bloqueante('lluvia', 'pipeline.lluvia')   # monitoreo (MERGE + CHIRPS3-GEFS); el modelo NO usa lluvia
     for nombre in PASOS:
         t = time.time()
         mod = importlib.import_module(nombre)
