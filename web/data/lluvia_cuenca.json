@@ -1,0 +1,89 @@
+{
+ "aviso": "Dato de lluvia, no pronóstico del nivel; el modelo publicado no usa lluvia.",
+ "observada": {
+  "fuente": "MERGE (CPTEC/INPE)",
+  "url": "https://ftp.cptec.inpe.br/modelos/tempo/MERGE/GPM/DAILY/",
+  "hasta": "2026-12-15",
+  "base": "1998–2020",
+  "subcuencas": {
+   "incremental": {
+    "mm_7d": 216.2,
+    "normal_7d": 27.7,
+    "percentil_7d": 100,
+    "anios_base_7d": 23,
+    "mm_14d": 267.0,
+    "normal_14d": 57.7,
+    "percentil_14d": 100,
+    "anios_base_14d": 23
+   },
+   "incremental_este": {
+    "mm_7d": 261.0,
+    "normal_7d": 35.5,
+    "percentil_7d": 100,
+    "anios_base_7d": 23,
+    "mm_14d": 342.5,
+    "normal_14d": 58.6,
+    "percentil_14d": 100,
+    "anios_base_14d": 23
+   },
+   "incremental_oeste": {
+    "mm_7d": 187.1,
+    "normal_7d": 26.8,
+    "percentil_7d": 100,
+    "anios_base_7d": 23,
+    "mm_14d": 218.1,
+    "normal_14d": 54.5,
+    "percentil_14d": 100,
+    "anios_base_14d": 23
+   },
+   "alta": {
+    "mm_7d": 37.2,
+    "normal_7d": 36.7,
+    "percentil_7d": 52,
+    "anios_base_7d": 23,
+    "mm_14d": 92.6,
+    "normal_14d": 64.8,
+    "percentil_14d": 87,
+    "anios_base_14d": 23
+   }
+  }
+ },
+ "pronosticada": {
+  "fuente": "CHIRPS3-GEFS (CHC, UCSB)",
+  "url": "https://data.chc.ucsb.edu/products/CHIRPS-GEFS/v3/",
+  "emision": "2026-12-15",
+  "desde": "2026-12-15",
+  "hasta": "2026-12-24",
+  "normal": "climatología del CHC (período no documentado)",
+  "subcuencas": {
+   "incremental": {
+    "mm_10d": 84.4,
+    "normal_10d": 35.1
+   },
+   "incremental_este": {
+    "mm_10d": 119.5,
+    "normal_10d": 43.6
+   },
+   "incremental_oeste": {
+    "mm_10d": 61.6,
+    "normal_10d": 29.6
+   },
+   "alta": {
+    "mm_10d": 30.5,
+    "normal_10d": 49.0
+   }
+  }
+ },
+ "nombres": {
+  "incremental": "Incremental Porto Murtinho → Asunción",
+  "incremental_este": "Margen izquierda (Paraguay oriental y Apa)",
+  "incremental_oeste": "Margen derecha (Chaco)",
+  "alta": "Cuenca alta (aguas arriba de Porto Murtinho)"
+ },
+ "areas_km2": {
+  "alta": 579438,
+  "incremental_este": 82531,
+  "incremental_oeste": 127212,
+  "incremental": 209743
+ }
+}
