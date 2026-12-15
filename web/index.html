@@ -151,6 +151,11 @@ body{margin:0;background:#faf9f6}
 .rp .proy p{margin:0 0 var(--cds-gap-sm);line-height:1.5;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
 .rp .proy .card a{font-size:var(--cds-font-size-caption)}
 .rp .proy a{overflow-wrap:anywhere}
+.rp .lluvia-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--cds-gap-md)}
+.rp .lluvia-tit{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.rp .lluvia-mm{font-size:1.6rem;font-weight:var(--cds-font-weight-medium);font-variant-numeric:tabular-nums;margin:2px 0}
+.rp .lluvia-det{font-size:var(--cds-font-size-caption)}
+.rp .lluvia-fte{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-top:6px}
 </style>
 </head>
 <body>
@@ -238,6 +243,9 @@ body{margin:0;background:#faf9f6}
   <h3 id="h-cuenca-sm" style="font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:var(--cds-gap-lg) 0 var(--cds-gap-xs)">Los últimos cinco meses en cada estación</h3>
   <p class="sub">La línea es el nivel de este año; la franja gris, dónde estuvo el río en 8 de cada 10 años para cada fecha; la línea punteada, el nivel típico. Cada estación tiene su propio cero, así que las alturas no se comparan entre estaciones.</p>
   <div class="cuenca-grid" id="cuenca-grid" data-draw="cuenca-sm" data-source="cuenca_series cuenca"></div>
+  <h3 id="h-lluvia" style="font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:var(--cds-gap-lg) 0 var(--cds-gap-xs)">Lluvia en la cuenca</h3>
+  <p class="sub"><b>Dato de lluvia, no pronóstico del nivel; el modelo publicado no usa lluvia.</b> Lluvia caída en la cuenca entre Porto Murtinho y Asunción y la pronosticada para los próximos 10 días, cada una con su fuente y su fecha. La lluvia por estación la publica la <a href="https://www.meteorologia.gov.py/precipitacion-automatica" target="_blank" rel="noopener">DMH</a>.</p>
+  <div id="lluvia" data-draw="lluvia" data-source="lluvia"></div>
   </div>
 
   </section>
@@ -251,6 +259,7 @@ body{margin:0;background:#faf9f6}
     <p>Pero no tiene cámaras en las calles que se suman por el camino, como los ríos Ypané y Jejuí, ni sabe cuánto llovió. Si por ahí entra mucho, se entera tarde y la proyección queda corta.</p>
     <p>Por eso, no mires solo la línea: la franja de color muestra entre qué niveles podría estar el río.</p>
   </div>
+  <p class="sub" id="proy-lluvia" data-draw="proy-lluvia" data-source="lluvia"></p>
   <details id="corto-como"><summary>Cómo funciona el modelo</summary>
   <p class="sub">Un modelo de aprendizaje automático (LightGBM) aprendió de más de 120 años de datos diarios cómo suele moverse el río en Asunción según cuánto subió o bajó en los días anteriores, la época del año y cómo vienen las 9 estaciones de aguas arriba de la sección anterior. No ve la lluvia ni los ríos que entran entre Porto Murtinho y Asunción, como el Ypané o el Jejuí: esa agua recién la nota cuando sube el río en Asunción.<span data-draw="corto-subidas-txt" data-source="corto_subidas"></span> Es una tendencia estadística, no un modelo hidrológico. Las franjas muestran dónde quedó el nivel real cuando el modelo se probó en el pasado, sin conocer el futuro, en la misma situación que el día de emisión (subida, bajada o estable); la leyenda dice cuántas veces de cada 10 lo contuvieron a ese plazo. En subidas, la línea central tiende a quedarse corta; el rango es más confiable que la línea.</p>
   </details>
@@ -464,6 +473,7 @@ body{margin:0;background:#faf9f6}
 <script src="cuenca.js?v=2026121402"></script>
 <script src="registro.js?v=2026121602"></script>
 <script src="estado.js?v=2026121602"></script>
+<script src="lluvia.js?v=2026121601"></script>
 <script src="mapa.js?v=2026121801"></script>
 <script src="menu.js?v=2026121301"></script>
 </body>
