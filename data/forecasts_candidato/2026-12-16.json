@@ -1,0 +1,357 @@
+{
+ "modelo": "candidato (q50 + rangos por situación, subidas calibradas; ANA atrasada como llega)",
+ "experimental": true,
+ "publicado": false,
+ "datos_hasta": "2026-12-16",
+ "nivel_al_emitir_m": 7.3,
+ "subida_10d_m": 2.18,
+ "situacion": "subida",
+ "emitida_utc": "2026-12-16T11:21:18Z",
+ "entorno": {
+  "plataforma": "Linux x86_64",
+  "python": "3.13.18",
+  "lightgbm": "4.7.0",
+  "pandas": "3.1.2",
+  "numpy": "2.5.5",
+  "commit": "738adfe"
+ },
+ "archivos_entrada": {
+  "data/raw/asuncion/nivel_rio_asuncion_1904_2026.csv": {
+   "sha256": "28e8db88cdb72f148b6a8ef398764e4645807d990e458b8d4a7d8bf16bc1b06c",
+   "bytes": 711029,
+   "ultimo_dato": "2026-12-16"
+  },
+  "data/raw/estaciones/66010000_Barra_do_Bugres.csv": {
+   "sha256": "5a1f52b9d0b8ca96260a70aae49fc53dcea1cb3475f88273dc576ec8795ec096",
+   "bytes": 807099,
+   "ultimo_dato": "2026-12-15"
+  },
+  "data/raw/estaciones/66070004_Caceres.csv": {
+   "sha256": "8a734045ecefef860ed09f8926f1df1abd00a6f7631cec60bafdb67b92fc7dd7",
+   "bytes": 822278,
+   "ultimo_dato": "2026-12-15"
+  },
+  "data/raw/estaciones/66120000_Porto_Conceicao.csv": {
+   "sha256": "f71b3cd1e644cb7687baa30a5ffc85d7823969665baa8f0a79eba4f041825e21",
+   "bytes": 664687,
+   "ultimo_dato": "2026-12-15"
+  },
+  "data/raw/estaciones/66600000_Sao_Jeronimo.csv": {
+   "sha256": "4ff04ff84e7f5496ec634903f8811eea03fc88230cf9666da009093be7943a75",
+   "bytes": 731597,
+   "ultimo_dato": "2026-12-15"
+  },
+  "data/raw/estaciones/66825000_Ladario.csv": {
+   "sha256": "a66bf8314c345b696cef49583fa0101df73ff9546001d3079171b852c6e504ac",
+   "bytes": 968104,
+   "ultimo_dato": "2026-12-15"
+  },
+  "data/raw/estaciones/66870000_Coxim.csv": {
+   "sha256": "de7175a34c1e32c9139ad2cb593c311ee8359cb20b9f74cc92d3c6e0d3bc60a8",
+   "bytes": 801712,
+   "ultimo_dato": "2026-12-15"
+  },
+  "data/raw/estaciones/66910000_Miranda.csv": {
+   "sha256": "2b21d6a3a5f1499b0fb1d0e40cfbb34f208662ac0d1a0dbc8751b3c507adbb1e",
+   "bytes": 789746,
+   "ultimo_dato": "2026-12-15"
+  },
+  "data/raw/estaciones/66960008_Porto_Esperanca.csv": {
+   "sha256": "ddc2cd3305bc1d2a6865578e549c2695a1e5431c47320c0ce4628a2c6f069393",
+   "bytes": 846552,
+   "ultimo_dato": "2026-12-15"
+  },
+  "data/raw/estaciones/67100000_Porto_Murtinho.csv": {
+   "sha256": "df93b744df6562e772fced8f8315c173fd82cc9a3ac4f9ffb1b33c85641caf5c",
+   "bytes": 1168239,
+   "ultimo_dato": "2026-12-15"
+  },
+  "data/processed/candidato_rangos.csv": {
+   "sha256": "d2ba8d84d86183a309c662217578e7674865519750faa1da364ee3d7869fa8a6",
+   "bytes": 825,
+   "ultimo_dato": "subida"
+  },
+  "scripts/modelo/candidato.py": {
+   "sha256": "9d4b1cd3803e9bd7f954605f907e1b9a160482a3bee261b0103052473886992d",
+   "bytes": 4597,
+   "ultimo_dato": "main()"
+  },
+  "scripts/modelo/proy_corto_v2.py": {
+   "sha256": "de4d22ed6cc538f5c592db1251af1e025483ba3c543daea53d552f7ba6d404f9",
+   "bytes": 4925,
+   "ultimo_dato": "json.dump(dict(commit=commit()"
+  }
+ },
+ "proyeccion": [
+  {
+   "fecha": "2026-12-17",
+   "dia": 1,
+   "prediccion": 7.49,
+   "p05": 7.42,
+   "p20": 7.46,
+   "p80": 7.53,
+   "p95": 7.62
+  },
+  {
+   "fecha": "2026-12-18",
+   "dia": 2,
+   "prediccion": 7.68,
+   "p05": 7.54,
+   "p20": 7.62,
+   "p80": 7.77,
+   "p95": 7.92
+  },
+  {
+   "fecha": "2026-12-19",
+   "dia": 3,
+   "prediccion": 7.83,
+   "p05": 7.62,
+   "p20": 7.74,
+   "p80": 7.98,
+   "p95": 8.19
+  },
+  {
+   "fecha": "2026-12-20",
+   "dia": 4,
+   "prediccion": 7.95,
+   "p05": 7.64,
+   "p20": 7.82,
+   "p80": 8.15,
+   "p95": 8.43
+  },
+  {
+   "fecha": "2026-12-21",
+   "dia": 5,
+   "prediccion": 8.11,
+   "p05": 7.7,
+   "p20": 7.94,
+   "p80": 8.37,
+   "p95": 8.71
+  },
+  {
+   "fecha": "2026-12-22",
+   "dia": 6,
+   "prediccion": 8.2,
+   "p05": 7.69,
+   "p20": 7.98,
+   "p80": 8.51,
+   "p95": 8.92
+  },
+  {
+   "fecha": "2026-12-23",
+   "dia": 7,
+   "prediccion": 8.31,
+   "p05": 7.7,
+   "p20": 8.05,
+   "p80": 8.68,
+   "p95": 9.16
+  },
+  {
+   "fecha": "2026-12-24",
+   "dia": 8,
+   "prediccion": 8.37,
+   "p05": 7.69,
+   "p20": 8.08,
+   "p80": 8.79,
+   "p95": 9.3
+  },
+  {
+   "fecha": "2026-12-25",
+   "dia": 9,
+   "prediccion": 8.53,
+   "p05": 7.78,
+   "p20": 8.2,
+   "p80": 9.0,
+   "p95": 9.55
+  },
+  {
+   "fecha": "2026-12-26",
+   "dia": 10,
+   "prediccion": 8.56,
+   "p05": 7.74,
+   "p20": 8.2,
+   "p80": 9.08,
+   "p95": 9.67
+  },
+  {
+   "fecha": "2026-12-27",
+   "dia": 11,
+   "prediccion": 8.58,
+   "p05": 7.7,
+   "p20": 8.19,
+   "p80": 9.15,
+   "p95": 9.78
+  },
+  {
+   "fecha": "2026-12-28",
+   "dia": 12,
+   "prediccion": 8.53,
+   "p05": 7.57,
+   "p20": 8.1,
+   "p80": 9.15,
+   "p95": 9.82
+  },
+  {
+   "fecha": "2026-12-29",
+   "dia": 13,
+   "prediccion": 8.64,
+   "p05": 7.61,
+   "p20": 8.19,
+   "p80": 9.31,
+   "p95": 10.02
+  },
+  {
+   "fecha": "2026-12-30",
+   "dia": 14,
+   "prediccion": 8.56,
+   "p05": 7.46,
+   "p20": 8.07,
+   "p80": 9.28,
+   "p95": 10.02
+  },
+  {
+   "fecha": "2026-12-31",
+   "dia": 15,
+   "prediccion": 8.53,
+   "p05": 7.36,
+   "p20": 8.01,
+   "p80": 9.3,
+   "p95": 10.08
+  },
+  {
+   "fecha": "2027-01-01",
+   "dia": 16,
+   "prediccion": 8.51,
+   "p05": 7.33,
+   "p20": 7.97,
+   "p80": 9.32,
+   "p95": 10.12
+  },
+  {
+   "fecha": "2027-01-02",
+   "dia": 17,
+   "prediccion": 8.42,
+   "p05": 7.21,
+   "p20": 7.85,
+   "p80": 9.25,
+   "p95": 10.08
+  },
+  {
+   "fecha": "2027-01-03",
+   "dia": 18,
+   "prediccion": 8.3,
+   "p05": 7.07,
+   "p20": 7.71,
+   "p80": 9.17,
+   "p95": 10.02
+  },
+  {
+   "fecha": "2027-01-04",
+   "dia": 19,
+   "prediccion": 8.17,
+   "p05": 6.92,
+   "p20": 7.57,
+   "p80": 9.08,
+   "p95": 9.95
+  },
+  {
+   "fecha": "2027-01-05",
+   "dia": 20,
+   "prediccion": 8.11,
+   "p05": 6.84,
+   "p20": 7.49,
+   "p80": 9.05,
+   "p95": 9.94
+  },
+  {
+   "fecha": "2027-01-06",
+   "dia": 21,
+   "prediccion": 7.98,
+   "p05": 6.69,
+   "p20": 7.33,
+   "p80": 8.96,
+   "p95": 9.87
+  },
+  {
+   "fecha": "2027-01-07",
+   "dia": 22,
+   "prediccion": 8.08,
+   "p05": 6.76,
+   "p20": 7.41,
+   "p80": 9.09,
+   "p95": 10.02
+  },
+  {
+   "fecha": "2027-01-08",
+   "dia": 23,
+   "prediccion": 8.07,
+   "p05": 6.73,
+   "p20": 7.38,
+   "p80": 9.11,
+   "p95": 10.06
+  },
+  {
+   "fecha": "2027-01-09",
+   "dia": 24,
+   "prediccion": 8.02,
+   "p05": 6.66,
+   "p20": 7.31,
+   "p80": 9.09,
+   "p95": 10.07
+  },
+  {
+   "fecha": "2027-01-10",
+   "dia": 25,
+   "prediccion": 7.88,
+   "p05": 6.49,
+   "p20": 7.14,
+   "p80": 8.98,
+   "p95": 9.98
+  },
+  {
+   "fecha": "2027-01-11",
+   "dia": 26,
+   "prediccion": 7.77,
+   "p05": 6.36,
+   "p20": 7.01,
+   "p80": 8.91,
+   "p95": 9.92
+  },
+  {
+   "fecha": "2027-01-12",
+   "dia": 27,
+   "prediccion": 7.66,
+   "p05": 6.23,
+   "p20": 6.88,
+   "p80": 8.84,
+   "p95": 9.87
+  },
+  {
+   "fecha": "2027-01-13",
+   "dia": 28,
+   "prediccion": 7.67,
+   "p05": 6.22,
+   "p20": 6.87,
+   "p80": 8.88,
+   "p95": 9.94
+  },
+  {
+   "fecha": "2027-01-14",
+   "dia": 29,
+   "prediccion": 7.58,
+   "p05": 6.1,
+   "p20": 6.75,
+   "p80": 8.82,
+   "p95": 9.9
+  },
+  {
+   "fecha": "2027-01-15",
+   "dia": 30,
+   "prediccion": 7.29,
+   "p05": 5.8,
+   "p20": 6.45,
+   "p80": 8.57,
+   "p95": 9.67
+  }
+ ]
+}
