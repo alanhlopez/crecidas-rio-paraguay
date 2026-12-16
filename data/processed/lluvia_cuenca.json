@@ -7,41 +7,41 @@
   "base": "1998–2020",
   "subcuencas": {
    "incremental": {
-    "mm_7d": 216.2,
+    "mm_7d": 233.3,
     "normal_7d": 27.7,
     "percentil_7d": 100,
     "anios_base_7d": 23,
-    "mm_14d": 267.0,
+    "mm_14d": 284.1,
     "normal_14d": 57.7,
     "percentil_14d": 100,
     "anios_base_14d": 23
    },
    "incremental_este": {
-    "mm_7d": 261.0,
+    "mm_7d": 270.1,
     "normal_7d": 35.5,
     "percentil_7d": 100,
     "anios_base_7d": 23,
-    "mm_14d": 342.5,
+    "mm_14d": 351.6,
     "normal_14d": 58.6,
     "percentil_14d": 100,
     "anios_base_14d": 23
    },
    "incremental_oeste": {
-    "mm_7d": 187.1,
+    "mm_7d": 209.4,
     "normal_7d": 26.8,
     "percentil_7d": 100,
     "anios_base_7d": 23,
-    "mm_14d": 218.1,
+    "mm_14d": 240.4,
     "normal_14d": 54.5,
     "percentil_14d": 100,
     "anios_base_14d": 23
    },
    "alta": {
-    "mm_7d": 37.2,
+    "mm_7d": 37.5,
     "normal_7d": 36.7,
     "percentil_7d": 52,
     "anios_base_7d": 23,
-    "mm_14d": 92.6,
+    "mm_14d": 92.9,
     "normal_14d": 64.8,
     "percentil_14d": 87,
     "anios_base_14d": 23
