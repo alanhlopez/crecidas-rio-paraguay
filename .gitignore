@@ -17,3 +17,7 @@ data/lluvia/grillas/
 CONTEXTO_CHAT_CRECIDAS.md
 experimentos/dmh_pronosticos/
 experimentos/correccion_ana/backtest_predicciones.csv
+# backtests completos de la proyección por ciudad (varios MB; se regeneran con experimentos/ciudades_proy/proy_ciudades.py)
+experimentos/ciudades_proy/resultados/bt_*.csv
+# historia DMH de Bahía Negra: bajada pero sin uso (cambio de escala desde 2021)
+data/raw/dmh_historia/2000086033_Bahia_Negra.csv

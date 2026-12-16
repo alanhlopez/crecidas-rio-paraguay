@@ -20,7 +20,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      # ref: main (y no el commit que disparó la corrida): una corrida que quedó en espera por la concurrencia arranca con la
+      # última versión de main, incluido lo que subió la corrida anterior.
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
@@ -41,16 +45,26 @@ jobs:
         run: |
           set -o pipefail
           { cat aviso_instalacion.log 2>/dev/null || true; python -m pipeline.actualizar 2>&1; } | tee cadena.log
+      # Si al subir choca con otra corrida (otro commit en main), se reintenta UNA vez desde cero: se descarta lo de esta corrida,
+      # se toma el main nuevo, se vuelve a correr la cadena y se sube. Nunca --force. Si choca otra vez, la corrida falla.
       - name: Commit de los datos si cambiaron
         run: |
+          set -o pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data web/data
-          if git diff --cached --quiet; then echo "Sin cambios en los datos"; exit 0; fi
-          ULT=$(python -c "import json;e=json.load(open('data/processed/estado.json'));print((e['rows'][0] if 'rows' in e else e)['dmh_asuncion_hasta'])")
-          git commit -m "Datos al $ULT (actualización automática)"
-          git pull --rebase origin main
-          git push origin HEAD:main
+          subir() {
+            git add data web/data
+            if git diff --cached --quiet; then echo "Sin cambios en los datos"; return 0; fi
+            ULT=$(python -c "import json;e=json.load(open('data/processed/estado.json'));print((e['rows'][0] if 'rows' in e else e)['dmh_asuncion_hasta'])")
+            git commit -m "Datos al $ULT (actualización automática)" && git pull --rebase origin main && git push origin HEAD:main
+          }
+          if subir; then exit 0; fi
+          echo "AVISO: chocó al subir con otra corrida; se reintenta una vez desde cero con la última versión de main" | tee -a cadena.log
+          git rebase --abort 2>/dev/null || true
+          git fetch origin main
+          git reset --hard origin/main
+          python -m pipeline.actualizar 2>&1 | tee -a cadena.log
+          subir
       - name: Avisos
         if: always()
         env:
