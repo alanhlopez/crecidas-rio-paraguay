@@ -1,6 +1,6 @@
 {
  "fuente": "experimentos/ciudades_proy (REGLA.md, proy_ciudades.py)",
- "generado": "2026-12-16 15:53",
+ "generado": "2026-12-16 16:13",
  "ciudades": {
   "concepcion": {
    "plazos": [
@@ -191,8 +191,7 @@
   "alberdi": {
    "plazos": [
     3,
-    7,
-    15
+    7
    ],
    "error_tipico": {
     "3": {
@@ -204,12 +203,6 @@
     "7": {
      "modelo_m": 0.123,
      "persistencia_m": 0.342,
-     "fechas": 156,
-     "anios": 8
-    },
-    "15": {
-     "modelo_m": 0.319,
-     "persistencia_m": 0.53,
      "fechas": 156,
      "anios": 8
     }
@@ -258,28 +251,6 @@
        0.243
       ]
      }
-    },
-    "15": {
-     "resto": {
-      "amplio": [
-       -0.865,
-       0.852
-      ],
-      "central": [
-       -0.433,
-       0.278
-      ]
-     },
-     "subida": {
-      "amplio": [
-       -1.11,
-       1.24
-      ],
-      "central": [
-       -0.513,
-       0.604
-      ]
-     }
     }
    },
    "cobertura": {
@@ -306,21 +277,9 @@
       "central_pct": 51,
       "tau": 0.05
      }
-    },
-    "15": {
-     "resto": {
-      "amplio_pct": 88,
-      "central_pct": 59,
-      "tau": 0.05
-     },
-     "subida": {
-      "amplio_pct": 74,
-      "central_pct": 41,
-      "tau": 0.05
-     }
     }
    },
-   "texto": null
+   "texto": "A más plazo todavía no tenemos una proyección confiable para esta ciudad."
   },
   "pilar": {
    "plazos": [

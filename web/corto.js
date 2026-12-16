@@ -58,6 +58,10 @@
   const ESPACIO = 64;
   // Referencia oficial (IV Foro, DMH): rango del nivel MÁXIMO de la temporada, sin fecha. Separada de nuestro modelo.
   const refMesa = () => { const a = dash.data('ref_oficial'); return a.status === 'ok' && Array.isArray(a.data) ? a.data.find(d => d.id === 'mesa_tecnica_2026_12_16') || null : null; };
+  // IV Foro superado: el nivel registrado desde el 10/12 (última emisión diaria) ya pasó su máximo. Se calcula en cada carga.
+  const foroSuperado = () => { const r = refOficial(), a = dash.data('corto_hoy'); if (!r || a.status !== 'ok') return false;
+    const obs = (a.data || []).filter(d => d.fecha >= '2026-12-10' && d.observado != null).map(d => +d.observado);
+    return obs.length > 0 && Math.max(...obs) > r.maximo_max_m; };
   const refOficial = () => { const a = dash.data('ref_oficial'); const r = a.status === 'ok' && Array.isArray(a.data) ? a.data.find(d => d.id === 'iv_foro_2026') : null; return r || null; };
   const dominioY = (hz, alto) => {
     let lo = Infinity, hi = TH.cr + 0.3;
@@ -162,9 +166,11 @@
     el.append(Object.assign(document.createElement('b'), {textContent: 'Perspectivas oficiales, aparte de nuestro modelo (no salen de él ni se mezclan con él). '}));
     if (q) el.append(Object.assign(document.createElement('b'), {textContent: 'Mesa Técnica Hidroclimática (16/12): '}),
       `${f2(q.nivel_m)} m en Asunción hacia el ${dm(q.fecha)}, "${q.cita}"; la proyección la presentaron técnicos de la Facultad de Ingeniería (`, lk(q.url, 'RCC'), ', ', lk(q.url_2, 'ADN Digital'), '). ');
-    if (r) el.append(Object.assign(document.createElement('b'), {textContent: 'IV Foro Hidroclimático (DMH, 10–11/12): '}),
+    if (r && foroSuperado()) el.append(`El IV Foro (10–11/12) preveía un máximo de ${f2(r.maximo_min_m)}–${f2(r.maximo_max_m)} m; el río ya lo superó (`, lk(r.url, 'informe final, tabla 1'), ').');
+    else if (r) el.append(Object.assign(document.createElement('b'), {textContent: 'IV Foro Hidroclimático (DMH, 10–11/12): '}),
       `máximo entre ${f2(r.maximo_min_m)} y ${f2(r.maximo_max_m)} m entre diciembre y febrero, sin fecha de pico, tomando 2015 como año parecido (`, lk(r.url, 'informe final, tabla 1'), ').');
   });
+  dash.draw('corto-ley-foro', el => { el.hidden = foroSuperado(); });
   dash.draw('corto-ley-obs', el => { el.textContent = window.__vista === '8-12' ? 'Nivel registrado (DMH), también después de emitida la proyección' : 'Nivel registrado (DMH) hasta el día de emisión'; });
 
   // En la vista diaria: cómo va la del 8/12 a la fecha (último día con dato real), con enlace a esa vista
@@ -233,7 +239,7 @@
       svg.append('line').attr('x1',m.l).attr('x2',W-m.r).attr('y1',y(v)).attr('y2',y(v)).attr('stroke','var(--cds-chart-reference)').attr('stroke-dasharray','4 4');
       svg.append('text').attr('class','obst').attr('x',m.l+4).attr('y',y(v)-4).text(l+' '+f2(v)+' m'); });
     const ro = refOficial();
-    if (ro) {   // franja horizontal en todo el ancho futuro: no tiene fecha de pico
+    if (ro && !foroSuperado()) {   // franja horizontal en todo el ancho futuro: no tiene fecha de pico (si el río ya la superó, no se dibuja)
       const x0 = x(rows.find(d=>d.dia===0).t), x1 = W - m.r;
       svg.append('rect').attr('x', x0).attr('width', x1 - x0).attr('y', y(ro.maximo_max_m)).attr('height', y(ro.maximo_min_m) - y(ro.maximo_max_m))
         .style('fill', 'none').style('stroke', '#7c3aed').attr('stroke-width', 1).attr('stroke-dasharray', '4 4').attr('opacity', 0.45);

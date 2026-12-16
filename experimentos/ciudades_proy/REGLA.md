@@ -49,3 +49,7 @@ mirando los resultados. No hay "casi pasa". Nada de esto se publica sin OK de Al
     al menos 90%;
   - la cobertura que se informa es la de 2010–2026, que no intervino en la elección;
   - 3 y 7 días siguen con 5–95.
+- **Cobertura mínima** (agregado el 16/12/2026 por la noche, **después de ver los resultados**): un plazo se muestra solo si, además
+  de pasar la regla, el rango amplio cubrió al menos 8 de cada 10 casos en subidas en 2010–2026. Es escalonado como lo anterior.
+  Este criterio **solo quita plazos**, nunca agrega. Con él, Alberdi queda a 3 y 7 días: a 15 días cubrió 74%. Las emisiones ya
+  guardadas no se tocan.

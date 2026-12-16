@@ -105,7 +105,9 @@ def ciudad(k, c):
                              nivel=None if pd.isna(s.get(t, np.nan)) else round(float(s.get(t)), 2)) for t, x in ult60.items()],
                 faltan_2026_27=faltan,
                 media7_cm=sem(f), media7_anterior_cm=sem(f - pd.Timedelta(days=7)),
-                iv_foro=dict(min_m=c['iv_foro'][0], max_m=c['iv_foro'][1], nivel_al_10_12_m=c['iv_foro_al_10_12']),
+                iv_foro=dict(min_m=c['iv_foro'][0], max_m=c['iv_foro'][1], nivel_al_10_12_m=c['iv_foro_al_10_12'],
+                             maximo_desde_10_12_m=round(float(s[s.index >= '2026-12-10'].max()), 2),
+                             superado=bool(s[s.index >= '2026-12-10'].max() > c['iv_foro'][1])),   # se recalcula cada día
                 mesa_m=c['mesa'])
 
 

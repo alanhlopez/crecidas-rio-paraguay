@@ -13,11 +13,11 @@
   const C = () => { const a = dash.data('ciudades'); return a.status === 'ok' ? (a.json || a.data) : null; };
   const actual = () => { const d = D(), k = ciudadActual(); if (!d) return null;
     const e = d.ciudades[k], p = d.param.ciudades[k]; if (!e || !p) return {k, p, e: null};
-    if (!p.plazos.includes(hz)) hz = p.plazos[p.plazos.length - 1]; return {k, p, e}; };
-  const NOMBRES = ['cp-hz', 'cp-txt', 'cp-graf', 'cp-ley', 'cp-err', 'cp-nota'];
+    if (!p.plazos.includes(hz)) hz = p.plazos.includes(7) ? 7 : p.plazos[p.plazos.length - 1]; return {k, p, e}; };   // plazo inicial: 7 días (o el mayor que haya)
+  const NOMBRES = ['cp-hz', 'cp-txt', 'cp-aviso', 'cp-graf', 'cp-foro', 'cp-ley', 'cp-err', 'cp-nota'];
   const redibujar = () => NOMBRES.forEach(n => dash.draw(n));
   // ciudades.js cambia el link al elegir una ciudad: se redibuja con el clic en sus botones
-  document.addEventListener('click', ev => { if (ev.target.closest && ev.target.closest('#ciudad-sel')) setTimeout(redibujar, 0); });
+  document.addEventListener('click', ev => { if (ev.target.closest && ev.target.closest('#ciudad-sel')) { hz = null; setTimeout(redibujar, 0); } });
   window.addEventListener('popstate', redibujar);
 
   dash.draw('cp-hz', el => {
@@ -25,6 +25,13 @@
     el.append(Object.assign(document.createElement('span'), {className: 'sel-k', textContent: 'Plazo:'}));
     for (const h of A.p.plazos) { const b = document.createElement('button'); b.type = 'button'; b.className = 'mmodo' + (h === hz ? ' on' : '');
       b.setAttribute('aria-pressed', String(h === hz)); b.textContent = h + ' días'; b.addEventListener('click', () => { hz = h; redibujar(); }); el.append(b); }
+  });
+  dash.draw('cp-aviso', el => {
+    const A = actual(), Cd = C(), d = D(); el.replaceChildren(); el.hidden = true; if (!A || !A.e || !Cd || !d) return;
+    const c = Cd.ciudades[A.k], msj = [];
+    if (A.e.datos_hasta < c.fecha) msj.push(`Hoy no se pudo actualizar: se muestra la última proyección, emitida con datos al ${dmc(A.e.datos_hasta)}.`);
+    if (A.e.aviso_entradas) msj.push(A.e.aviso_entradas);
+    if (msj.length) { el.hidden = false; el.textContent = msj.join(' '); }
   });
   dash.draw('cp-txt', el => {
     const A = actual(); if (!A) { el.textContent = dash.data('ciudades_proy').status === 'error' ? dash.ERROR_CARGA : ''; return; }
@@ -45,20 +52,25 @@
     const t1 = fut[fut.length - 1].t;
     const x = d3.scaleUtc().domain([obs.length ? obs[0].t : t0, t1]).range([m.l, W - m.r]);
     const U = c.umbrales, iv = c.iv_foro, mesa = c.mesa_m;
-    const vals = [...obs.map(d => d.v).filter(v => v !== null), ...fut.flatMap(d => [d.p05, d.p95]), iv.max_m, ...(mesa != null ? [mesa] : [])];
+    const vals = [...obs.map(d => d.v).filter(v => v !== null), ...fut.flatMap(d => [d.p05, d.p95]), ...(iv.superado ? [] : [iv.max_m]), ...(mesa != null ? [mesa] : [])];
     const y = d3.scaleLinear().domain([Math.floor(Math.min(...vals) - 0.3), Math.ceil(Math.max(...vals) + 0.3)]).range([H - m.b, m.t]);
     const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img')
       .attr('aria-label', `Proyección experimental de ${c.nombre} a ${hz} días, con el nivel de los últimos 60 días, su rango y la perspectiva oficial`);
     svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(chico ? 4 : 7).tickFormat(d3.utcFormat('%d/%m'))).call(g => g.select('.domain').attr('stroke', 'var(--cds-chart-axis)'));
     svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(7).tickSize(-(W - m.l - m.r)).tickFormat(d => d + ' m')).call(g => g.select('.domain').remove()).call(g => g.selectAll('line').attr('stroke', 'var(--cds-chart-grid)'));
     // umbrales de la DMH (en el celular, sin texto: van en la leyenda)
-    [[U.P85, 'Vigilancia'], [U.P90, 'Advertencia'], [U.P95, 'Crítico'], [U.P99, 'Desastre']].filter(([v]) => v >= y.domain()[0] && v <= y.domain()[1]).forEach(([v, l]) => {
+    const usadas = [];
+    [[U.P99, 'Desastre'], [U.P95, 'Crítico'], [U.P90, 'Advertencia'], [U.P85, 'Vigilancia']].filter(([v]) => v >= y.domain()[0] && v <= y.domain()[1]).forEach(([v, l]) => {
       svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(v)).attr('y2', y(v)).attr('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 4');
-      if (!chico) svg.append('text').attr('class', 'halo obst').attr('x', m.l + 4).attr('y', y(v) - 4).text(l + ' ' + f2(v) + ' m'); });
+      if (chico) return;
+      const libre = ty => usadas.every(u => Math.abs(u - ty) >= 14);
+      const ty = [y(v) - 4, y(v) + 13].find(libre);
+      if (ty === undefined) return;
+      usadas.push(ty); svg.append('text').attr('class', 'halo obst').attr('x', m.l + 4).attr('y', ty).text(l + ' ' + f2(v) + ' m'); });
     // perspectiva oficial: IV Foro (franja tenue, sin fecha) y Mesa Técnica (línea, sin fecha)
     const x0 = x(t0), x1 = W - m.r;
-    svg.append('rect').attr('x', x0).attr('width', x1 - x0).attr('y', y(iv.max_m)).attr('height', y(iv.min_m) - y(iv.max_m)).style('fill', '#7c3aed').attr('opacity', 0.05);
-    svg.append('rect').attr('x', x0).attr('width', x1 - x0).attr('y', y(iv.max_m)).attr('height', y(iv.min_m) - y(iv.max_m)).style('fill', 'none').style('stroke', '#7c3aed').attr('stroke-dasharray', '4 4').attr('opacity', 0.45);
+    if (!iv.superado) svg.append('rect').attr('x', x0).attr('width', x1 - x0).attr('y', y(iv.max_m)).attr('height', y(iv.min_m) - y(iv.max_m)).style('fill', '#7c3aed').attr('opacity', 0.05);
+    if (!iv.superado) svg.append('rect').attr('x', x0).attr('width', x1 - x0).attr('y', y(iv.max_m)).attr('height', y(iv.min_m) - y(iv.max_m)).style('fill', 'none').style('stroke', '#7c3aed').attr('stroke-dasharray', '4 4').attr('opacity', 0.45);
     if (mesa != null) svg.append('line').attr('x1', x0).attr('x2', x1).attr('y1', y(mesa)).attr('y2', y(mesa)).style('stroke', '#7c3aed').attr('stroke-width', 1.5).attr('stroke-dasharray', '1 3');
     const c0 = dash.colors[0];
     svg.append('path').attr('d', d3.area().x(d => x(d.t)).y0(d => y(d.p05)).y1(d => y(d.p95))(fut)).style('fill', c0).attr('opacity', 0.18);
@@ -83,6 +95,11 @@
       .on('pointermove', mostrar).on('pointerdown', mostrar).on('pointerleave', ev => { if (ev.pointerType !== 'touch') tip.style('display', 'none'); });
   });
 
+  dash.draw('cp-foro', el => {
+    const A = actual(), Cd = C(); const c = A && Cd ? Cd.ciudades[A.k] : null;
+    el.hidden = !(c && c.iv_foro.superado && A.e);
+    el.textContent = el.hidden ? '' : `El IV Foro (10–11/12) preveía un máximo de ${f2(c.iv_foro.min_m)}–${f2(c.iv_foro.max_m)} m; el río ya lo superó.`;
+  });
   dash.draw('cp-ley', el => {
     const A = actual(), Cd = C(); el.replaceChildren(); if (!A || !A.e || !Cd) return;
     const c = Cd.ciudades[A.k], cov = A.p.cobertura[String(hz)][A.e.situacion], U = c.umbrales;
@@ -92,7 +109,7 @@
       it({backgroundImage: `repeating-linear-gradient(90deg,${c0} 0 5px,transparent 5px 8px)`}, 'Proyección del modelo ' + (A.p.plazos.length > 1 ? '(a ' + A.p.plazos.slice(0, -1).join(', ') + ' y ' + A.p.plazos.slice(-1) + ' días, unida por rectas)' : '(a ' + A.p.plazos[0] + ' días)')),
       it({height: '10px', background: c0, opacity: '.4'}, `Rango central (${deCada10(cov.central_pct)} veces a ${hz} días, en ${SIT[A.e.situacion]})`),
       it({height: '10px', background: c0, opacity: '.18'}, `Rango amplio (${deCada10(cov.amplio_pct)} veces a ${hz} días, en ${SIT[A.e.situacion]})`),
-      it({background: 'transparent', border: '1px dashed #7c3aed', opacity: '.6'}, `IV Foro, 10–11/12: máximo ${f2(c.iv_foro.min_m)}–${f2(c.iv_foro.max_m)} m (dic–feb, sin fecha)`),
+      ...(c.iv_foro.superado ? [] : [it({background: 'transparent', border: '1px dashed #7c3aed', opacity: '.6'}, `IV Foro, 10–11/12: máximo ${f2(c.iv_foro.min_m)}–${f2(c.iv_foro.max_m)} m (dic–feb, sin fecha)`)]),
       ...(c.mesa_m != null ? [it({backgroundImage: 'repeating-linear-gradient(90deg,#7c3aed 0 2px,transparent 2px 5px)'}, `Mesa Técnica (16/12): hasta ${f2(c.mesa_m)} m (sin fecha)`)] : []),
       it({background: 'var(--cds-chart-reference)'}, `Umbrales de la DMH: P85 ${f2(U.P85)}, P90 ${f2(U.P90)}, P95 ${f2(U.P95)} y P99 ${f2(U.P99)} m`));
   });

@@ -90,6 +90,10 @@ def main():
         t = time.time(); D = armar(k); B = backtest(k, D); B.to_csv(OUT / f'bt_{k}{SUF}.csv', index=False)
         Tk = regla(k, B); RG = rangos(B); T.append(Tk); R.append(RG.assign(ciudad=k))
         A[k] = dict(datos_hasta=D['t0'].strftime('%Y-%m-%d'), atrasos=D['atrasos'], excluidas=D['excluidas'])
+        # nota del 16/12 (noche): además de pasar la regla, el rango amplio tiene que haber cubierto al menos 8 de cada 10 casos en
+        # subidas en 2010–2026; solo quita plazos, y escalonado (si un plazo no cumple, tampoco se muestran los más largos)
+        cub = {int(h): int(r.cobertura_amplio_pct) for h, r in RG[RG.situacion == 'subida'].set_index('h').iterrows()}
+        Tk['cobertura_subida_pct'] = Tk.h.map(cub); Tk['se_muestra'] = (Tk.pasa & (Tk.cobertura_subida_pct >= 80)).cumprod().astype(bool)
         pl = [int(h) for h in Tk[Tk.se_muestra].h]
         P['ciudades'][k] = dict(plazos=pl,
             error_tipico={str(int(r.h)): dict(modelo_m=r.mae_modelo, persistencia_m=r.mae_persistencia, fechas=int(r.fechas), anios=int(r.anios)) for r in Tk.itertuples() if r.h in pl},

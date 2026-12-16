@@ -66,9 +66,13 @@
     svg.append('path').datum(R).attr('d', linea('mx')).attr('fill', 'none').style('stroke', 'var(--color-fg)').attr('stroke-width', 1).attr('opacity', 0.7);
     // umbrales
     const tg = svg.append('g');
-    UMB.forEach(([v, l]) => {
+    const usadasU = [];
+    [...UMB].sort((a, b) => b[0] - a[0]).forEach(([v, l]) => {
       tg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(v)).attr('y2', y(v)).attr('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 4');
-      if (!(chico && opts.umbralesEnLeyendaChico)) tg.append('text').attr('class', 'halo').attr('x', W - m.r - 2).attr('y', y(v) - 4).attr('text-anchor', 'end').text(l + ' ' + f2(v) + ' m'); });
+      if (chico && opts.umbralesEnLeyendaChico) return;
+      // sin encimarse: si choca con el de arriba, va debajo de su línea; si igual choca, queda solo en la leyenda
+      const ty = [y(v) - 4, y(v) + 13].find(t => usadasU.every(u => Math.abs(u - t) >= 14)); if (ty === undefined) return; usadasU.push(ty);
+      tg.append('text').attr('class', 'halo').attr('x', W - m.r - 2).attr('y', ty).attr('text-anchor', 'end').text(l + ' ' + f2(v) + ' m'); });
     // temporadas (la actual, arriba de todo)
     for (const s of [...SERIES].reverse())
       svg.append('path').datum(R).attr('d', linea(s.k)).attr('fill', 'none').style('stroke', s.color).attr('stroke-width', s.w);
