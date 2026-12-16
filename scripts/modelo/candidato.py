@@ -14,6 +14,7 @@ import lightgbm as lgb
 import numpy as np
 import pandas as pd
 
+from modelo.emitir_v2 import EntradasIncompletas, ana_atrasada, atrasos_ana
 from modelo.proy_corto_v2 import H, HV, PARAMS, UP, construir
 from modelo.registrar import asuncion, entorno
 from pipeline.entradas import huella
@@ -22,20 +23,21 @@ from pipeline.rutas import ASU, PROC, ROOT, estacion
 DEST = ROOT / 'data' / 'forecasts_candidato'
 RANGOS = PROC / 'candidato_rangos.csv'
 ATRASO = {nm: 1 for nm in UP.values()}; ATRASO['pmurtinho'] = 2
-
-
-def atrasar(XU):
-    out = XU.copy()
-    for nm, l in ATRASO.items():
-        cols = [c for c in XU.columns if c == nm or c.startswith(nm + '_')]
-        out[cols] = XU[cols].shift(l)
-    return out
+# Corrección del 16/12/2026: con el atraso fijo, si una estación llegaba con más atraso que el fijo, su variable quedaba vacía
+# (NaN) en la fecha de emisión. Ahora se usa el mayor entre el fijo (el del backtest con que se calibraron los rangos) y el
+# medido al emitir; más de MAX_ATRASO días, la estación se excluye. Si una variable usada queda vacía, no se emite.
 
 
 def emitir(hasta=None):
-    D = construir(hasta=pd.Timestamp(hasta) if hasta is not None else None)
-    X = pd.concat([D['XB'], atrasar(D['XU'])], axis=1); Y, ok, fill = D['Y'], D['ok'], D['fill']
-    t0 = X.index[-1]; x0 = X.loc[[t0]]; n0 = float(fill.iloc[-1]); d10 = float(D['XB'].d10.iloc[-1])
+    hasta = pd.Timestamp(hasta) if hasta is not None else None
+    D = construir(hasta=hasta); Y, ok, fill = D['Y'], D['ok'], D['fill']
+    t0 = D['XB'].index[-1]
+    medido = atrasos_ana(t0, hasta)
+    atraso = {nm: (None if medido[nm] is None else max(ATRASO[nm], medido[nm])) for nm in ATRASO}
+    XUa, excluidas = ana_atrasada(D['XU'], atraso)
+    X = pd.concat([D['XB'], XUa], axis=1); x0 = X.loc[[t0]]
+    vacias = [c for c in XUa.columns if pd.isna(x0[c].iloc[0])]
+    if vacias: raise EntradasIncompletas(f'candidato: variables de la ANA vacías en {t0.date()}: {vacias}'); n0 = float(fill.iloc[-1]); d10 = float(D['XB'].d10.iloc[-1])
     sit = 'subida' if d10 > 0.5 else ('bajada' if d10 < -0.5 else 'estable')
     R = pd.read_csv(RANGOS); R = R[R.situacion == sit].set_index('horizonte_dias').loc[HV]
     filas = []
@@ -44,7 +46,7 @@ def emitir(hasta=None):
         m = lgb.LGBMRegressor(**PARAMS, objective='quantile', alpha=0.5).fit(X[tr], Y.loc[tr, h])
         p = n0 + float(m.predict(x0)[0]); q = {k: float(np.interp(h, HV, R[f'e_{k}'].values)) for k in ('p05', 'p20', 'p80', 'p95')}
         filas.append(dict(fecha=(t0 + pd.Timedelta(days=h)).strftime('%Y-%m-%d'), dia=h, prediccion=round(p, 2), **{k: round(p + v, 2) for k, v in q.items()}))
-    return dict(t0=t0, nivel0=n0, d10=d10, situacion=sit, filas=filas)
+    return dict(t0=t0, nivel0=n0, d10=d10, situacion=sit, filas=filas, atraso=atraso, excluidas=excluidas)
 
 
 def main():

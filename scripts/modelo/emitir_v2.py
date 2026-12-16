@@ -7,6 +7,13 @@
 #     d10 > 0,5 m, bajada < −0,5 m, estable), con las subidas calibradas por una regla fijada de antemano y validación por
 #     bloques desde 1990 (experimentos/fase1/; data/processed/rangos_v2.csv, con la cobertura medida en esa validación).
 #     La línea central no cambia. Reemitir una fecha anterior da los rangos de entonces.
+# - ANA (corrección del 16/12/2026): hasta el 15/12 las variables de la ANA se tomaban del mismo día que Asunción; como la
+#   ANA llega con atraso, en la fecha de emisión quedaban vacías (NaN) y el modelo proyectaba sin las 9 estaciones. Desde la
+#   corrección, para cada estación se mide el atraso real al emitir (días entre su último dato y el de Asunción) y sus
+#   variables se atrasan ese mismo número de días al entrenar y al predecir. Una estación con más de MAX_ATRASO días de
+#   atraso se excluye ese día (entrenamiento y predicción). Si falta Porto Murtinho o más de 3 estaciones, la emisión sale
+#   con aviso_entradas. Control: si una variable de la ANA que se usa queda vacía en la fecha de emisión, la emisión se
+#   frena (EntradasIncompletas); nunca se predice con NaN por atraso.
 # Uso: python -m modelo.emitir_v2 [--hasta AAAA-MM-DD] --salida CARPETA
 #      escribe corto_proyeccion.json, corto_indicadores.csv, corto_metricas.csv y corto_prueba.csv en CARPETA.
 import argparse
@@ -17,13 +24,45 @@ import lightgbm as lgb
 import numpy as np
 import pandas as pd
 
-from modelo.proy_corto_v2 import H, HV, PARAMS, UP, construir, serie_up
+from modelo.proy_corto_v2 import H, HV, PARAMS, UP, construir, feats_up, serie_up
 from pipeline.rutas import PROC
 
 AQUI = Path(__file__).parent
 SEL = 'lgbm_aguas_arriba'
 RANGOS_DESDE = pd.Timestamp('2026-12-14')
 RANGOS = PROC / 'rangos_v2.csv'
+MAX_ATRASO = 5
+
+
+class EntradasIncompletas(RuntimeError):
+    """Una variable de la ANA que entra al modelo está vacía en la fecha de emisión: no se emite."""
+
+
+def atrasos_ana(t0, hasta=None):
+    """Días de atraso de cada estación en t0 (t0 − último dato no vacío hasta t0); None si no tiene datos."""
+    out = {}
+    for code, nm in UP.items():
+        s = serie_up(code, hasta).dropna(); s = s[s.index <= t0]
+        out[nm] = int((t0 - s.index.max()).days) if len(s) else None
+    return out
+
+
+def ana_atrasada(XU, atraso):
+    """Variables de la ANA con cada estación atrasada su propio atraso; excluye las de más de MAX_ATRASO días."""
+    partes, excluidas = [], []
+    for nm, l in atraso.items():
+        cols = [c for c in XU.columns if c == nm or c.startswith(nm + '_')]
+        if l is None or l > MAX_ATRASO: excluidas.append(nm); continue
+        partes.append(XU[cols].shift(l))
+    return (pd.concat(partes, axis=1) if partes else pd.DataFrame(index=XU.index)), excluidas
+
+
+def aviso_entradas(excluidas):
+    nombres = {nm: NOMBRES_UP[c] for c, nm in UP.items()}
+    if 'pmurtinho' in excluidas or len(excluidas) > 3:
+        return ('Proyección emitida sin ' + ', '.join(nombres[n] for n in excluidas)
+                + f' (más de {MAX_ATRASO} días de atraso o sin datos): menos confiable que de costumbre.')
+    return None
 
 
 def situacion(d10):
@@ -54,21 +93,30 @@ def errores_backtest(bt_path=PROC / 'bt_v2.csv'):
     return dict(BT=BT, REGIME=REGIME, MET=MET, Q=Q, COV=COV, BV=BV)
 
 
-def emitir(hasta=None, eb=None):
-    """Proyección con los datos hasta `hasta` (None = todo). Devuelve filas para el gráfico, indicadores y estado de las entradas."""
+def emitir(hasta=None, eb=None, ana_hasta=None):
+    """Proyección con los datos hasta `hasta` (None = todo). `ana_hasta` corta la ANA en otra fecha (para recalcular una emisión
+    pasada con la ANA que había ese día). Devuelve filas para el gráfico, indicadores y estado de las entradas."""
     eb = eb or errores_backtest()
     hasta = pd.Timestamp(hasta) if hasta is not None else None
     D = construir(hasta=hasta)
     XB, XU, fill, obs, Y, ok = D['XB'], D['XU'], D['fill'], D['obs'], D['Y'], D['ok']
-    X = pd.concat([XB, XU], axis=1)
-    t0 = X.index[-1]; x0 = X.loc[[t0]]; lvl0 = float(fill.iloc[-1])
+    t0 = XB.index[-1]; lvl0 = float(fill.iloc[-1])
+    corte_ana = pd.Timestamp(ana_hasta) if ana_hasta is not None else hasta
+    if ana_hasta is not None: XU = feats_up(fill.index, corte_ana)
+    atraso = atrasos_ana(t0, corte_ana)
+    XUa, excluidas = ana_atrasada(XU, atraso)   # el mismo atraso al entrenar y al predecir
+    X = pd.concat([XB, XUa], axis=1); x0 = X.loc[[t0]]
+    vacias = [c for c in XUa.columns if pd.isna(x0[c].iloc[0])]
+    if vacias:
+        raise EntradasIncompletas(f'emitir_v2: variables de la ANA vacías en {t0.date()} sin estar excluidas: {vacias}')
     # estado de las estaciones aguas arriba en t0: último dato real y si la variable quedó vacía
     entradas = []
     for code, nm in UP.items():
-        s = serie_up(code, hasta).dropna()
+        s = serie_up(code, corte_ana).dropna()
         ult = s.index.max()
         entradas.append(dict(codigo=code, estacion=NOMBRES_UP[code], ultimo_dato=ult.strftime('%Y-%m-%d'),
-                             dias_de_atraso=int((t0 - ult).days), sin_valor=bool(pd.isna(x0[nm].iloc[0]))))
+                             dias_de_atraso=int((t0 - ult).days), atraso_usado=atraso[nm], excluida=nm in excluidas,
+                             sin_valor=bool(nm not in excluidas and pd.isna(x0[nm].iloc[0]))))
     pred = {}
     for h in H:
         tr = ok & Y[h].notna(); pred[h] = lvl0 + float(lgb.LGBMRegressor(**PARAMS).fit(X[tr], Y.loc[tr, h]).predict(x0)[0])
@@ -96,7 +144,7 @@ def emitir(hasta=None, eb=None):
                         tendencia='creciente' if dl > 0.10 else ('descendente' if dl < -0.10 else 'estable'), rango_amplio_min_m=round(p + Q[h][0], 2), rango_amplio_max_m=round(p + Q[h][3], 2),
                         cobertura_rango_amplio_prueba=round(RG.loc[h, 'cobertura_amplio_pct'] / 100, 2) if nuevos else COV[h], **extra, error_medio_m=float(m.loc[SEL, 'mae_m']), error_persistencia_m=float(m.loc['persistencia', 'mae_m']), error_modelo_anterior_m=float(m.loc['lgbm_asuncion', 'mae_m']),
                         prob_sobre_5_5_pct=round(100 * float(np.mean(p + e > 5.5))), n_errores=len(e)))
-    return dict(t0=t0, nivel0=lvl0, rows=rows, IND=pd.DataFrame(IND), entradas=entradas, pred=pred)
+    return dict(t0=t0, nivel0=lvl0, rows=rows, IND=pd.DataFrame(IND), entradas=entradas, pred=pred, aviso_entradas=aviso_entradas(excluidas))
 
 
 def meta_v2(t0, entradas):

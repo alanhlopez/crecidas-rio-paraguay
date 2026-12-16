@@ -20,7 +20,7 @@ import lightgbm
 import numpy as np
 import pandas as pd
 
-from modelo.emitir_v2 import emitir, errores_backtest, meta_v2
+from modelo.emitir_v2 import EntradasIncompletas, emitir, errores_backtest, meta_v2
 from pipeline.entradas import archivos_v2, huella
 from pipeline.rutas import ASU, FORECASTS, PROC, ROOT
 
@@ -47,14 +47,19 @@ def emitir_si_corresponde():
     f = FORECASTS / f'{D:%Y-%m-%d}.json'
     if f.exists():
         print(f'registrar: ya existe la proyección con datos al {D.date()}, no se toca'); return None
-    eb = errores_backtest(); r = emitir(None, eb)
+    eb = errores_backtest()
+    try:
+        r = emitir(None, eb)
+    except EntradasIncompletas as e:   # control: nunca emitir con variables de la ANA vacías; la cadena sigue
+        print(f'registrar: AVISO no se emite la proyección con datos al {D.date()}: {e}'); return None
     assert r['t0'] == D, f"el modelo tomó {r['t0'].date()} como último dato y Asunción termina el {D.date()}"
     fut = [x for x in r['rows'] if x['dia'] > 0]
     doc = dict(modelo='v2 (LightGBM directo, Asunción + 9 estaciones ANA aguas arriba)', experimental=True,
                aviso='Proyección experimental. No es un pronóstico oficial de la DMH.',
                datos_hasta=f'{D:%Y-%m-%d}', nivel_al_emitir_m=round(r['nivel0'], 2),
                emitida_utc=datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), entorno=entorno(),
-               estaciones_aguas_arriba=r['entradas'],
+               estaciones_aguas_arriba=r['entradas'], aviso_entradas=r['aviso_entradas'],
+               version_ana='atraso medido por estación (corrección del 16/12/2026)',
                archivos_entrada=huella(archivos_v2()),  # sha256 de cada archivo usado: reproducir exacto
                proyeccion=[{k: x[k] for k in ('fecha', 'dia', 'prediccion', 'p05', 'p20', 'p80', 'p95')} for x in fut],
                indicadores=r['IND'].to_dict(orient='records'))
@@ -62,6 +67,7 @@ def emitir_si_corresponde():
     with open(f, 'x') as fh:  # 'x': falla si el archivo apareció mientras tanto; nunca sobrescribe
         json.dump(doc, fh, ensure_ascii=False, indent=1)
     atrasadas = [f"{e['estacion']} ({e['dias_de_atraso']} d)" for e in r['entradas'] if e['dias_de_atraso'] > 0]
+    if r['aviso_entradas']: print(f"registrar: AVISO {r['aviso_entradas']}")
     print(f'registrar: proyección con datos al {D.date()} guardada en {f.relative_to(ROOT)}; '
           + ', '.join(f"{x['dia']} d: {x['prediccion']:.2f} m" for x in fut if x['dia'] in (3, 7, 15, 30))
           + (f' | estaciones ANA atrasadas: {", ".join(atrasadas)}' if atrasadas else ''))
@@ -134,6 +140,7 @@ def ultima():
         dm = lambda f: f'{int(f[8:])}/{int(f[5:7])}'
         txt = '; '.join((f'las {len(n)}' if len(n) == len(d['estaciones_aguas_arriba']) else ', '.join(n)) + f' hasta el {dm(f)}' for f, n in sorted(por_fecha.items()))
         meta.insert(1, {"label": "Estaciones atrasadas", "value": txt})
+    if d.get('aviso_entradas'): meta.insert(1, {"label": "Aviso de entradas", "value": d['aviso_entradas']})
     json.dump({"rows": rows, "meta": meta, "indicadores": d['indicadores']}, open(PROC / 'corto_ultima.json', 'w'), ensure_ascii=False)
     return fs[-1]
 
