@@ -1,4 +1,4 @@
-"""Cuenta simple (interno, 14/12/2026): "nivel de hoy + subida media de los últimos N días × h", N = 7 y N = 3.
+"""Cuenta simple (14/12/2026): "nivel de hoy + subida media de los últimos N días × h", N = 7 y N = 3.
 Se compara en las MISMAS fechas y plazos del backtest por bloques de la Fase 1 (experimentos/fase1/resultados_bt_fase1.csv,
 1980–2026) contra el v2 publicado y el candidato (mediana q50). La cuenta simple no se entrena: no necesita bloques.
 - Situación al emitir: subida d10 > 0,5 m, bajada d10 < −0,5 m, estable el resto (como en la Fase 1).

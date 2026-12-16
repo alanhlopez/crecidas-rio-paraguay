@@ -58,7 +58,7 @@ Escenas L2A, 13:47 UTC (10:47 en Paraguay), cuadros 21JVN y 21JVM: sobre Asunci�
 - **De nuevo, en zonas abiertas GLO-30 y FABDEM empatan** (57,0 vs 57,4%). Donde difieren (vegetación, 35 vs 49 km² bajo
   agua según el mapa) los dos satélites ven poco. Ni S1 ni S2 deciden entre los dos terrenos.
 
-## PRELIMINAR (no publicar): agua alrededor del Jejuí Guazú y del Aguaray Guazú (San Pedro), S2, franja de 3 km a cada lado del cauce
+## PRELIMINAR, sin validar: agua alrededor del Jejuí Guazú y del Aguaray Guazú (San Pedro), S2, franja de 3 km a cada lado del cauce
 | Río | Franja | 13/11/2026 | 13/12/2026 | Sin dato por nubes el 13/12 |
 |---|---|---|---|---|
 | Jejuí Guazú | 1.827 km² | 69 km² | **312 km²** | 13,4% (el agua real puede ser más) |

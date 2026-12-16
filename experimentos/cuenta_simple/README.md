@@ -1,4 +1,4 @@
-# Cuenta simple: "nivel de hoy + subida media de los últimos 7 (o 3) días × plazo" (interno, 14/12/2026)
+# Cuenta simple: "nivel de hoy + subida media de los últimos 7 (o 3) días × plazo" (14/12/2026)
 
 `backtest_cuenta_simple.py`, mismas fechas y plazos que el backtest por bloques de la Fase 1 (1980–2026); IC 95% por
 bootstrap de crecidas (fechas fuera de crecida agrupadas por año). La cuenta simple no se entrena.
