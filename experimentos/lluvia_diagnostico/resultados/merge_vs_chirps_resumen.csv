@@ -1,0 +1,5 @@
+subcuenca,chirps_mm,merge_mm,dif_mm,dif_pct,corr_anual,anios_merge_menor
+incremental,1148.2,1021.37,-126.84,-11.05,0.97,20
+incremental_este,1529.2,1292.22,-236.99,-15.5,0.96,20
+incremental_oeste,901.04,845.67,-55.37,-6.15,0.94,16
+alta,1145.6,857.12,-288.48,-25.18,0.95,20

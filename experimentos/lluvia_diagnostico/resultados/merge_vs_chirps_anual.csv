@@ -1,0 +1,161 @@
+anio,subcuenca,fuente,mm
+2001,alta,CHIRPS v2.0,1226.1
+2001,incremental_este,CHIRPS v2.0,1394.8
+2001,incremental_oeste,CHIRPS v2.0,776.3
+2001,incremental,CHIRPS v2.0,1019.7
+2002,alta,CHIRPS v2.0,947.4
+2002,incremental_este,CHIRPS v2.0,1223.9
+2002,incremental_oeste,CHIRPS v2.0,699.0
+2002,incremental,CHIRPS v2.0,905.5
+2003,alta,CHIRPS v2.0,1205.8
+2003,incremental_este,CHIRPS v2.0,1533.2
+2003,incremental_oeste,CHIRPS v2.0,880.5
+2003,incremental,CHIRPS v2.0,1137.3
+2004,alta,CHIRPS v2.0,1149.4
+2004,incremental_este,CHIRPS v2.0,1509.7
+2004,incremental_oeste,CHIRPS v2.0,854.5
+2004,incremental,CHIRPS v2.0,1112.3
+2005,alta,CHIRPS v2.0,1143.3
+2005,incremental_este,CHIRPS v2.0,1347.2
+2005,incremental_oeste,CHIRPS v2.0,887.3
+2005,incremental,CHIRPS v2.0,1068.3
+2006,alta,CHIRPS v2.0,1258.5
+2006,incremental_este,CHIRPS v2.0,1434.3
+2006,incremental_oeste,CHIRPS v2.0,958.5
+2006,incremental,CHIRPS v2.0,1145.7
+2007,alta,CHIRPS v2.0,1130.6
+2007,incremental_este,CHIRPS v2.0,1456.5
+2007,incremental_oeste,CHIRPS v2.0,841.6
+2007,incremental,CHIRPS v2.0,1083.5
+2008,alta,CHIRPS v2.0,1159.3
+2008,incremental_este,CHIRPS v2.0,1363.8
+2008,incremental_oeste,CHIRPS v2.0,872.6
+2008,incremental,CHIRPS v2.0,1065.9
+2009,alta,CHIRPS v2.0,1153.5
+2009,incremental_este,CHIRPS v2.0,1536.3
+2009,incremental_oeste,CHIRPS v2.0,793.6
+2009,incremental,CHIRPS v2.0,1085.8
+2010,alta,CHIRPS v2.0,927.2
+2010,incremental_este,CHIRPS v2.0,1433.0
+2010,incremental_oeste,CHIRPS v2.0,799.0
+2010,incremental,CHIRPS v2.0,1048.5
+2011,alta,CHIRPS v2.0,1216.9
+2011,incremental_este,CHIRPS v2.0,1444.5
+2011,incremental_oeste,CHIRPS v2.0,926.2
+2011,incremental,CHIRPS v2.0,1130.1
+2012,alta,CHIRPS v2.0,1138.5
+2012,incremental_este,CHIRPS v2.0,1638.9
+2012,incremental_oeste,CHIRPS v2.0,1047.8
+2012,incremental,CHIRPS v2.0,1280.4
+2013,alta,CHIRPS v2.0,1122.9
+2013,incremental_este,CHIRPS v2.0,1574.5
+2013,incremental_oeste,CHIRPS v2.0,860.1
+2013,incremental,CHIRPS v2.0,1141.2
+2014,alta,CHIRPS v2.0,1351.2
+2014,incremental_este,CHIRPS v2.0,1917.5
+2014,incremental_oeste,CHIRPS v2.0,1004.9
+2014,incremental,CHIRPS v2.0,1364.0
+2015,alta,CHIRPS v2.0,1145.5
+2015,incremental_este,CHIRPS v2.0,2135.5
+2015,incremental_oeste,CHIRPS v2.0,1138.2
+2015,incremental,CHIRPS v2.0,1530.6
+2016,alta,CHIRPS v2.0,1197.7
+2016,incremental_este,CHIRPS v2.0,1668.5
+2016,incremental_oeste,CHIRPS v2.0,1011.1
+2016,incremental,CHIRPS v2.0,1269.8
+2017,alta,CHIRPS v2.0,1274.9
+2017,incremental_este,CHIRPS v2.0,1540.6
+2017,incremental_oeste,CHIRPS v2.0,912.7
+2017,incremental,CHIRPS v2.0,1159.8
+2018,alta,CHIRPS v2.0,1332.9
+2018,incremental_este,CHIRPS v2.0,1671.9
+2018,incremental_oeste,CHIRPS v2.0,1047.0
+2018,incremental,CHIRPS v2.0,1292.9
+2019,alta,CHIRPS v2.0,967.9
+2019,incremental_este,CHIRPS v2.0,1587.0
+2019,incremental_oeste,CHIRPS v2.0,995.0
+2019,incremental,CHIRPS v2.0,1227.9
+2020,alta,CHIRPS v2.0,862.4
+2020,incremental_este,CHIRPS v2.0,1172.4
+2020,incremental_oeste,CHIRPS v2.0,714.9
+2020,incremental,CHIRPS v2.0,894.9
+2001,alta,MERGE,964.9
+2001,incremental,MERGE,874.1
+2001,incremental_este,MERGE,1192.8
+2001,incremental_oeste,MERGE,667.6
+2002,alta,MERGE,650.5
+2002,incremental,MERGE,794.3
+2002,incremental_este,MERGE,1017.9
+2002,incremental_oeste,MERGE,649.3
+2003,alta,MERGE,913.1
+2003,incremental,MERGE,1064.7
+2003,incremental_este,MERGE,1353.2
+2003,incremental_oeste,MERGE,877.6
+2004,alta,MERGE,853.4
+2004,incremental,MERGE,1016.8
+2004,incremental_este,MERGE,1308.8
+2004,incremental_oeste,MERGE,827.4
+2005,alta,MERGE,821.8
+2005,incremental,MERGE,920.4
+2005,incremental_este,MERGE,1154.8
+2005,incremental_oeste,MERGE,768.5
+2006,alta,MERGE,933.2
+2006,incremental,MERGE,950.0
+2006,incremental_este,MERGE,1198.8
+2006,incremental_oeste,MERGE,788.8
+2007,alta,MERGE,851.9
+2007,incremental,MERGE,916.9
+2007,incremental_este,MERGE,1121.1
+2007,incremental_oeste,MERGE,784.3
+2008,alta,MERGE,844.2
+2008,incremental,MERGE,911.9
+2008,incremental_este,MERGE,1141.3
+2008,incremental_oeste,MERGE,763.2
+2009,alta,MERGE,881.6
+2009,incremental,MERGE,904.5
+2009,incremental_este,MERGE,1252.3
+2009,incremental_oeste,MERGE,679.0
+2010,alta,MERGE,696.5
+2010,incremental,MERGE,909.4
+2010,incremental_este,MERGE,1243.3
+2010,incremental_oeste,MERGE,692.6
+2011,alta,MERGE,913.9
+2011,incremental,MERGE,1044.7
+2011,incremental_este,MERGE,1245.6
+2011,incremental_oeste,MERGE,914.2
+2012,alta,MERGE,846.7
+2012,incremental,MERGE,1162.6
+2012,incremental_este,MERGE,1320.2
+2012,incremental_oeste,MERGE,1060.4
+2013,alta,MERGE,877.9
+2013,incremental,MERGE,961.9
+2013,incremental_este,MERGE,1323.4
+2013,incremental_oeste,MERGE,727.1
+2014,alta,MERGE,1021.9
+2014,incremental,MERGE,1185.3
+2014,incremental_este,MERGE,1530.6
+2014,incremental_oeste,MERGE,961.2
+2015,alta,MERGE,823.7
+2015,incremental,MERGE,1440.9
+2015,incremental_este,MERGE,1890.9
+2015,incremental_oeste,MERGE,1148.9
+2016,alta,MERGE,897.2
+2016,incremental,MERGE,1166.2
+2016,incremental_este,MERGE,1523.8
+2016,incremental_oeste,MERGE,934.2
+2017,alta,MERGE,957.4
+2017,incremental,MERGE,1033.0
+2017,incremental_este,MERGE,1266.4
+2017,incremental_oeste,MERGE,881.8
+2018,alta,MERGE,942.5
+2018,incremental,MERGE,1219.5
+2018,incremental_este,MERGE,1363.2
+2018,incremental_oeste,MERGE,1126.4
+2019,alta,MERGE,793.9
+2019,incremental,MERGE,1147.4
+2019,incremental_este,MERGE,1341.5
+2019,incremental_oeste,MERGE,1021.6
+2020,alta,MERGE,656.2
+2020,incremental,MERGE,802.7
+2020,incremental_este,MERGE,1054.5
+2020,incremental_oeste,MERGE,639.4
