@@ -100,6 +100,9 @@
     if (v === '8-12') { el.textContent = 'Emitida el ' + dm(e.f) + ' con ' + f2(e.o) + ' m y no se recalcula: el nivel real que publica la DMH después se dibuja encima, para ver si acierta.'; return; }
     el.replaceChildren('Emitida con datos al ', Object.assign(document.createElement('b'), {textContent: dm(e.f) + ' (' + f2(e.o) + ' m)'}),
       '. El mismo modelo, sin cambios, se corre de nuevo cada vez que la DMH publica un dato nuevo de Asunción; cada proyección queda guardada tal como salió y no se corrige después.');
+    // Si la emisión salió sin Porto Murtinho o sin más de 3 estaciones de la ANA (corrección del 16/12/2026), se avisa
+    const av = (a.meta || []).find(x => x.label === 'Aviso de entradas');
+    if (av) el.append(' ', Object.assign(document.createElement('b'), {className: 'err', textContent: av.value}));
   });
   // Cautela con el dato del experimento 2 (data/processed/corto_subidas_nuevas.csv, generado por experimentos/lluvia/exportar_web.py)
   dash.draw('corto-subidas-txt', el => {
