@@ -1,0 +1,460 @@
+{
+ "fuente": "experimentos/ciudades_proy (REGLA.md, proy_ciudades.py)",
+ "generado": "2026-12-16 15:53",
+ "ciudades": {
+  "concepcion": {
+   "plazos": [
+    3,
+    7,
+    15
+   ],
+   "error_tipico": {
+    "3": {
+     "modelo_m": 0.096,
+     "persistencia_m": 0.209,
+     "fechas": 408,
+     "anios": 18
+    },
+    "7": {
+     "modelo_m": 0.261,
+     "persistencia_m": 0.406,
+     "fechas": 404,
+     "anios": 18
+    },
+    "15": {
+     "modelo_m": 0.525,
+     "persistencia_m": 0.674,
+     "fechas": 396,
+     "anios": 18
+    }
+   },
+   "rangos": {
+    "3": {
+     "resto": {
+      "amplio": [
+       -0.119,
+       0.137
+      ],
+      "central": [
+       -0.055,
+       0.03
+      ]
+     },
+     "subida": {
+      "amplio": [
+       -0.249,
+       0.332
+      ],
+      "central": [
+       -0.102,
+       0.115
+      ]
+     }
+    },
+    "7": {
+     "resto": {
+      "amplio": [
+       -0.303,
+       0.362
+      ],
+      "central": [
+       -0.148,
+       0.062
+      ]
+     },
+     "subida": {
+      "amplio": [
+       -0.545,
+       0.852
+      ],
+      "central": [
+       -0.247,
+       0.343
+      ]
+     }
+    },
+    "15": {
+     "resto": {
+      "amplio": [
+       -0.58,
+       0.763
+      ],
+      "central": [
+       -0.281,
+       0.138
+      ]
+     },
+     "subida": {
+      "amplio": [
+       -1.097,
+       2.39
+      ],
+      "central": [
+       -0.445,
+       0.596
+      ]
+     }
+    }
+   },
+   "cobertura": {
+    "3": {
+     "resto": {
+      "amplio_pct": 84,
+      "central_pct": 50,
+      "tau": 0.05
+     },
+     "subida": {
+      "amplio_pct": 85,
+      "central_pct": 48,
+      "tau": 0.05
+     }
+    },
+    "7": {
+     "resto": {
+      "amplio_pct": 84,
+      "central_pct": 51,
+      "tau": 0.05
+     },
+     "subida": {
+      "amplio_pct": 82,
+      "central_pct": 47,
+      "tau": 0.05
+     }
+    },
+    "15": {
+     "resto": {
+      "amplio_pct": 85,
+      "central_pct": 53,
+      "tau": 0.05
+     },
+     "subida": {
+      "amplio_pct": 92,
+      "central_pct": 40,
+      "tau": 0.02
+     }
+    }
+   },
+   "texto": null
+  },
+  "vallemi": {
+   "plazos": [
+    3
+   ],
+   "error_tipico": {
+    "3": {
+     "modelo_m": 0.147,
+     "persistencia_m": 0.186,
+     "fechas": 242,
+     "anios": 15
+    }
+   },
+   "rangos": {
+    "3": {
+     "resto": {
+      "amplio": [
+       -0.128,
+       0.123
+      ],
+      "central": [
+       -0.058,
+       0.026
+      ]
+     },
+     "subida": {
+      "amplio": [
+       -0.269,
+       0.459
+      ],
+      "central": [
+       -0.108,
+       0.18
+      ]
+     }
+    }
+   },
+   "cobertura": {
+    "3": {
+     "resto": {
+      "amplio_pct": 89,
+      "central_pct": 61,
+      "tau": 0.05
+     },
+     "subida": {
+      "amplio_pct": 86,
+      "central_pct": 51,
+      "tau": 0.05
+     }
+    }
+   },
+   "texto": "A más plazo todavía no tenemos una proyección confiable para esta ciudad."
+  },
+  "alberdi": {
+   "plazos": [
+    3,
+    7,
+    15
+   ],
+   "error_tipico": {
+    "3": {
+     "modelo_m": 0.057,
+     "persistencia_m": 0.176,
+     "fechas": 157,
+     "anios": 9
+    },
+    "7": {
+     "modelo_m": 0.123,
+     "persistencia_m": 0.342,
+     "fechas": 156,
+     "anios": 8
+    },
+    "15": {
+     "modelo_m": 0.319,
+     "persistencia_m": 0.53,
+     "fechas": 156,
+     "anios": 8
+    }
+   },
+   "rangos": {
+    "3": {
+     "resto": {
+      "amplio": [
+       -0.16,
+       0.161
+      ],
+      "central": [
+       -0.075,
+       0.049
+      ]
+     },
+     "subida": {
+      "amplio": [
+       -0.184,
+       0.268
+      ],
+      "central": [
+       -0.098,
+       0.094
+      ]
+     }
+    },
+    "7": {
+     "resto": {
+      "amplio": [
+       -0.395,
+       0.377
+      ],
+      "central": [
+       -0.192,
+       0.11
+      ]
+     },
+     "subida": {
+      "amplio": [
+       -0.461,
+       0.568
+      ],
+      "central": [
+       -0.239,
+       0.243
+      ]
+     }
+    },
+    "15": {
+     "resto": {
+      "amplio": [
+       -0.865,
+       0.852
+      ],
+      "central": [
+       -0.433,
+       0.278
+      ]
+     },
+     "subida": {
+      "amplio": [
+       -1.11,
+       1.24
+      ],
+      "central": [
+       -0.513,
+       0.604
+      ]
+     }
+    }
+   },
+   "cobertura": {
+    "3": {
+     "resto": {
+      "amplio_pct": 87,
+      "central_pct": 56,
+      "tau": 0.05
+     },
+     "subida": {
+      "amplio_pct": 91,
+      "central_pct": 60,
+      "tau": 0.05
+     }
+    },
+    "7": {
+     "resto": {
+      "amplio_pct": 86,
+      "central_pct": 60,
+      "tau": 0.05
+     },
+     "subida": {
+      "amplio_pct": 87,
+      "central_pct": 51,
+      "tau": 0.05
+     }
+    },
+    "15": {
+     "resto": {
+      "amplio_pct": 88,
+      "central_pct": 59,
+      "tau": 0.05
+     },
+     "subida": {
+      "amplio_pct": 74,
+      "central_pct": 41,
+      "tau": 0.05
+     }
+    }
+   },
+   "texto": null
+  },
+  "pilar": {
+   "plazos": [
+    3,
+    7,
+    15
+   ],
+   "error_tipico": {
+    "3": {
+     "modelo_m": 0.061,
+     "persistencia_m": 0.161,
+     "fechas": 395,
+     "anios": 24
+    },
+    "7": {
+     "modelo_m": 0.142,
+     "persistencia_m": 0.314,
+     "fechas": 391,
+     "anios": 24
+    },
+    "15": {
+     "modelo_m": 0.358,
+     "persistencia_m": 0.536,
+     "fechas": 388,
+     "anios": 24
+    }
+   },
+   "rangos": {
+    "3": {
+     "resto": {
+      "amplio": [
+       -0.164,
+       0.172
+      ],
+      "central": [
+       -0.074,
+       0.06
+      ]
+     },
+     "subida": {
+      "amplio": [
+       -0.182,
+       0.239
+      ],
+      "central": [
+       -0.08,
+       0.094
+      ]
+     }
+    },
+    "7": {
+     "resto": {
+      "amplio": [
+       -0.369,
+       0.389
+      ],
+      "central": [
+       -0.177,
+       0.138
+      ]
+     },
+     "subida": {
+      "amplio": [
+       -0.41,
+       0.545
+      ],
+      "central": [
+       -0.202,
+       0.232
+      ]
+     }
+    },
+    "15": {
+     "resto": {
+      "amplio": [
+       -0.837,
+       0.833
+      ],
+      "central": [
+       -0.402,
+       0.292
+      ]
+     },
+     "subida": {
+      "amplio": [
+       -0.899,
+       1.017
+      ],
+      "central": [
+       -0.401,
+       0.558
+      ]
+     }
+    }
+   },
+   "cobertura": {
+    "3": {
+     "resto": {
+      "amplio_pct": 88,
+      "central_pct": 54,
+      "tau": 0.05
+     },
+     "subida": {
+      "amplio_pct": 87,
+      "central_pct": 52,
+      "tau": 0.05
+     }
+    },
+    "7": {
+     "resto": {
+      "amplio_pct": 89,
+      "central_pct": 58,
+      "tau": 0.05
+     },
+     "subida": {
+      "amplio_pct": 88,
+      "central_pct": 54,
+      "tau": 0.05
+     }
+    },
+    "15": {
+     "resto": {
+      "amplio_pct": 87,
+      "central_pct": 58,
+      "tau": 0.05
+     },
+     "subida": {
+      "amplio_pct": 84,
+      "central_pct": 52,
+      "tau": 0.05
+     }
+    }
+   },
+   "texto": null
+  }
+ }
+}

@@ -27,5 +27,6 @@
   "epoca": "epoca.csv",
   "epoca_hoy": "epoca_hoy.json",
   "lluvia": "lluvia_cuenca.json",
-  "ciudades": "ciudades.json"
+  "ciudades": "ciudades.json",
+  "ciudades_proy": "ciudades_proy.json"
 }

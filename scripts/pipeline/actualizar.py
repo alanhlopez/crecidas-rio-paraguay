@@ -29,7 +29,7 @@ PASOS = ['pipeline.corrientes', 'pipeline.ev', 'pipeline.prep', 'pipeline.build_
          'modelo.registrar', 'pipeline.estado', 'pipeline.entradas']
 
 
-OPCIONALES = {'epoca.csv', 'epoca_hoy.json', 'lluvia_cuenca.json', 'ciudades.json'}   # salen de pasos no bloqueantes: si faltan, no frenan la copia
+OPCIONALES = {'epoca.csv', 'epoca_hoy.json', 'lluvia_cuenca.json', 'ciudades.json', 'ciudades_proy.json'}   # salen de pasos no bloqueantes: si faltan, no frenan la copia
 
 
 def copiar_web():
@@ -84,6 +84,7 @@ def main(argv=None):
         mod = importlib.import_module(nombre)
         mod.main()
         print(f'  [{nombre} {time.time() - t:.1f} s]')
+    no_bloqueante('ciudades_proy', 'modelo.ciudades_proy')   # proyección por ciudad (experimental): después de Asunción; si falla, no la toca
     no_bloqueante('candidato', 'modelo.candidato')   # modelo en paralelo: se guarda, no se publica; si falla, la cadena sigue
     copiar_web()
     if fallas:
