@@ -16,9 +16,9 @@
     if (!p.plazos.includes(hz)) hz = p.plazos.includes(7) ? 7 : p.plazos[p.plazos.length - 1]; return {k, p, e}; };   // plazo inicial: 7 días (o el mayor que haya)
   const NOMBRES = ['cp-hz', 'cp-txt', 'cp-aviso', 'cp-graf', 'cp-foro', 'cp-ley', 'cp-err', 'cp-nota'];
   const redibujar = () => NOMBRES.forEach(n => dash.draw(n));
-  // ciudades.js cambia el link al elegir una ciudad: se redibuja con el clic en sus botones
-  document.addEventListener('click', ev => { if (ev.target.closest && ev.target.closest('#ciudad-sel')) { hz = null; setTimeout(redibujar, 0); } });
-  window.addEventListener('popstate', redibujar);
+  // ciudades.js avisa cuando cambia la ciudad (botones o atrás/adelante del navegador). Antes se escuchaba el clic, pero
+  // ciudades.js redibuja sus botones en el mismo clic y el botón tocado ya no estaba en la página: la proyección no cambiaba.
+  document.addEventListener('rp:ciudad', () => { hz = null; redibujar(); });
 
   dash.draw('cp-hz', el => {
     const A = actual(); el.replaceChildren(); if (!A || !A.p) return;

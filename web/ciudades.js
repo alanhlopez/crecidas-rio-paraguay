@@ -25,7 +25,7 @@
   dash.draw('ciudad-sel', el => {
     el.replaceChildren(...ORDEN.map(k => { const b = document.createElement('button'); b.type = 'button'; b.className = 'mmodo' + (k === actual ? ' on' : '');
       b.setAttribute('aria-pressed', String(k === actual)); b.textContent = NOMBRE[k];
-      b.addEventListener('click', () => { actual = k; guardar(k); redibujar(); }); return b; }));
+      b.addEventListener('click', () => { actual = k; guardar(k); redibujar(); document.dispatchEvent(new CustomEvent('rp:ciudad')); }); return b; }));
   });
   dash.draw('ciudad-tit', el => { el.textContent = NOMBRE[actual]; });
 
@@ -139,5 +139,5 @@
       ' Son referencias oficiales aparte: no salen de este sitio.');
   });
 
-  window.addEventListener('popstate', () => { actual = leer(); redibujar(); });
+  window.addEventListener('popstate', () => { actual = leer(); redibujar(); document.dispatchEvent(new CustomEvent('rp:ciudad')); });
 })();
