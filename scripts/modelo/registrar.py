@@ -141,7 +141,7 @@ def ultima():
         txt = '; '.join((f'las {len(n)}' if len(n) == len(d['estaciones_aguas_arriba']) else ', '.join(n)) + f' hasta el {dm(f)}' for f, n in sorted(por_fecha.items()))
         meta.insert(1, {"label": "Estaciones atrasadas", "value": txt})
     if d.get('aviso_entradas'): meta.insert(1, {"label": "Aviso de entradas", "value": d['aviso_entradas']})
-    json.dump({"rows": rows, "meta": meta, "indicadores": d['indicadores']}, open(PROC / 'corto_ultima.json', 'w'), ensure_ascii=False)
+    json.dump({"rows": rows, "meta": meta, "indicadores": d['indicadores'], "version_ana": d.get('version_ana')}, open(PROC / 'corto_ultima.json', 'w'), ensure_ascii=False)
     return fs[-1]
 
 

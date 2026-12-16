@@ -85,11 +85,18 @@
   dash.draw('ct-emi', el => { const e = emision(VISTAS[window.__vista].id); el.textContent = e ? dm(e.f) : '—'; });
 
   // Aviso de corrección (16/12/2026): las emisiones diarias desde el 10/12 se calcularon con las 9 estaciones de la ANA vacías.
-  // Mientras el arreglo no esté publicado, toda emisión nueva tiene el mismo error: el rango se extiende hasta la última.
+  // Una emisión con version_ana ya es corregida: el aviso pasa al texto corto y no se extiende a ella. Si la última es vieja,
+  // el rango llega hasta ella.
   dash.draw('aviso-correccion', el => {
+    const a = dash.data('corto_hoy'); if (a.status !== 'ok') { el.textContent = ''; el.hidden = true; return; }
+    el.hidden = false;
+    if (a.json && a.json.version_ana) {
+      el.textContent = 'Corrección del 16/12/2026: las proyecciones diarias del 10 al 15/12 se calcularon sin las estaciones de aguas arriba y quedaron bajas. Esta ya las incluye. Detalle en Método.';
+      return; }
     const e = emision('corto_hoy'); const fin = e && e.f > '2026-12-15' ? e.f : '2026-12-15';
     el.textContent = 'Corrección en curso (16/12/2026): por un error técnico, las proyecciones diarias del 10 al ' + dm(fin)
-      + ' se calcularon sin los datos de las estaciones de aguas arriba (Brasil) y probablemente quedaron bajas. Estamos corrigiéndolo. Para decisiones, seguí a la DMH y al SEN.';
+      + ' se calcularon sin los datos de las estaciones de aguas arriba (Brasil) y probablemente quedaron bajas. Estamos corrigiéndolo. Para decisiones, seguí a la DMH y al SEN.'
+      + ' Recalculada, la del 15/12 da 8,40 m para el 22/12 (rango 7,77–9,17), no 7,91.';
   });
   // Texto de la vista: con qué datos se emitió
   dash.draw('corto-vista-txt', el => {
@@ -99,7 +106,7 @@
     if (!e) { el.textContent = v === 'diaria' ? 'Todavía no hay ninguna proyección diaria guardada. Se emite una cada vez que la DMH publica un dato nuevo de Asunción.' : 'No se pudo cargar la proyección publicada.'; return; }
     if (v === '8-12') { el.textContent = 'Emitida el ' + dm(e.f) + ' con ' + f2(e.o) + ' m y no se recalcula: el nivel real que publica la DMH después se dibuja encima, para ver si acierta.'; return; }
     el.replaceChildren('Emitida con datos al ', Object.assign(document.createElement('b'), {textContent: dm(e.f) + ' (' + f2(e.o) + ' m)'}),
-      '. El mismo modelo, sin cambios, se corre de nuevo cada vez que la DMH publica un dato nuevo de Asunción; cada proyección queda guardada tal como salió y no se corrige después.');
+      '. El modelo se corre de nuevo cada vez que la DMH publica un dato nuevo de Asunción; cada proyección queda guardada tal como salió y no se corrige después.');
     // Si la emisión salió sin Porto Murtinho o sin más de 3 estaciones de la ANA (corrección del 16/12/2026), se avisa
     const av = (a.meta || []).find(x => x.label === 'Aviso de entradas');
     if (av) el.append(' ', Object.assign(document.createElement('b'), {className: 'err', textContent: av.value}));

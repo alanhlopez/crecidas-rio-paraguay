@@ -37,7 +37,8 @@ def emitir(hasta=None):
     XUa, excluidas = ana_atrasada(D['XU'], atraso, t0)
     X = pd.concat([D['XB'], XUa], axis=1); x0 = X.loc[[t0]]
     vacias = [c for c in XUa.columns if pd.isna(x0[c].iloc[0])]
-    if vacias: raise EntradasIncompletas(f'candidato: variables de la ANA vacías en {t0.date()}: {vacias}'); n0 = float(fill.iloc[-1]); d10 = float(D['XB'].d10.iloc[-1])
+    if vacias: raise EntradasIncompletas(f'candidato: variables de la ANA vacías en {t0.date()}: {vacias}')
+    n0 = float(fill.iloc[-1]); d10 = float(D['XB'].d10.iloc[-1])
     sit = 'subida' if d10 > 0.5 else ('bajada' if d10 < -0.5 else 'estable')
     R = pd.read_csv(RANGOS); R = R[R.situacion == sit].set_index('horizonte_dias').loc[HV]
     filas = []
