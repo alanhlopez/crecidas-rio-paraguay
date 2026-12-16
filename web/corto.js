@@ -88,6 +88,7 @@
   dash.draw('corto-vista-txt', el => {
     const v = window.__vista, a = dash.data(VISTAS[v].id), e = emision(VISTAS[v].id);
     if (a.status === 'loading') { el.textContent = '—'; return; }
+    if (a.status === 'error') { el.textContent = dash.ERROR_CARGA; return; }
     if (!e) { el.textContent = v === 'diaria' ? 'Todavía no hay ninguna proyección diaria guardada. Se emite una cada vez que la DMH publica un dato nuevo de Asunción.' : 'No se pudo cargar la proyección publicada.'; return; }
     if (v === '8-12') { el.textContent = 'Emitida el ' + dm(e.f) + ' con ' + f2(e.o) + ' m y no se recalcula: el nivel real que publica la DMH después se dibuja encima, para ver si acierta.'; return; }
     const atr = (a.meta || []).find(x => x.label === 'Estaciones atrasadas');
@@ -99,6 +100,7 @@
   dash.draw('corto-subidas-txt', el => {
     const a = dash.data('corto_subidas');
     if (a.status === 'loading') { el.textContent = ''; return; }
+    if (a.status === 'error') { el.textContent = ' (' + dash.ERROR_CARGA + ')'; return; }
     const r = filas(a).find(d => +d.horizonte_dias === 15);
     const e = r ? num(r.error_medio_m) : null, s = r ? num(r.sesgo_m) : null;
     const v = e === null ? '— (dato faltante)' : 'unos ' + e.toFixed(1).replace('.', ',') + ' m';
@@ -122,7 +124,8 @@
     el.style.display = el.textContent ? '' : 'none';
   });
   dash.draw('corto-ref-oficial', el => {
-    const r = refOficial(); el.replaceChildren(); if (!r) return;
+    el.replaceChildren(); if (dash.data('ref_oficial').status === 'error') { el.textContent = dash.ERROR_CARGA; return; }
+    const r = refOficial(); if (!r) return;
     const b = document.createElement('b'); b.textContent = 'Perspectiva oficial DMH (IV Foro Hidroclimático, 10–11/12/2026): ';
     const a = Object.assign(document.createElement('a'), {href: r.url, target: '_blank', rel: 'noopener', textContent: 'informe final, tabla 1'});
     el.append(b, `nivel máximo en Asunción entre ${f2(r.maximo_min_m)} y ${f2(r.maximo_max_m)} m entre diciembre y febrero, sin fecha de pico (nivel al 10/12: ${f2(r.nivel_al_10_12_m)} m). ${r.metodo.replace('Se elaboró tomando 2015 como año hidrológicamente semejante (observación de la tabla 1).', 'Se elaboró tomando 2015 como año parecido.')} Es una referencia aparte: no sale de nuestro modelo ni se mezcla con él (`, a, ').');
@@ -134,7 +137,8 @@
   // (registro_eval.csv: solo proyecciones guardadas el día que se emitieron o la publicada del 8/12; error_m = proyectado − real)
   dash.draw('corto-sesgo-crecida', el => {
     const a = dash.data('corto_eval'), c = dash.data('crecidas');
-    if (a.status !== 'ok' || c.status !== 'ok') { el.textContent = ''; return; }
+    if (a.status === 'loading' || c.status === 'loading') { el.textContent = ''; return; }
+    if (a.status !== 'ok' || c.status !== 'ok') { el.textContent = dash.ERROR_CARGA; return; }
     const cur = c.data.find(d => d.estado === 'en curso'); if (!cur) { el.textContent = ''; return; }
     const v = a.data.filter(d => +d.horizonte_dias === 7 && d.emision >= cur.fecha_cruce_4_5m && d.error_m !== '' && d.error_m != null);
     if (!v.length) {
@@ -174,9 +178,11 @@
     const hz = window.__hz, P = prep(cfg.id, hz), a = P.a;
     el.querySelectorAll('svg,.tip,.err').forEach(n=>n.remove());
     if (a.status === 'loading') { el.textContent=''; return; }
-    if (!P.fut.length || !P.obs.length) { el.textContent=''; const q=document.createElement('p'); const falta = cfg.id === 'corto_hoy' && a.status !== 'loading';
+    if (!P.fut.length || !P.obs.length) { el.textContent=''; const q=document.createElement('p');
+      // "todavía no hay" solo si el archivo llegó bien y está vacío; si no se pudo leer, se dice eso
+      const falta = cfg.id === 'corto_hoy' && a.status === 'ok';
       q.className = falta ? 'sub' : 'err';
-      q.textContent = falta ? 'Todavía no hay una proyección diaria guardada para mostrar.' : 'No se pudo cargar la proyección experimental.'; el.append(q); return; }
+      q.textContent = falta ? 'Todavía no hay una proyección diaria guardada para mostrar.' : dash.ERROR_CARGA; el.append(q); return; }
     el.textContent='';
     const {rows, obs, fut} = P;
     const W = Math.max(300, el.clientWidth), H = Math.max(320, Math.min(440, W*0.52));
@@ -273,7 +279,8 @@
     const a = dash.data('corto_bt');
     el.querySelectorAll('svg,.tip,.err').forEach(n=>n.remove());
     if (a.status === 'loading') { el.textContent=''; return; }
-    if (a.status !== 'ok' || !a.data.length) { el.textContent='—'; return; }
+    if (a.status !== 'ok') { el.textContent=''; const q=document.createElement('p'); q.className='err'; q.textContent=dash.ERROR_CARGA; el.append(q); return; }
+    if (!a.data.length) { el.textContent='—'; return; }
     el.textContent='';
     const hz = window.__hz;
     const rows = a.data.filter(d=>+d.horizonte_dias===hz).map(d=>({t:new Date(d.fecha_objetivo+'T00:00:00Z'), f:d.fecha_objetivo, r:+d.nivel_real_m, p:+d.prediccion_m})).sort((p,q)=>p.t-q.t);
@@ -308,6 +315,7 @@
 
   dash.draw('corto-met-tb', tb => {
     const a = dash.data('corto_met');
+    if (a.status === 'error') { tb.replaceChildren(window.RP.filaError(7)); return; }
     if (a.status !== 'ok') { tb.replaceChildren(); return; }
     const nom = {persistencia:'Se queda igual', climatologia:'Climatología', ridge:'Regresión lineal (ridge)', lightgbm:'LightGBM', lgbm_asuncion:'LightGBM solo Asunción (versión 1)', lgbm_aguas_arriba:'LightGBM + aguas arriba (elegido)', lgbm_aguas_arriba_oni:'LightGBM + aguas arriba + El Niño'};
     tb.replaceChildren(...a.data.map(r => {

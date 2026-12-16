@@ -51,7 +51,9 @@ window.RP = (function(){
   const MESES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
   const mesAnio = (s)=>{const d=new Date(s+"T00:00:00Z");return MESES[d.getUTCMonth()]+" de "+d.getUTCFullYear();};
   const dm = (s)=>{const [y,m,d]=s.split('-');return (+d)+'/'+(+m);};
-  return {loc,TH,f2,f1,f0,fdate,fdateLong,mesAnio,dm,NOW,HL,hlColor,COLORES,GRANDES,MAX_ELEGIDAS,leerLink,guardarLink,chips};
+  // fila de tabla con el aviso de datos que no se pudieron leer (ocupa n columnas)
+  const filaError = n => { const tr = document.createElement('tr'), td = document.createElement('td'); td.colSpan = n; td.className = 'err'; td.textContent = window.dash.ERROR_CARGA; tr.append(td); return tr; };
+  return {loc,TH,f2,f1,f0,fdate,fdateLong,mesAnio,dm,NOW,HL,hlColor,COLORES,GRANDES,MAX_ELEGIDAS,leerLink,guardarLink,chips,filaError};
 })();
 
 dash.calc('actual', {

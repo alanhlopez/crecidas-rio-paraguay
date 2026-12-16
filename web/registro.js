@@ -12,6 +12,7 @@
   // Resumen: error medio acumulado por horizonte
   dash.draw('eval-res-tb', tb => {
     const a = dash.data('corto_eval_res');
+    if (a.status === 'error') { tb.replaceChildren(window.RP.filaError(7)); return; }
     if (a.status !== 'ok') { tb.replaceChildren(); return; }
     tb.replaceChildren(...a.data.map(r => {
       const tr = document.createElement('tr'), n = +r.proyecciones_evaluadas;
@@ -34,6 +35,7 @@
   const HZ = [3, 7, 15];
   dash.draw('eval-tb', tb => {
     const a = dash.data('corto_eval');
+    if (a.status === 'error') { tb.replaceChildren(window.RP.filaError(8)); return; }
     if (a.status !== 'ok') { tb.replaceChildren(); return; }
     const by = d3.group(a.data, d => d.emision);
     const ems = Array.from(by.keys()).sort().reverse();

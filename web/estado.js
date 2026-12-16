@@ -16,7 +16,9 @@
   // fin del horizonte de los escenarios por análogos (240 días desde el último dato)
   dash.draw('proy-fin', el => { const r = filas('proy'); el.textContent = r.length ? mesAnio(r[r.length-1].fecha) : '—'; });
   // día de emisión de la proyección publicada (congelada)
-  dash.draw('corto-emision', el => { const r = filas('corto').find(x => +x.dia === 0); el.textContent = r ? dm(r.fecha) : '—'; });
+  dash.draw('corto-emision', el => { const r = filas('corto').find(x => +x.dia === 0);
+    // en el botón alcanza "—" (el aviso de arriba explica); en la frase, se dice que no se pudo cargar
+    el.textContent = r ? dm(r.fecha) : dash.data('corto').status === 'error' && !el.closest('button') ? '— (no se pudo cargar la fecha; recargá la página)' : '—'; });
   // frases que dejaron de ser ciertas: se marcan (clase 'vieja') para que nadie las lea como actuales
   dash.draw('afirma', () => {
     for (const a of filas('afirmaciones')) {
