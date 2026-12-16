@@ -138,6 +138,7 @@ body{margin:0;background:#faf9f6}
 .rp td.muted{color:var(--color-fg-muted)}
 .rp td.fuera{color:var(--color-bad);font-weight:600}
 .rp .tag.rec{border-color:var(--color-ok);color:var(--color-ok)}
+.rp .h3c{font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:var(--cds-gap-lg) 0 var(--cds-gap-xs)}
 .rp .aviso-fuerte{margin:var(--cds-gap-sm) 0;padding:10px 12px;border:2px solid var(--color-bad,#b42318);border-left-width:6px;border-radius:6px;font-weight:600;color:var(--color-fg)}
 .rp .aviso-suave{margin:var(--cds-gap-xs) 0 var(--cds-gap-sm);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);font-weight:400}
 .rp .en-simple p{margin:0 0 var(--cds-gap-xs);color:var(--color-fg);line-height:1.5}
@@ -167,7 +168,7 @@ body{margin:0;background:#faf9f6}
 </head>
 <body>
 <div class="rp" lang="es">
-  <nav class="menu" id="menu" aria-label="Secciones"><ul><li><a href="#hoy">Hoy</a></li><li><a href="#meses">Próximos meses</a></li><li><a href="#cuenca">Cuenca</a></li><li><a href="#proyeccion">Proyección</a></li><li><a href="#mapa">Mapa</a></li><li><a href="#picos">Picos históricos</a></li><li><a href="#metodo">Método</a></li></ul><a class="gh" href="https://github.com/alanhlopez/crecidas-rio-paraguay" target="_blank" rel="noopener" title="Código y datos en GitHub" aria-label="Código y datos del proyecto en GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></nav>
+  <nav class="menu" id="menu" aria-label="Secciones"><ul><li><a href="#hoy">Hoy</a></li><li><a href="#meses">Próximos meses</a></li><li><a href="#cuenca">Cuenca</a></li><li><a href="#proyeccion">Proyección</a></li><li><a href="#mapa">Mapa</a></li><li><a href="#ciudades">Otras ciudades</a></li><li><a href="#picos">Picos históricos</a></li><li><a href="#metodo">Método</a></li></ul><a class="gh" href="https://github.com/alanhlopez/crecidas-rio-paraguay" target="_blank" rel="noopener" title="Código y datos en GitHub" aria-label="Código y datos del proyecto en GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></nav>
   <section id="hoy" class="seccion" aria-label="Hoy">
   <h1 id="titulo">Crecidas del río Paraguay en Asunción, 1904–<span data-draw="anio-fin" data-source="estado">—</span></h1>
   <p class="sub" id="actualizado">Dashboard actualizado el <span data-draw="upd-fecha" data-source="estado">—</span> con los últimos datos publicados por la DMH (al <span data-draw="upd-dmh" data-source="estado">—</span>) y la ANA de Brasil (al <span data-draw="upd-ana" data-source="estado">—</span>).<span data-draw="afirma" data-source="afirmaciones"></span></p>
@@ -410,6 +411,25 @@ body{margin:0;background:#faf9f6}
   </div>
 
   </section>
+  <section id="ciudades" class="seccion" aria-label="Otras ciudades">
+  <h2 id="h-ciudades">Otras ciudades sobre el río Paraguay</h2>
+  <p class="sub">Concepción, Vallemí, Alberdi y Pilar, con los niveles publicados por la DMH (ANNP y Armada Nacional). Elegí una ciudad; queda en el link para compartirla.</p>
+  <div class="mapa-modos corto-sel" id="ciudad-sel" role="group" aria-label="Ciudad" data-draw="ciudad-sel" data-source="ciudades"></div>
+  <h3 class="h3c"><span data-draw="ciudad-tit">—</span>: nivel de hoy</h3>
+  <div class="tiles" data-draw="ciudad-tiles" data-source="ciudades"></div>
+  <p class="sub" data-draw="ciudad-cat" data-source="ciudades"></p>
+  <h3 class="h3c">¿Es normal este nivel para la época del año?</h3>
+  <p class="lead" style="font-size:var(--cds-font-size-body)" data-draw="ciudad-epoca-frase" data-source="ciudades"></p>
+  <div class="card"><div class="chart" id="chart-ciudad-epoca" data-draw="ciudad-epoca" data-source="ciudades"></div>
+    <div class="legend" data-draw="ciudad-ley" data-source="ciudades"></div></div>
+  <p class="sub" data-draw="ciudad-epoca-nota" data-source="ciudades"></p>
+  <h3 class="h3c">¿Cuánto sube por día?</h3>
+  <p class="lead" style="font-size:var(--cds-font-size-body)" data-draw="ciudad-sube" data-source="ciudades"></p>
+  <div class="card"><div class="chart small" id="chart-ciudad-sube" data-draw="ciudad-sube-graf" data-source="ciudades"></div>
+    <div class="legend"><span><i class="sw" style="background:var(--color-warn)"></i>Subió</span><span><i class="sw" style="background:var(--cds-chart-muted)"></i>Bajó</span><span>Cambio de un día al siguiente, en cm (últimos 60 días; sin barra, día sin dato)</span></div></div>
+  <h3 class="h3c">Perspectiva oficial</h3>
+  <p class="sub" style="border-left:3px solid #7c3aed;padding-left:8px" data-draw="ciudad-persp" data-source="ciudades"></p>
+  </section>
   <section id="picos" class="seccion" aria-label="Picos históricos">
   <h2 id="h-anual">La altura máxima que alcanzó el río cada año desde 1904</h2>
   <p class="sub">Nivel máximo diario de cada año calendario. Las barras más oscuras pasaron el nivel crítico.</p>
@@ -474,7 +494,7 @@ body{margin:0;background:#faf9f6}
 <script src="dash-shim.js?v=2026121602"></script>
 <script src="core.js?v=2026121801"></script>
 <script src="charts.js?v=2026121401"></script>
-<script src="epoca.js?v=2026121803"></script>
+<script src="epoca.js?v=2026121806"></script>
 <script src="delta.js?v=2026121302"></script>
 <script src="corto.js?v=2026121802"></script>
 <script src="cuenca.js?v=2026121402"></script>
@@ -482,6 +502,7 @@ body{margin:0;background:#faf9f6}
 <script src="estado.js?v=2026121602"></script>
 <script src="lluvia.js?v=2026121801"></script>
 <script src="mapa.js?v=2026121801"></script>
+<script src="ciudades.js?v=2026121802"></script>
 <script src="menu.js?v=2026121301"></script>
 </body>
 </html>

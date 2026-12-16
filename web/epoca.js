@@ -38,22 +38,18 @@
     el.textContent = h ? (h.anios_por_fecha_min === h.anios_por_fecha_max ? String(h.anios_por_fecha_min) : h.anios_por_fecha_min + ' y ' + h.anios_por_fecha_max) : '—';
   });
 
-  dash.draw('epoca', el => {
-    const a = dash.data('epoca');
-    el.querySelectorAll('svg,.tip,.err').forEach(n => n.remove());
-    if (a.status === 'loading') { el.textContent = ''; return; }
-    if (a.status === 'error') { el.textContent = ''; const p = document.createElement('p'); p.className = 'err'; p.textContent = dash.ERROR_CARGA; el.append(p); return; }
-    if (a.status !== 'ok') { el.textContent = '—'; return; }
-    el.textContent = '';
-    const R = a.data.map(d => ({x: +d.pos, md: d.mes_dia, n: +d.n_anios, p10: +d.p10_m, p50: +d.mediana_m, p90: +d.p90_m, mx: +d.max_m, amx: d.max_anio,
-      ...Object.fromEntries(SERIES.map(s => [s.k, num(d[s.k])]))}));
+  // Dibujo del gráfico de época, compartido con la sección Otras ciudades (ciudades.js). R: filas con x (0–364), md, n, p10, p50,
+  // p90, mx, amx y una columna por temporada; SERIES: [{k, nombre, color, w}], la primera es la actual; UMB: [[nivel, texto]];
+  // opts: {aria, techo (mínimo del eje y), sinEtiquetaChico: [k]}.
+  const grafico = (el, R, SERIES, UMB, opts) => {
+    const ACT = SERIES[0].k;
     const W = Math.max(300, el.clientWidth), H = Math.max(380, Math.min(440, W * 0.5)), chico = W < 500;
     const m = {t: 14, r: chico ? 12 : 16, b: 30, l: 40};
     const x = d3.scaleLinear().domain([0, 364]).range([m.l, W - m.r]);
-    const ymin = Math.min(0, d3.min(R, d => d.p10)), ymax = Math.max(9.5, d3.max(R, d => d.mx));
+    const ymin = Math.min(0, d3.min(R, d => d.p10)), ymax = Math.max(opts.techo || 0, d3.max(R, d => d.mx), ...UMB.map(u => u[0]));
     const y = d3.scaleLinear().domain([ymin, ymax]).nice().range([H - m.b, m.t]);
     const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img')
-      .attr('aria-label', 'Nivel del río en Asunción por fecha del año, de septiembre a agosto: lo habitual (8 de cada 10 años), la mediana y el máximo de cada día desde 1904, la temporada 2026-27 y las de 2018-19, 2015-16 y 1982-83');
+      .attr('aria-label', opts.aria);
     // meses: marca al comienzo de cada uno, nombre en el medio
     const ini = R.filter(d => d.md.endsWith('-01'));
     svg.append('g').selectAll('line').data(ini).join('line').attr('x1', d => x(d.x)).attr('x2', d => x(d.x)).attr('y1', H - m.b).attr('y2', H - m.b + 5).attr('stroke', 'var(--cds-chart-axis)');
@@ -70,14 +66,14 @@
     svg.append('path').datum(R).attr('d', linea('mx')).attr('fill', 'none').style('stroke', 'var(--color-fg)').attr('stroke-width', 1).attr('opacity', 0.7);
     // umbrales
     const tg = svg.append('g');
-    [[TH.am, 'alerta amarilla'], [TH.cr, 'crítico'], [TH.ev, 'evacuación']].forEach(([v, l]) => {
+    UMB.forEach(([v, l]) => {
       tg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(v)).attr('y2', y(v)).attr('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 4');
       tg.append('text').attr('class', 'halo').attr('x', W - m.r - 2).attr('y', y(v) - 4).attr('text-anchor', 'end').text(l + ' ' + f2(v) + ' m'); });
     // temporadas (la actual, arriba de todo)
     for (const s of [...SERIES].reverse())
       svg.append('path').datum(R).attr('d', linea(s.k)).attr('fill', 'none').style('stroke', s.color).attr('stroke-width', s.w);
-    const ult = R.filter(d => d.t2026 !== null).pop();
-    if (ult) svg.append('circle').attr('cx', x(ult.x)).attr('cy', y(ult.t2026)).attr('r', 4).style('fill', 'var(--color-warn)');
+    const ult = R.filter(d => d[ACT] !== null).pop();
+    if (ult) svg.append('circle').attr('cx', x(ult.x)).attr('cy', y(ult[ACT])).attr('r', 4).style('fill', 'var(--color-warn)');
     tg.selectAll('text').raise(); tg.raise();   // etiquetas de los umbrales, encima de las líneas
 
     // Etiqueta de cada temporada cerca de su pico. Se prueban posiciones alrededor de los puntos más altos de la línea y se elige la
@@ -93,7 +89,7 @@
         for (let j = 1; j < n; j++) out.push({px: p.px + (q.px - p.px) * j / n, py: p.py + (q.py - p.py) * j / n}); }
       return out; };
     const lineas = Object.fromEntries([...SERIES.map(s => s.k), 'mx', 'p50'].map(k => [k, puntos(k)]));
-    const yUmb = [TH.am, TH.cr, TH.ev].map(v => y(v));
+    const yUmb = UMB.map(([v]) => y(v));
     const corta = (r, b) => !(r.x + r.w + 2 < b.x || b.x + b.w + 2 < r.x || r.y + r.h + 1 < b.y || b.y + b.h + 1 < r.y);
     const choques = (r, propia) => {
       let c = 0;
@@ -107,16 +103,16 @@
     };
     const lab = svg.append('g');
     for (const s of SERIES) {
-      if (chico && s.k === 't2018') continue;   // en el celular, 2018-19 solo en la leyenda (no hay lugar libre cerca de su pico)
+      if (chico && (opts.sinEtiquetaChico || []).includes(s.k)) continue;   // en el celular, solo en la leyenda
       const pts = R.filter(d => d[s.k] !== null); if (!pts.length) continue;
-      const t = lab.append('text').text(s.nombre).style('fill', s.color).style('font-weight', s.k === 't2026' ? '700' : '600')
+      const t = lab.append('text').text(s.nombre).style('fill', s.color).style('font-weight', s.k === ACT ? '700' : '600')
         .attr('class', 'halo').attr('x', 0).attr('y', 0);
       const bb = t.node().getBBox(), tw = bb.width, th = bb.height;
       // candidatos: los 20 puntos más altos de la línea, separados al menos 6 días
-      const altos = [...pts].sort((p, q) => q[s.k] - p[s.k]); const cand = [];
-      for (const p of altos) { if (cand.every(c => Math.abs(c.x - p.x) >= 6)) cand.push(p); if (cand.length >= 20) break; }
+      const altos = [...pts].sort((p, q) => q[s.k] - p[s.k]); const cand = s.k === ACT ? [pts[pts.length - 1]] : [];   // la actual, primero junto al último dato
+      if (s.k !== ACT) for (const p of altos) { if (cand.every(c => Math.abs(c.x - p.x) >= 6)) cand.push(p); if (cand.length >= 20) break; }   // la actual, solo junto al último dato
       // entre todas las posiciones, la de menos choques y, a igualdad, la más cerca del pico (centro de la etiqueta a la línea)
-      const pk = {px: x(altos[0].x), py: y(altos[0][s.k])};
+      const ref = s.k === ACT ? pts[pts.length - 1] : altos[0], pk = {px: x(ref.x), py: y(ref[s.k])};
       let mejor = null;
       for (const p of cand) {
         const px = x(p.x), py = y(p[s.k]);
@@ -140,7 +136,7 @@
       tip.style('display', null).selectAll('*').remove();
       tip.append('b').text((+dd) + ' de ' + MES[+mm - 1]);
       for (const s of SERIES) if (d[s.k] !== null) tip.append('div').text(s.nombre + ': ' + f2(d[s.k]) + ' m');
-      if (d.t2026 === null) tip.append('div').text('2026-27: todavía sin dato');
+      if (d[ACT] === null) tip.append('div').text(SERIES[0].nombre + ': todavía sin dato');
       tip.append('div').text('Mediana: ' + f2(d.p50) + ' m');
       tip.append('div').text('Máximo: ' + f2(d.mx) + ' m (' + d.amx + ')');
       tip.append('div').text('Lo habitual: ' + f2(d.p10) + ' a ' + f2(d.p90) + ' m · ' + d.n + ' años');
@@ -151,5 +147,19 @@
       .style('touch-action', 'pan-y').on('pointermove', mostrar).on('pointerdown', mostrar)
       // con el dedo, el tooltip queda hasta el próximo toque (al levantar el dedo el navegador dispara pointerleave)
       .on('pointerleave', ev => { if (ev.pointerType === 'touch') return; tip.style('display', 'none'); regla.style('display', 'none'); });
+  };
+  window.RP_grafEpoca = grafico;
+
+  dash.draw('epoca', el => {
+    const a = dash.data('epoca');
+    el.querySelectorAll('svg,.tip,.err').forEach(n => n.remove());
+    if (a.status === 'loading') { el.textContent = ''; return; }
+    if (a.status === 'error') { el.textContent = ''; const p = document.createElement('p'); p.className = 'err'; p.textContent = dash.ERROR_CARGA; el.append(p); return; }
+    if (a.status !== 'ok') { el.textContent = '—'; return; }
+    el.textContent = '';
+    const R = a.data.map(d => ({x: +d.pos, md: d.mes_dia, n: +d.n_anios, p10: +d.p10_m, p50: +d.mediana_m, p90: +d.p90_m, mx: +d.max_m, amx: d.max_anio,
+      ...Object.fromEntries(SERIES.map(s => [s.k, num(d[s.k])]))}));
+    grafico(el, R, SERIES, [[TH.am, 'alerta amarilla'], [TH.cr, 'crítico'], [TH.ev, 'evacuación']], {techo: 9.5, sinEtiquetaChico: ['t2018'],
+      aria: 'Nivel del río en Asunción por fecha del año, de septiembre a agosto: lo habitual (8 de cada 10 años), la mediana y el máximo de cada día desde 1904, la temporada 2026-27 y las de 2018-19, 2015-16 y 1982-83'});
   });
 })();

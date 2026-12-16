@@ -26,5 +26,6 @@
   "radar_s1": "radar_s1_20261212.json",
   "epoca": "epoca.csv",
   "epoca_hoy": "epoca_hoy.json",
-  "lluvia": "lluvia_cuenca.json"
+  "lluvia": "lluvia_cuenca.json",
+  "ciudades": "ciudades.json"
 }
