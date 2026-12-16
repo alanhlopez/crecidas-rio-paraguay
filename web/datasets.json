@@ -23,5 +23,7 @@
   "afirmaciones": "afirmaciones.csv",
   "delta": "delta_diario.csv",
   "ref_oficial": "referencias_oficiales.json",
-  "radar_s1": "radar_s1_20261212.json"
+  "radar_s1": "radar_s1_20261212.json",
+  "epoca": "epoca.csv",
+  "epoca_hoy": "epoca_hoy.json"
 }

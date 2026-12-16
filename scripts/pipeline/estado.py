@@ -15,6 +15,22 @@ ALTO, BAJO = 75, 25  # mismos umbrales que los colores de cuenca.js (la franja "
 MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
 
 
+def epoca_hoy(raw):
+    """Control de la frase calculada de "¿Es normal este nivel para la época del año?" (epoca_hoy.json, pipeline/epoca.py), con
+    un cálculo aparte: último dato contra el mismo día y mes de 1904 al 31/8/2026. Tiene que nombrar el nivel, el puesto correcto
+    y el máximo con su año, y no decir "récord histórico"."""
+    h = json.load(open(PROC / 'epoca_hoy.json'))['rows'][0]
+    s = raw.dropna(); f, v = s.index[-1], round(float(s.iloc[-1]), 2)
+    b = s[(s.index <= '2026-08-31') & (s.index.month == f.month) & (s.index.day == f.day)].round(2)
+    if b.empty: return h.get('frase') is None, f'{f.date()}: sin base para esta fecha'
+    mx, am = float(b.max()), int(b.idxmax().year); puesto = int((b > v).sum()) + 1
+    num = lambda x: f'{x:.2f}'.replace('.', ',')
+    fr = h.get('frase') or ''
+    ok = (h['fecha'] == f'{f:%Y-%m-%d}' and f'{num(v)} m' in fr and f'{num(mx)} m, en {am}' in fr and 'récord' not in fr.lower()
+          and ((puesto == 1 and 'más alto para esta fecha' in fr and f'{puesto + 1}.º' not in fr) or (puesto > 1 and f'{puesto}.º nivel más alto para esta fecha' in fr)))
+    return ok, f'{f.date()}: {v} m, puesto {puesto} de {len(b) + 1}, máximo de la base {mx} m en {am}; frase: {fr}'
+
+
 def main():
     raw = pd.read_csv(ASU, parse_dates=['fecha']).set_index('fecha').nivel_m
     raw = raw[~raw.index.duplicated(keep='last')].sort_index()
@@ -26,7 +42,9 @@ def main():
     ahora_py = pd.Timestamp.now(tz='America/Asuncion')
 
     maximo = serie.idxmax()
+    ep_ok, ep_det = epoca_hoy(raw)
     af = {
+        'epoca-hoy': (ep_ok, ep_det),
         'crecida-en-curso': (len(cur) == 1, f'crecidas en curso: {len(cur)}'),
         'crecida-actual-2026': ('2026 (actual)' in set(T.crecida), 'core.js y charts.js usan la etiqueta "2026 (actual)"'),
         'critico-alcanzado': (len(cur) == 1 and float(cur.pico_m.iloc[0]) >= 5.5, f'pico de la crecida en curso: {cur.pico_m.iloc[0] if len(cur) else "—"} m'),

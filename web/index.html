@@ -168,6 +168,13 @@ body{margin:0;background:#faf9f6}
     <div class="card tile"><div class="k">Crecidas sobre 4,5 m desde 1904</div><div class="v"><span class="dash-skeleton" data-draw="t-n" data-source="resumen_crecidas" data-field="n_crecidas" data-row="0">—</span> <span class="v-nota">(incluida la actual)</span></div></div>
   </div>
 
+  <h2 id="h-epoca">¿Es normal este nivel para la época del año?</h2>
+  <p class="lead" id="epoca-resumen" style="font-size:var(--cds-font-size-body)"><span data-draw="epoca-frase" data-source="epoca_hoy" data-afirma="epoca-hoy">—</span></p>
+  <div class="card"><div class="chart" id="chart-epoca" data-draw="epoca" data-source="epoca"></div>
+    <div class="legend"><span><i class="sw" style="height:10px;background:var(--cds-chart-muted);opacity:.3"></i>Lo habitual: 8 de cada 10 años (percentil 10 a 90)</span><span><i class="sw" style="background-image:repeating-linear-gradient(90deg,var(--cds-text-secondary) 0 4px,transparent 4px 7px)"></i>Mediana de cada día</span><span><i class="sw" style="background:var(--color-fg);opacity:.7"></i>Máximo de cada día (el año, al pasar el cursor)</span><span><i class="sw" style="background:var(--color-warn)"></i>2026-27</span><span><i class="sw" data-draw="sw-ep82"></i>1982-83</span><span><i class="sw" data-draw="sw-ep15"></i>2015-16</span><span><i class="sw" style="background:var(--cds-chart-reference)"></i>Umbrales: alerta amarilla, crítico, evacuación</span></div>
+  </div>
+  <p class="sub">Nivel diario en Asunción (DMH) por fecha del año, de septiembre a agosto, para que una crecida no se corte el 31 de diciembre. Lo habitual, la mediana y el máximo salen de los años 1904 a agosto de 2026, sin la temporada actual: entre <span data-draw="epoca-anios" data-source="epoca_hoy">—</span> años por fecha, según cuántos tienen dato ese día. Los días sin dato no se rellenan, y el 29 de febrero se deja afuera. Se recalcula cada día con el último dato.</p>
+
   <h2 id="h-comp">¿Qué pasó en las grandes crecidas después de llegar a la alerta amarilla, <span data-afirma="crecida-en-curso">como ahora</span>?</h2>
   <p class="sub">Día 0 = primer día con el río en 4,5 m o más, después de al menos 60 días por debajo. La línea gruesa es la crecida actual; en colores, siete grandes crecidas (1905, 1919, 1982-83, 1988, 1992, 2015-16 y 2019); en gris, las demás. Las crecidas que no coincidieron con El Niño van punteadas. Con el botón "Otras crecidas" podés ocultar las grises. El eje llega a 460 días para que entren los picos de 1905 y 1983, que tardaron más de 8 meses. Pasá el cursor para ver cada una, o elegí hasta 4 con los botones para resaltarlas (la selección queda en el link, para compartirla).</p>
   <div class="ctrl"><span id="lbl-resaltar">Resaltar (hasta 4):</span> <span class="chips" role="group" aria-labelledby="lbl-resaltar" data-draw="chips-tray" data-source="tray"></span> <button type="button" class="mbtn on" id="btn-otras" aria-pressed="true" title="Mostrar u ocultar las crecidas en gris">Otras crecidas</button></div>
@@ -451,6 +458,7 @@ body{margin:0;background:#faf9f6}
 <script src="dash-shim.js?v=2026121602"></script>
 <script src="core.js?v=2026121602"></script>
 <script src="charts.js?v=2026121401"></script>
+<script src="epoca.js?v=2026121801"></script>
 <script src="delta.js?v=2026121302"></script>
 <script src="corto.js?v=2026121801"></script>
 <script src="cuenca.js?v=2026121402"></script>

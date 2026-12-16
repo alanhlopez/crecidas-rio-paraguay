@@ -24,7 +24,7 @@ import time
 from pipeline.rutas import PROC, WEB, WEB_DATA
 
 DESCARGAS = ['pipeline.descargar_dmh', 'pipeline.descargar_ana']
-PASOS = ['pipeline.corrientes', 'pipeline.ev', 'pipeline.prep', 'pipeline.build_proy', 'pipeline.cuenca', 'pipeline.corto',
+PASOS = ['pipeline.corrientes', 'pipeline.ev', 'pipeline.prep', 'pipeline.build_proy', 'pipeline.cuenca', 'pipeline.corto', 'pipeline.epoca',
          'modelo.registrar', 'pipeline.estado', 'pipeline.entradas']
 
 
