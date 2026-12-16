@@ -70,6 +70,10 @@ y no se publica. Reemplaza al v2 solo si mejora en la validación por bloques y 
   "Desde el [fecha], la línea central usa la mediana (validación por bloques: mejora en bajadas, igual en subidas)".
   Las proyecciones ya emitidas (data/forecasts/, la publicada del 8/12) no se tocan.
 - **Si no se cumple la condición:** sigue el v2 y se vuelve a mirar con más emisiones; no se ajusta nada para que pase.
+- **Nota (16/12/2026, sin cambiar la regla de arriba):** por la corrección de la ANA, las emisiones del v2 hasta el 15/12
+  salieron con las estaciones de aguas arriba vacías. Para la condición, en esas fechas el candidato se compara contra el v2
+  recalculado (`data/forecasts_recalculadas/`) y desde el 16/12 contra las emitidas (`data/forecasts/`). Mismas fechas y
+  plazos para los dos. El seguimiento público no cambia: sigue usando las emitidas.
 - **Rangos (decidido el 14/12/2026):** al cambiar la línea, los rangos pasan a ser los del candidato: calibrados alrededor
   de la mediana con la misma regla fijada de antemano (`calibrar_subidas.py`, `candidato_rangos.csv`). El día del cambio,
   antes de publicar, se muestra su cobertura por bloque (`resultados/calibracion_subidas.csv`) y la leyenda pasa a decir la
