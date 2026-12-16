@@ -78,6 +78,7 @@ experimentos/           Pruebas de método descartadas o en curso, con código y
 brew install libomp                      # solo macOS: OpenMP para LightGBM
 uv venv --python 3.13 .venv
 uv pip install --python .venv/bin/python -r requirements.txt -e .
+uv pip install --python .venv/bin/python -r requirements-lluvia.txt   # opcional: monitoreo de lluvia (rasterio, eccodes)
 ```
 
 ## Cadena de actualización

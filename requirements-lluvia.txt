@@ -1,0 +1,4 @@
+# Solo para el monitoreo de lluvia (scripts/pipeline/lluvia.py): MERGE en GRIB2 (eccodes) y CHIRPS3-GEFS en GeoTIFF (rasterio).
+# Se instala en un paso aparte del workflow: si falla, la lluvia da AVISO y el resto de la cadena sigue igual.
+rasterio==1.5.2
+eccodes==2.50.1

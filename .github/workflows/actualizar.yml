@@ -25,14 +25,22 @@ jobs:
         with:
           python-version: '3.13'
           cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-lluvia.txt
       - name: Instalar
         run: |
           sudo apt-get install -y -q poppler-utils || echo "AVISO: no se pudo instalar pdftotext; los pronósticos de la DMH no se leen hoy"   # no bloquea la cadena
           pip install -r requirements.txt -e .
+      # La lluvia (monitoreo, no va al modelo) usa rasterio y eccodes. Si no se instalan, no frena nada:
+      # queda un AVISO y pipeline.lluvia falla adentro de no_bloqueante, como cualquier fuente secundaria.
+      - name: Instalar lluvia (no bloquea)
+        run: |
+          pip install -r requirements-lluvia.txt || echo "AVISO: no se pudieron instalar rasterio/eccodes; la lluvia no se actualiza en esta corrida" | tee aviso_instalacion.log
       - name: Correr la cadena
         run: |
           set -o pipefail
-          python -m pipeline.actualizar 2>&1 | tee cadena.log
+          { cat aviso_instalacion.log 2>/dev/null || true; python -m pipeline.actualizar 2>&1; } | tee cadena.log
       - name: Commit de los datos si cambiaron
         run: |
           git config user.name "github-actions[bot]"
@@ -49,7 +57,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           grep -E "^AVISO|ERROR" cadena.log > avisos.txt || true
-          { echo "## Cadena"; echo '```'; grep -E "^(dmh|ana|ina|lumajava|Corrientes|registrar|estado|corto|web/data|AVISO)" cadena.log || true; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          { echo "## Cadena"; echo '```'; grep -E "^(dmh|ana|ina|lumajava|lluvia|Corrientes|registrar|estado|corto|web/data|AVISO)" cadena.log || true; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           while IFS= read -r linea; do
             echo "::warning::$linea"
             case "$linea" in
