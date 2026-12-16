@@ -85,7 +85,13 @@
     // ya puestas ni el borde. Si ninguna sirve, la de menos choques.
     const ocupado = [];   // recuadros ya usados (textos de umbrales y etiquetas)
     tg.selectAll('text').each(function(){ const b = this.getBBox(); ocupado.push({x: b.x, y: b.y, w: b.width, h: b.height}); });
-    const puntos = k => R.filter(d => d[k] !== null).map(d => ({px: x(d.x), py: y(d[k])}));
+    // puntos de cada línea cada ~2 px (también en los tramos empinados entre un día y el siguiente)
+    const puntos = k => { const out = [];
+      for (let i = 0; i < R.length; i++) { const d = R[i]; if (d[k] === null) continue; const p = {px: x(d.x), py: y(d[k])}; out.push(p);
+        const e = R[i + 1]; if (!e || e[k] === null) continue; const q = {px: x(e.x), py: y(e[k])};
+        const n = Math.ceil(Math.hypot(q.px - p.px, q.py - p.py) / 2);
+        for (let j = 1; j < n; j++) out.push({px: p.px + (q.px - p.px) * j / n, py: p.py + (q.py - p.py) * j / n}); }
+      return out; };
     const lineas = Object.fromEntries([...SERIES.map(s => s.k), 'mx', 'p50'].map(k => [k, puntos(k)]));
     const yUmb = [TH.am, TH.cr, TH.ev].map(v => y(v));
     const corta = (r, b) => !(r.x + r.w + 2 < b.x || b.x + b.w + 2 < r.x || r.y + r.h + 1 < b.y || b.y + b.h + 1 < r.y);
@@ -96,7 +102,7 @@
       for (const yu of yUmb) if (yu >= r.y - 1 && yu <= r.y + r.h + 1) c += 5;
       for (const [k, pts] of Object.entries(lineas)) if (k !== propia)
         for (const p of pts) if (p.px >= r.x - 1 && p.px <= r.x + r.w + 1 && p.py >= r.y - 1 && p.py <= r.y + r.h + 1) { c += 3; break; }
-      for (const p of lineas[propia]) if (p.px >= r.x && p.px <= r.x + r.w && p.py >= r.y && p.py <= r.y + r.h) { c += 1; break; }
+      for (const p of lineas[propia]) if (p.px >= r.x - 1 && p.px <= r.x + r.w + 1 && p.py >= r.y - 1 && p.py <= r.y + r.h + 1) { c += 3; break; }
       return c;
     };
     const lab = svg.append('g');
@@ -105,19 +111,19 @@
       const t = lab.append('text').text(s.nombre).style('fill', s.color).style('font-weight', s.k === 't2026' ? '700' : '600')
         .attr('class', 'halo').attr('x', 0).attr('y', 0);
       const bb = t.node().getBBox(), tw = bb.width, th = bb.height;
-      // candidatos: los 12 puntos más altos de la línea, separados al menos 8 días
+      // candidatos: los 20 puntos más altos de la línea, separados al menos 6 días
       const altos = [...pts].sort((p, q) => q[s.k] - p[s.k]); const cand = [];
-      for (const p of altos) { if (cand.every(c => Math.abs(c.x - p.x) >= 8)) cand.push(p); if (cand.length >= 12) break; }
+      for (const p of altos) { if (cand.every(c => Math.abs(c.x - p.x) >= 6)) cand.push(p); if (cand.length >= 20) break; }
+      // entre todas las posiciones, la de menos choques y, a igualdad, la más cerca del pico (centro de la etiqueta a la línea)
+      const pk = {px: x(altos[0].x), py: y(altos[0][s.k])};
       let mejor = null;
       for (const p of cand) {
         const px = x(p.x), py = y(p[s.k]);
-        for (const [dx, dy] of [[-tw / 2, -8], [6, -6], [-tw - 6, -6], [-tw / 2, th + 6], [6, th + 2], [-tw - 6, th + 2], [-tw / 2, -20], [-tw / 2, th + 18]]) {
+        for (const [dx, dy] of [[-tw / 2, -8], [6, -6], [-tw - 6, -6], [-tw / 2, th + 6], [6, th + 2], [-tw - 6, th + 2], [-tw / 2, -20], [-tw / 2, th + 18], [6, -18], [-tw - 6, -18], [-tw / 2, -32], [-tw / 2, th + 30]]) {
           const r = {x: px + dx, y: py + dy - th + 3, w: tw, h: th};
-          const c = choques(r, s.k);
-          if (!mejor || c < mejor.c) mejor = {c, r};
-          if (c === 0) break;
+          const c = choques(r, s.k), dist = Math.hypot(r.x + tw / 2 - pk.px, r.y + th / 2 - pk.py) + 2 * Math.hypot(r.x + tw / 2 - px, r.y + th / 2 - py);
+          if (!mejor || c < mejor.c || (c === mejor.c && dist < mejor.dist)) mejor = {c, r, dist};
         }
-        if (mejor && mejor.c === 0) break;
       }
       t.attr('x', mejor.r.x).attr('y', mejor.r.y + th - 3);
       ocupado.push(mejor.r);
