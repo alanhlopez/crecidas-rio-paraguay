@@ -1,7 +1,8 @@
 // corto.js — sección "Proyección experimental": una sola vista con selector entre
 //   'diaria' → la última proyección del registro diario (corto_ultima.json, dataset corto_hoy)
 //   '8-12'   → la publicada el 8/12 (corto_proyeccion.json, dataset corto; congelada, con el nivel real encima)
-// La vista va en el hash (#proyeccion=diaria | #proyeccion=8-12). El plazo (3/7/15/30) se comparte entre vistas.
+// La vista va en el hash (#proyeccion=diaria | #proyeccion=8-12). Sin botones desde el 17/12/2026: a la del 8/12 se llega por el
+// enlace debajo del gráfico (o un link compartido) y se vuelve con "Volver a la última proyección". El plazo se comparte entre vistas.
 (function(){
   const {f2, f0, TH, dm} = window.RP;
   const fd = (s)=>{const [y,m,d]=s.split('-');return d+'/'+m+'/'+y;};
@@ -35,7 +36,8 @@
   };
   document.querySelectorAll('#corto-hz .mmodo').forEach(b => b.addEventListener('click', () => { window.__hz = +b.dataset.h; redibujar(); }));
   document.querySelectorAll('#corto-vista .mmodo').forEach(b => b.addEventListener('click', () => ponerVista(b.dataset.vista, true)));
-  window.addEventListener('hashchange', () => { const v = leerHash(); if (v && v !== window.__vista) ponerVista(v, false); });
+  window.addEventListener('hashchange', () => { const v = leerHash(); if (v && v !== window.__vista) { ponerVista(v, false);
+    const h = document.getElementById('h-corto'); if (h) h.scrollIntoView({block: 'start'}); } });
   marcar();
 
   for (const n of ['sw-c1','sw-c4']) dash.draw(n, el => { el.style.color = dash.colors[0]; el.style.backgroundColor = n === 'sw-c4' ? dash.colors[0] : ''; });
@@ -88,15 +90,20 @@
   dash.draw('ct-fecha', el => { const {r} = indRow(); el.textContent = r ? fdc(r.fecha_final) : '—'; });
   dash.draw('ct-emi', el => { const e = emision(VISTAS[window.__vista].id); el.textContent = e ? dm(e.f) : '—'; });
 
-  // Aviso de corrección (16/12/2026): las emisiones diarias desde el 10/12 se calcularon con las 9 estaciones de la ANA vacías.
-  // Una emisión con version_ana ya es corregida: el aviso pasa al texto corto y no se extiende a ella. Si la última es vieja,
-  // el rango llega hasta ella.
+  // Aviso de corrección (16/12/2026): las emisiones diarias del 10 al 15/12 se calcularon con las 9 estaciones de la ANA vacías.
+  // Si la última emisión tiene version_ana (ya corregida): aviso discreto, hasta el 22/12/2026 inclusive (hora de Asunción);
+  // desde el 23/12 no se muestra (la nota de Método queda). Si la última emisión NO tiene version_ana: aviso fuerte, sin
+  // importar la fecha, con el rango de fechas hasta esa emisión.
+  const AVISO_HASTA = Date.parse('2026-12-23T00:00:00-03:00');
   dash.draw('aviso-correccion', el => {
     const a = dash.data('corto_hoy'); if (a.status !== 'ok') { el.textContent = ''; el.hidden = true; return; }
-    el.hidden = false;
     if (a.json && a.json.version_ana) {
+      el.className = 'aviso-suave'; el.removeAttribute('role');
+      if (Date.now() >= AVISO_HASTA) { el.textContent = ''; el.hidden = true; return; }
+      el.hidden = false;
       el.textContent = 'Corrección del 16/12/2026: las proyecciones diarias del 10 al 15/12 se calcularon sin las estaciones de aguas arriba y quedaron bajas. Esta ya las incluye. Detalle en Método.';
       return; }
+    el.className = 'aviso-fuerte'; el.setAttribute('role', 'alert'); el.hidden = false;
     const e = emision('corto_hoy'); const fin = e && e.f > '2026-12-15' ? e.f : '2026-12-15';
     el.textContent = 'Corrección en curso (16/12/2026): por un error técnico, las proyecciones diarias del 10 al ' + dm(fin)
       + ' se calcularon sin los datos de las estaciones de aguas arriba (Brasil) y probablemente quedaron bajas. Estamos corrigiéndolo. Para decisiones, seguí a la DMH y al SEN.'
@@ -108,7 +115,11 @@
     if (a.status === 'loading') { el.textContent = '—'; return; }
     if (a.status === 'error') { el.textContent = dash.ERROR_CARGA; return; }
     if (!e) { el.textContent = v === 'diaria' ? 'Todavía no hay ninguna proyección diaria guardada. Se emite una cada vez que la DMH publica un dato nuevo de Asunción.' : 'No se pudo cargar la proyección publicada.'; return; }
-    if (v === '8-12') { el.textContent = 'Emitida el ' + dm(e.f) + ' con ' + f2(e.o) + ' m y no se recalcula: el nivel real que publica la DMH después se dibuja encima, para ver si acierta.'; return; }
+    if (v === '8-12') {
+      const volver = Object.assign(document.createElement('a'), {href: '#proyeccion=diaria', textContent: '← Volver a la última proyección'});
+      el.replaceChildren(Object.assign(document.createElement('b'), {textContent: 'Estás viendo la proyección publicada el ' + dm(e.f) + '.'}),
+        ' Se emitió con ' + f2(e.o) + ' m y no se recalcula: el nivel real que publica la DMH después se dibuja encima, para ver si acierta. ', volver);
+      return; }
     el.replaceChildren('Emitida con datos al ', Object.assign(document.createElement('b'), {textContent: dm(e.f) + ' (' + f2(e.o) + ' m)'}),
       '. El modelo se corre de nuevo cada vez que la DMH publica un dato nuevo de Asunción; cada proyección queda guardada tal como salió y no se corrige después.');
     // Si la emisión salió sin Porto Murtinho o sin más de 3 estaciones de la ANA (corrección del 16/12/2026), se avisa
@@ -169,7 +180,8 @@
       : `En esta crecida, a 7 días, el modelo acertó en promedio (${n} ${em}).`;
   });
   dash.draw('corto-resumen-812', el => {
-    if (window.__vista !== 'diaria') { el.hidden = true; return; }
+    if (window.__vista !== 'diaria') { el.hidden = false;
+      el.replaceChildren(Object.assign(document.createElement('a'), {href: '#proyeccion=diaria', textContent: '← Volver a la última proyección'})); return; }
     const R = filas(dash.data('corto')), e = emision('corto');
     const u = R.filter(d => +d.dia > 0 && num(d.observado) !== null && num(d.prediccion) !== null).pop();
     if (!e) { el.hidden = true; return; }

@@ -138,6 +138,11 @@ body{margin:0;background:#faf9f6}
 .rp td.muted{color:var(--color-fg-muted)}
 .rp td.fuera{color:var(--color-bad);font-weight:600}
 .rp .tag.rec{border-color:var(--color-ok);color:var(--color-ok)}
+.rp .aviso-fuerte{margin:var(--cds-gap-sm) 0;padding:10px 12px;border:2px solid var(--color-bad,#b42318);border-left-width:6px;border-radius:6px;font-weight:600;color:var(--color-fg)}
+.rp .aviso-suave{margin:var(--cds-gap-xs) 0 var(--cds-gap-sm);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);font-weight:400}
+.rp .en-simple p{margin:0 0 var(--cds-gap-xs);color:var(--color-fg);line-height:1.5}
+.rp #corto-como{margin:var(--cds-gap-xs) 0 var(--cds-gap-sm)}
+.rp #corto-como > p{margin-top:var(--cds-gap-xs)}
 .rp details{margin-top:var(--cds-gap-lg);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);line-height:1.5}
 .rp .err{color:var(--color-bad);font-size:var(--cds-font-size-caption)}
 .rp .proy{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--cds-gap-md)}
@@ -232,12 +237,16 @@ body{margin:0;background:#faf9f6}
   <section id="proyeccion" class="seccion" aria-label="Proyección">
   <div id="sec-corto" class="corto" role="region" aria-labelledby="h-corto">
   <h2 id="h-corto">Proyección experimental: los próximos 3 a 30 días</h2>
-  <p id="aviso-correccion" role="alert" data-draw="aviso-correccion" style="margin:var(--cds-gap-sm) 0;padding:10px 12px;border:2px solid var(--color-bad,#b42318);border-left-width:6px;border-radius:6px;font-weight:600;color:var(--color-fg)">Corrección en curso (16/12/2026): por un error técnico, las proyecciones diarias del 10 al 15/12 se calcularon sin los datos de las estaciones de aguas arriba (Brasil) y probablemente quedaron bajas. Estamos corrigiéndolo. Para decisiones, seguí a la DMH y al SEN.</p>
-  <p class="sub"><span class="tag">Experimental · no es un pronóstico oficial de la DMH</span><br>Un modelo de aprendizaje automático (LightGBM) aprendió de más de 120 años de datos diarios cómo suele moverse el río en Asunción según cuánto subió o bajó en los días anteriores, la época del año y cómo vienen las 9 estaciones de aguas arriba de la sección anterior. No ve la lluvia ni los ríos que entran entre Porto Murtinho y Asunción, como el Ypané o el Jejuí: esa agua recién la nota cuando sube el río en Asunción.<span data-draw="corto-subidas-txt" data-source="corto_subidas"></span> Es una tendencia estadística, no un modelo hidrológico. Las franjas muestran dónde quedó el nivel real cuando el modelo se probó en el pasado, sin conocer el futuro, en la misma situación que el día de emisión (subida, bajada o estable); la leyenda dice cuántas veces de cada 10 lo contuvieron a ese plazo. En subidas, la línea central tiende a quedarse corta; el rango es más confiable que la línea.</p>
-  <div class="mapa-modos corto-sel" id="corto-vista" role="group" aria-label="Qué proyección mostrar">
-    <button type="button" class="mmodo on" data-vista="diaria" aria-pressed="true">Última proyección (se actualiza cada día)</button>
-    <button type="button" class="mmodo" data-vista="8-12" aria-pressed="false">Seguimiento de la del <span data-draw="corto-emision">—</span></button>
+  <p id="aviso-correccion" class="aviso-suave" data-draw="aviso-correccion" hidden></p>
+  <p class="sub" style="margin-bottom:var(--cds-gap-xs)"><span class="tag">Experimental · no es un pronóstico oficial de la DMH</span></p>
+  <div class="en-simple" id="corto-simple">
+    <p>En simple: imaginá que el río es una ruta que llega a Asunción. El modelo tiene cámaras en el tramo de Brasil y una en la entrada de la ciudad. Con eso calcula cuánto tránsito va a llegar en los próximos días.</p>
+    <p>Pero no tiene cámaras en las calles que se suman por el camino, como los ríos Ypané y Jejuí, ni sabe cuánto llovió. Si por ahí entra mucho, se entera tarde y la proyección queda corta.</p>
+    <p>Por eso, no mires solo la línea: la franja de color muestra entre qué niveles podría estar el río.</p>
   </div>
+  <details id="corto-como"><summary>Cómo funciona el modelo</summary>
+  <p class="sub">Un modelo de aprendizaje automático (LightGBM) aprendió de más de 120 años de datos diarios cómo suele moverse el río en Asunción según cuánto subió o bajó en los días anteriores, la época del año y cómo vienen las 9 estaciones de aguas arriba de la sección anterior. No ve la lluvia ni los ríos que entran entre Porto Murtinho y Asunción, como el Ypané o el Jejuí: esa agua recién la nota cuando sube el río en Asunción.<span data-draw="corto-subidas-txt" data-source="corto_subidas"></span> Es una tendencia estadística, no un modelo hidrológico. Las franjas muestran dónde quedó el nivel real cuando el modelo se probó en el pasado, sin conocer el futuro, en la misma situación que el día de emisión (subida, bajada o estable); la leyenda dice cuántas veces de cada 10 lo contuvieron a ese plazo. En subidas, la línea central tiende a quedarse corta; el rango es más confiable que la línea.</p>
+  </details>
   <p class="sub" id="corto-vista-txt" data-draw="corto-vista-txt" aria-live="polite">—</p>
   <div class="mapa-modos corto-sel" id="corto-hz" role="group" aria-label="Horizonte de la proyección">
     <span class="sel-k">Plazo:</span>
@@ -443,7 +452,7 @@ body{margin:0;background:#faf9f6}
 <script src="core.js?v=2026121602"></script>
 <script src="charts.js?v=2026121401"></script>
 <script src="delta.js?v=2026121302"></script>
-<script src="corto.js?v=2026121701"></script>
+<script src="corto.js?v=2026121801"></script>
 <script src="cuenca.js?v=2026121402"></script>
 <script src="registro.js?v=2026121602"></script>
 <script src="estado.js?v=2026121602"></script>
