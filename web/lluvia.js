@@ -31,7 +31,7 @@
     const fp = `${pr.fuente}, emitido el ${dmy(pr.emision)}, para ${dm(pr.desde)} al ${dmy(pr.hasta)}`;
     const k = 'incremental_este', o = ob.subcuencas[k], p = pr.subcuencas[k];
     const tit = document.createElement('p'); tit.className = 'sub'; tit.style.margin = '0 0 var(--cds-gap-xs)';
-    tit.textContent = `Cuenca incremental Porto Murtinho → Asunción, margen izquierda: Paraguay oriental y el lado brasileño del Apa (${f0(L.areas_km2[k])} km²). El Chaco y la cuenca alta, en la tabla.`;
+    tit.textContent = `Cuenca incremental Porto Murtinho → Asunción, margen izquierda: Paraguay oriental y el lado brasileño del Apa (${f0(L.areas_km2[k])} km²). El Chaco y la cuenca alta, más abajo.`;
     const g = document.createElement('div'); g.className = 'lluvia-grid';
     g.append(
       tarjeta('Últimos 7 días', o.mm_7d, `${pct(o.percentil_7d, o.anios_base_7d)} · lo normal: ${f0(o.normal_7d)} mm`, f7),
