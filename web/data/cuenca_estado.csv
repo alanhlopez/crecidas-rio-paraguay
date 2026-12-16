@@ -1,10 +1,10 @@
 codigo,estacion,rio,zona,orden,ultimo_dato,nivel_hoy_m,promedio_14d_m,mediana_historica_m,p10_m,p90_m,percentil,anios,cambio_14d_m,escala_nota
-66010000,Barra do Bugres,Paraguay,Cabecera norte (Mato Grosso),1,2026-12-14,0.68,0.86,1.26,0.67,2.58,22,60,,
-66070004,Cáceres,Paraguay,Cabecera norte (Mato Grosso),2,2026-12-14,2.15,1.97,2.49,1.4,3.6,30,61,0.51,
-66120000,Porto Conceição,Paraguay,Cabecera norte (Mato Grosso),3,2026-12-14,3.17,2.96,3.64,2.76,4.08,12,48,0.42,
+66010000,Barra do Bugres,Paraguay,Cabecera norte (Mato Grosso),1,2026-12-15,0.73,0.85,1.31,0.67,2.68,18,60,,
+66070004,Cáceres,Paraguay,Cabecera norte (Mato Grosso),2,2026-12-15,2.11,2.0,2.58,1.44,3.63,31,61,0.38,
+66120000,Porto Conceição,Paraguay,Cabecera norte (Mato Grosso),3,2026-12-15,3.18,2.99,3.66,2.79,4.08,12,48,0.42,
 66600000,São Jerônimo,Piquiri,Cabecera norte (Mato Grosso),4,2026-12-15,2.43,2.34,2.57,2.14,3.04,22,54,0.22,
 66870000,Coxim,Taquari,Afluentes del sur (Mato Grosso do Sul),5,2026-12-15,4.12,4.41,3.47,2.14,4.16,98,58,-0.03,
-66910000,Miranda,Miranda,Afluentes del sur (Mato Grosso do Sul),6,2026-12-15,7.62,7.34,3.36,1.57,6.25,100,59,0.65,
+66910000,Miranda,Miranda,Afluentes del sur (Mato Grosso do Sul),6,2026-12-15,7.62,7.34,3.36,1.57,6.25,100,59,0.64,
 66825000,Ladário,Paraguay,Pantanal,7,2026-12-15,1.44,1.31,1.32,0.45,2.33,49,126,0.44,
 66960008,Porto Esperança,Paraguay,Pantanal,8,2026-12-15,1.62,1.26,1.08,-0.44,2.17,56,62,0.86,
 67005000,Bahía Negra,Paraguay,Río Paraguay en Paraguay,9,2026-12-15,4.16,3.81,,,,,,0.69,"desde 2021 marca ~1,7–2 m más que antes para el mismo nivel en Porto Esperança"
