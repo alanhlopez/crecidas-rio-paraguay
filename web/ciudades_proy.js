@@ -38,14 +38,14 @@
     el.querySelectorAll('svg,.tip,.err').forEach(n => n.remove());
     const A = actual(), Cd = C(); if (!A || !A.e || !Cd) return;
     const c = Cd.ciudades[A.k], e = A.e, t0 = new Date(e.datos_hasta + 'T00:00:00Z');
-    const obs = c.cambio.filter(d => d.nivel !== null).map(d => ({t: new Date(d.fecha + 'T00:00:00Z'), v: d.nivel}));
+    const obs = c.cambio.map(d => ({t: new Date(d.fecha + 'T00:00:00Z'), v: d.nivel}));   // días sin dato: la línea se corta
     const fut = [{t: t0, p: e.nivel_al_emitir_m, p05: e.nivel_al_emitir_m, p20: e.nivel_al_emitir_m, p80: e.nivel_al_emitir_m, p95: e.nivel_al_emitir_m},
       ...e.proyeccion.filter(r => r.dia <= hz).map(r => ({t: new Date(r.fecha + 'T00:00:00Z'), p: r.prediccion, p05: r.p05, p20: r.p20, p80: r.p80, p95: r.p95, dia: r.dia}))];
     const W = Math.max(300, el.clientWidth), H = W < 500 ? 380 : Math.max(320, Math.min(420, W * 0.5)), chico = W < 560, m = {t: 24, r: chico ? 58 : 74, b: 30, l: 40};
     const t1 = fut[fut.length - 1].t;
     const x = d3.scaleUtc().domain([obs.length ? obs[0].t : t0, t1]).range([m.l, W - m.r]);
     const U = c.umbrales, iv = c.iv_foro, mesa = c.mesa_m;
-    const vals = [...obs.map(d => d.v), ...fut.flatMap(d => [d.p05, d.p95]), iv.max_m, mesa || 0];
+    const vals = [...obs.map(d => d.v).filter(v => v !== null), ...fut.flatMap(d => [d.p05, d.p95]), iv.max_m, ...(mesa != null ? [mesa] : [])];
     const y = d3.scaleLinear().domain([Math.floor(Math.min(...vals) - 0.3), Math.ceil(Math.max(...vals) + 0.3)]).range([H - m.b, m.t]);
     const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img')
       .attr('aria-label', `Proyección experimental de ${c.nombre} a ${hz} días, con el nivel de los últimos 60 días, su rango y la perspectiva oficial`);
@@ -64,7 +64,7 @@
     svg.append('path').attr('d', d3.area().x(d => x(d.t)).y0(d => y(d.p05)).y1(d => y(d.p95))(fut)).style('fill', c0).attr('opacity', 0.18);
     svg.append('path').attr('d', d3.area().x(d => x(d.t)).y0(d => y(d.p20)).y1(d => y(d.p80))(fut)).style('fill', c0).attr('opacity', 0.4);
     svg.append('path').attr('d', d3.line().x(d => x(d.t)).y(d => y(d.p))(fut)).attr('fill', 'none').style('stroke', c0).attr('stroke-width', 2.5).attr('stroke-dasharray', '7 5');
-    svg.append('path').attr('d', d3.line().x(d => x(d.t)).y(d => y(d.v))(obs)).attr('fill', 'none').style('stroke', 'var(--color-warn)').attr('stroke-width', 3);
+    svg.append('path').attr('d', d3.line().defined(d => d.v !== null).x(d => x(d.t)).y(d => y(d.v))(obs)).attr('fill', 'none').style('stroke', 'var(--color-warn)').attr('stroke-width', 3);
     svg.append('line').attr('x1', x0).attr('x2', x0).attr('y1', m.t).attr('y2', H - m.b).attr('stroke', 'var(--cds-chart-axis)').attr('stroke-dasharray', '2 3');
     svg.append('text').attr('class', 'halo').attr('x', x0 - 4).attr('y', m.t - 8).attr('text-anchor', 'end').text('emitida ' + dmc(e.datos_hasta));
     svg.append('circle').attr('cx', x0).attr('cy', y(e.nivel_al_emitir_m)).attr('r', 4.5).style('fill', 'var(--color-warn)');
@@ -74,7 +74,7 @@
     svg.append('text').attr('x', x(u.t) + 7).attr('y', y(u.p) + 18).text(dmc(u.t.toISOString().slice(0, 10)));
     // cursor / toque
     const tip = d3.select(el).append('div').attr('class', 'tip').style('display', 'none');
-    const todos = [...obs.map(d => ({t: d.t, txt: [`Nivel registrado: ${f2(d.v)} m`]})),
+    const todos = [...obs.map(d => ({t: d.t, txt: [d.v === null ? 'Nivel registrado: sin dato' : `Nivel registrado: ${f2(d.v)} m`]})),
       ...fut.slice(1).map(d => ({t: d.t, txt: [`Proyección a ${d.dia} días: ${f2(d.p)} m`, `Rango central: ${f2(d.p20)}–${f2(d.p80)} m`, `Rango amplio: ${f2(d.p05)}–${f2(d.p95)} m`]}))];
     const mostrar = ev => { const [px] = d3.pointer(ev); const t = x.invert(px); const d = todos.reduce((a, b) => Math.abs(b.t - t) < Math.abs(a.t - t) ? b : a);
       tip.style('display', null).selectAll('*').remove(); tip.append('b').text(dmc(d.t.toISOString().slice(0, 10))); for (const s of d.txt) tip.append('div').text(s);
