@@ -23,7 +23,8 @@
     document.querySelectorAll('#corto-hz .mmodo').forEach(o => { const on = +o.dataset.h === window.__hz; o.classList.toggle('on', on); o.setAttribute('aria-pressed', String(on)); });
     document.querySelectorAll('#corto-vista .mmodo').forEach(o => { const on = o.dataset.vista === window.__vista; o.classList.toggle('on', on); o.setAttribute('aria-pressed', String(on)); });
 
-    // Aclaración del plazo de 30 días (backtest 1980–2026 en crecidas: 1,09 m contra 1,13 m de la persistencia, IC 95% de la diferencia −0,35 a +0,23 m)
+    // Aclaración del plazo de 30 días (experimentos/fase1/README_crecidas_1980_2026.md: 406 fechas con el río > 5 m y subiendo,
+    // error medio 0,79 m contra 0,90 m de la persistencia, IC 95% de la diferencia −0,35 a +0,11 m)
     const av = document.getElementById('corto-aviso-30'); if (av) av.hidden = window.__hz !== 30;
   };
   const redibujar = () => { marcar(); for (const n of NAMES) dash.draw(n); };
