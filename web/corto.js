@@ -84,6 +84,13 @@
   dash.draw('ct-fecha', el => { const {r} = indRow(); el.textContent = r ? fdc(r.fecha_final) : '—'; });
   dash.draw('ct-emi', el => { const e = emision(VISTAS[window.__vista].id); el.textContent = e ? dm(e.f) : '—'; });
 
+  // Aviso de corrección (16/12/2026): las emisiones diarias desde el 10/12 se calcularon con las 9 estaciones de la ANA vacías.
+  // Mientras el arreglo no esté publicado, toda emisión nueva tiene el mismo error: el rango se extiende hasta la última.
+  dash.draw('aviso-correccion', el => {
+    const e = emision('corto_hoy'); const fin = e && e.f > '2026-12-15' ? e.f : '2026-12-15';
+    el.textContent = 'Corrección en curso (16/12/2026): por un error técnico, las proyecciones diarias del 10 al ' + dm(fin)
+      + ' se calcularon sin los datos de las estaciones de aguas arriba (Brasil) y probablemente quedaron bajas. Estamos corrigiéndolo. Para decisiones, seguí a la DMH y al SEN.';
+  });
   // Texto de la vista: con qué datos se emitió
   dash.draw('corto-vista-txt', el => {
     const v = window.__vista, a = dash.data(VISTAS[v].id), e = emision(VISTAS[v].id);
@@ -91,10 +98,8 @@
     if (a.status === 'error') { el.textContent = dash.ERROR_CARGA; return; }
     if (!e) { el.textContent = v === 'diaria' ? 'Todavía no hay ninguna proyección diaria guardada. Se emite una cada vez que la DMH publica un dato nuevo de Asunción.' : 'No se pudo cargar la proyección publicada.'; return; }
     if (v === '8-12') { el.textContent = 'Emitida el ' + dm(e.f) + ' con ' + f2(e.o) + ' m y no se recalcula: el nivel real que publica la DMH después se dibuja encima, para ver si acierta.'; return; }
-    const atr = (a.meta || []).find(x => x.label === 'Estaciones atrasadas');
     el.replaceChildren('Emitida con datos al ', Object.assign(document.createElement('b'), {textContent: dm(e.f) + ' (' + f2(e.o) + ' m)'}),
-      '. El mismo modelo, sin cambios, se corre de nuevo cada vez que la DMH publica un dato nuevo de Asunción; cada proyección queda guardada tal como salió y no se corrige después.' +
-      (atr ? ' Las estaciones de Brasil (ANA) entran con su último día completo: ' + atr.value + '.' : ''));
+      '. El mismo modelo, sin cambios, se corre de nuevo cada vez que la DMH publica un dato nuevo de Asunción; cada proyección queda guardada tal como salió y no se corrige después.');
   });
   // Cautela con el dato del experimento 2 (data/processed/corto_subidas_nuevas.csv, generado por experimentos/lluvia/exportar_web.py)
   dash.draw('corto-subidas-txt', el => {
