@@ -1,8 +1,34 @@
 [
- {"id": "iv_foro_2026",
+ {
+  "id": "iv_foro_2026",
   "fuente": "DMH – IV Foro Hidroclimático Nacional (Luque, 10 y 11 de diciembre de 2026), informe final, tabla 1 \"Niveles actuales y rangos pronosticados – río Paraguay\"",
   "url": "https://www.meteorologia.gov.py/wp-content/uploads/2026/12/INFORME_FINAL_IV_FORO_HIDROCLIMATICO_LUQUE2026-1.pdf",
-  "estacion": "Asunción", "nivel_al_10_12_m": 5.87, "maximo_min_m": 7.80, "maximo_max_m": 8.20,
-  "periodo": "diciembre 2026 – febrero 2027", "desde": "2026-12-01", "hasta": "2027-02-28", "fecha_pico": null,
-  "metodo": "Se elaboró tomando 2015 como año hidrológicamente semejante (observación de la tabla 1)."}
+  "estacion": "Asunción",
+  "nivel_al_10_12_m": 5.87,
+  "maximo_min_m": 7.8,
+  "maximo_max_m": 8.2,
+  "periodo": "diciembre 2026 – febrero 2027",
+  "desde": "2026-12-01",
+  "hasta": "2027-02-28",
+  "fecha_pico": null,
+  "metodo": "Se elaboró tomando 2015 como año hidrológicamente semejante (observación de la tabla 1)."
+ },
+ {
+  "id": "mesa_tecnica_2026_12_16",
+  "tipo": "punto",
+  "fuente": "Mesa Técnica Hidroclimática (conformada por la Presidencia de la República); proyección presentada por técnicos de la Facultad de Ingeniería (UNA). Publicado el 16/12/2026 por RCC y ADN Digital.",
+  "url": "https://rcc.com.py/nacionales/rio-paraguay-podria-alcanzar-los-890-metros-en-asuncion-el-27-de-diciembre/",
+  "url_2": "https://www.adndigital.com.py/con-el-agua-hasta-el-cuello-gobierno-forma-mesa-tecnica-de-expertos-climaticos/",
+  "estacion": "Asunción",
+  "nivel_m": 8.9,
+  "fecha": "2026-12-27",
+  "publicado": "2026-12-16",
+  "cita": "estimación dinámica que puede modificarse según las lluvias",
+  "otras_ciudades": {
+   "Concepción": 9.0,
+   "Alberdi": 10.0,
+   "Pilar": 9.0
+  },
+  "otras_ciudades_nota": "sin fecha, \"de mantenerse las condiciones hidrometeorológicas actuales\" (RCC)"
+ }
 ]

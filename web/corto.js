@@ -57,6 +57,7 @@
   // para su etiqueta (se calcula igual para las dos vistas, con el alto del gráfico).
   const ESPACIO = 64;
   // Referencia oficial (IV Foro, DMH): rango del nivel MÁXIMO de la temporada, sin fecha. Separada de nuestro modelo.
+  const refMesa = () => { const a = dash.data('ref_oficial'); return a.status === 'ok' && Array.isArray(a.data) ? a.data.find(d => d.id === 'mesa_tecnica_2026_12_16') || null : null; };
   const refOficial = () => { const a = dash.data('ref_oficial'); const r = a.status === 'ok' && Array.isArray(a.data) ? a.data.find(d => d.id === 'iv_foro_2026') : null; return r || null; };
   const dominioY = (hz, alto) => {
     let lo = Infinity, hi = TH.cr + 0.3;
@@ -64,6 +65,7 @@
       lo = Math.min(lo, d3.min(P.obs, d=>d.o) ?? Infinity, d3.min(P.fut, d=>d.p05) ?? Infinity);
       hi = Math.max(hi, d3.max(P.fut, d=>d.p95) ?? -Infinity, d3.max(P.obs, d=>d.o) ?? -Infinity); }
     const ro = refOficial(); if (ro) hi = Math.max(hi, ro.maximo_max_m);
+    const rm = refMesa(); if (rm) hi = Math.max(hi, rm.nivel_m);
     lo = Math.floor(lo); let top = Math.ceil(hi + 0.2);
     const ult = prep(VISTAS['8-12'].id, hz).obs.filter(d => d.dia > 0).pop();
     if (ult) while (top < ult.o + 10 && (top - ult.o) / (top - lo) * alto < ESPACIO) top++;
@@ -155,10 +157,13 @@
   });
   dash.draw('corto-ref-oficial', el => {
     el.replaceChildren(); if (dash.data('ref_oficial').status === 'error') { el.textContent = dash.ERROR_CARGA; return; }
-    const r = refOficial(); if (!r) return;
-    const b = document.createElement('b'); b.textContent = 'Perspectiva oficial DMH (IV Foro Hidroclimático, 10–11/12/2026): ';
-    const a = Object.assign(document.createElement('a'), {href: r.url, target: '_blank', rel: 'noopener', textContent: 'informe final, tabla 1'});
-    el.append(b, `nivel máximo en Asunción entre ${f2(r.maximo_min_m)} y ${f2(r.maximo_max_m)} m entre diciembre y febrero, sin fecha de pico (nivel al 10/12: ${f2(r.nivel_al_10_12_m)} m). ${r.metodo.replace('Se elaboró tomando 2015 como año hidrológicamente semejante (observación de la tabla 1).', 'Se elaboró tomando 2015 como año parecido.')} Es una referencia aparte: no sale de nuestro modelo ni se mezcla con él (`, a, ').');
+    const r = refOficial(), q = refMesa(); if (!r && !q) return;
+    const lk = (href, t) => Object.assign(document.createElement('a'), {href, target: '_blank', rel: 'noopener', textContent: t});
+    el.append(Object.assign(document.createElement('b'), {textContent: 'Perspectivas oficiales, aparte de nuestro modelo (no salen de él ni se mezclan con él). '}));
+    if (q) el.append(Object.assign(document.createElement('b'), {textContent: 'Mesa Técnica Hidroclimática (16/12): '}),
+      `${f2(q.nivel_m)} m en Asunción hacia el ${dm(q.fecha)}, "${q.cita}"; la proyección la presentaron técnicos de la Facultad de Ingeniería (`, lk(q.url, 'RCC'), ', ', lk(q.url_2, 'ADN Digital'), '). ');
+    if (r) el.append(Object.assign(document.createElement('b'), {textContent: 'IV Foro Hidroclimático (DMH, 10–11/12): '}),
+      `máximo entre ${f2(r.maximo_min_m)} y ${f2(r.maximo_max_m)} m entre diciembre y febrero, sin fecha de pico, tomando 2015 como año parecido (`, lk(r.url, 'informe final, tabla 1'), ').');
   });
   dash.draw('corto-ley-obs', el => { el.textContent = window.__vista === '8-12' ? 'Nivel registrado (DMH), también después de emitida la proyección' : 'Nivel registrado (DMH) hasta el día de emisión'; });
 
@@ -231,10 +236,18 @@
     if (ro) {   // franja horizontal en todo el ancho futuro: no tiene fecha de pico
       const x0 = x(rows.find(d=>d.dia===0).t), x1 = W - m.r;
       svg.append('rect').attr('x', x0).attr('width', x1 - x0).attr('y', y(ro.maximo_max_m)).attr('height', y(ro.maximo_min_m) - y(ro.maximo_max_m))
-        .style('fill', 'none').style('stroke', '#7c3aed').attr('stroke-width', 1.5).attr('stroke-dasharray', '5 3');
-      svg.append('rect').attr('x', x0).attr('width', x1 - x0).attr('y', y(ro.maximo_max_m)).attr('height', y(ro.maximo_min_m) - y(ro.maximo_max_m)).style('fill', '#7c3aed').attr('opacity', 0.08);
-      svg.append('text').attr('class','halo obst').attr('x', x0 - 4).attr('y', W < 560 ? y(ro.maximo_min_m) + 14 : y(ro.maximo_max_m) + 4).attr('text-anchor', 'end').style('fill', '#7c3aed').style('font-weight', 600)
-        .text(W < 560 ? 'DMH: máx. 7,80–8,20' : 'Perspectiva oficial DMH: máximo 7,80–8,20 m (dic–feb)');
+        .style('fill', 'none').style('stroke', '#7c3aed').attr('stroke-width', 1).attr('stroke-dasharray', '4 4').attr('opacity', 0.45);
+      svg.append('rect').attr('x', x0).attr('width', x1 - x0).attr('y', y(ro.maximo_max_m)).attr('height', y(ro.maximo_min_m) - y(ro.maximo_max_m)).style('fill', '#7c3aed').attr('opacity', 0.04);
+      svg.append('text').attr('class','halo obst').attr('x', x0 - 4).attr('y', y(ro.maximo_min_m) + 14).attr('text-anchor', 'end').style('fill', '#7c3aed').attr('opacity', 0.75)
+        .text(W < 560 ? 'IV Foro: 7,80–8,20' : 'IV Foro, 10–11/12: máximo 7,80–8,20 m (dic–feb)');
+    }
+    const rm = refMesa();
+    if (rm) {   // Mesa Técnica (16/12): un punto con fecha; si el plazo elegido no llega a esa fecha, una marca en el borde derecho
+      const tm = new Date(rm.fecha + 'T00:00:00Z'), dentro = tm <= x.domain()[1], px = dentro ? x(tm) : W - m.r, py = y(rm.nivel_m);
+      const txt = (W < 560 ? 'Mesa Técnica: ' : 'Mesa Técnica (16/12): ') + f2(rm.nivel_m) + ' m el ' + dm(rm.fecha) + (dentro ? '' : ' →');
+      if (dentro) svg.append('circle').attr('cx', px).attr('cy', py).attr('r', 5).style('fill', '#7c3aed').style('stroke', 'var(--color-panel)').attr('stroke-width', 1.5);
+      else svg.append('path').attr('d', `M${px - 8},${py - 6} L${px},${py} L${px - 8},${py + 6}`).style('fill', 'none').style('stroke', '#7c3aed').attr('stroke-width', 2);
+      svg.append('text').attr('class', 'halo obst').attr('x', px - 9).attr('y', py - 9).attr('text-anchor', 'end').style('fill', '#7c3aed').style('font-weight', 600).text(txt);
     }
     const c0 = dash.colors[0];
     svg.append('path').attr('d', d3.area().x(d=>x(d.t)).y0(d=>y(d.p05)).y1(d=>y(d.p95))(fut)).style('fill',c0).attr('opacity',0.18);
