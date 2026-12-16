@@ -1,6 +1,7 @@
 # ciudades.py — sección "Otras ciudades" (Concepción, Vallemí, Alberdi, Pilar). Paso NO bloqueante de la cadena diaria.
 # Fuentes, todas de la DMH ("niveles de ANNP y Armada Nacional, publicados por la DMH"):
-#   - historia larga de vermas_convencional.php (data/raw/dmh_historia/): Concepción desde 1909, Vallemí desde 1971, Pilar desde 1932;
+#   - historia larga de https://www.meteorologia.gov.py/nivel-rio/vermas_convencional.php (data/raw/dmh_historia/, bajada con
+#     experimentos/dmh_historia/bajar_historia.py): Concepción desde 1909, Vallemí desde 1971, Pilar desde 1932;
 #   - Alberdi: data/raw/parana/DMH_Alberdi.csv (desde 1988);
 #   - dato diario de la cadena (data/raw/estaciones/, fuente DMH) para los días posteriores a la historia.
 # Tramos dudosos que NO entran en la base de comparación (se dicen en la página):
@@ -89,13 +90,20 @@ def ciudad(k, c):
     ult60 = dl[dl.index > f - pd.Timedelta(days=60)]
     m7 = dl.rolling(7, min_periods=7).mean()
     sem = lambda t: None if pd.isna(m7.get(t)) else round(float(m7.get(t)), 1)
+    # días sin dato de la temporada actual (desde el 1/9/2026 hasta el último dato), agrupados en tramos
+    tt = s[s.index >= '2026-09-01'].asfreq('D'); vac = tt[tt.isna()].index; faltan = []
+    for d in vac:
+        if faltan and (d - pd.Timestamp(faltan[-1]['hasta'])).days == 1: faltan[-1]['hasta'] = d.strftime('%Y-%m-%d'); faltan[-1]['dias'] += 1
+        else: faltan.append(dict(desde=d.strftime('%Y-%m-%d'), hasta=d.strftime('%Y-%m-%d'), dias=1))
     return dict(nombre=c['nombre'], fecha=f.strftime('%Y-%m-%d'), nivel_m=round(v, 2),
                 cambio_diario_cm=None if ayer is None or pd.isna(ayer) else int(round((v - ayer) * 100)),
                 categoria=categoria(v, c['umbrales']), umbrales=dict(zip(['P85', 'P90', 'P95', 'P99'], c['umbrales'])),
                 desde=int(base.index.min().year), anios_por_fecha=[int(min(r['n'] for r in filas)), int(max(r['n'] for r in filas))],
                 excluidos=[t for _, _, t in c['excluir']], frase=hoy.get('frase'), frase_fecha=hoy['fecha'],
                 epoca=filas, temporadas=temporadas, referencias=[f'{a}-{str(a + 1)[2:]}' for a in refs],
-                cambio=[dict(fecha=t.strftime('%Y-%m-%d'), cm=None if pd.isna(x) else int(round(x))) for t, x in ult60.items()],
+                cambio=[dict(fecha=t.strftime('%Y-%m-%d'), cm=None if pd.isna(x) else int(round(x)), m7=sem(t),
+                             nivel=None if pd.isna(s.get(t, np.nan)) else round(float(s.get(t)), 2)) for t, x in ult60.items()],
+                faltan_2026_27=faltan,
                 media7_cm=sem(f), media7_anterior_cm=sem(f - pd.Timedelta(days=7)),
                 iv_foro=dict(min_m=c['iv_foro'][0], max_m=c['iv_foro'][1], nivel_al_10_12_m=c['iv_foro_al_10_12']),
                 mesa_m=c['mesa'])

@@ -40,7 +40,7 @@
 
   // Dibujo del gráfico de época, compartido con la sección Otras ciudades (ciudades.js). R: filas con x (0–364), md, n, p10, p50,
   // p90, mx, amx y una columna por temporada; SERIES: [{k, nombre, color, w}], la primera es la actual; UMB: [[nivel, texto]];
-  // opts: {aria, techo (mínimo del eje y), sinEtiquetaChico: [k]}.
+  // opts: {aria, techo (mínimo del eje y), sinEtiquetaChico: [k], umbralesEnLeyendaChico (en el celular, sin texto sobre las líneas)}.
   const grafico = (el, R, SERIES, UMB, opts) => {
     const ACT = SERIES[0].k;
     const W = Math.max(300, el.clientWidth), H = Math.max(380, Math.min(440, W * 0.5)), chico = W < 500;
@@ -68,7 +68,7 @@
     const tg = svg.append('g');
     UMB.forEach(([v, l]) => {
       tg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(v)).attr('y2', y(v)).attr('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 4');
-      tg.append('text').attr('class', 'halo').attr('x', W - m.r - 2).attr('y', y(v) - 4).attr('text-anchor', 'end').text(l + ' ' + f2(v) + ' m'); });
+      if (!(chico && opts.umbralesEnLeyendaChico)) tg.append('text').attr('class', 'halo').attr('x', W - m.r - 2).attr('y', y(v) - 4).attr('text-anchor', 'end').text(l + ' ' + f2(v) + ' m'); });
     // temporadas (la actual, arriba de todo)
     for (const s of [...SERIES].reverse())
       svg.append('path').datum(R).attr('d', linea(s.k)).attr('fill', 'none').style('stroke', s.color).attr('stroke-width', s.w);

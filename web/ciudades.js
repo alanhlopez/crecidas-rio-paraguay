@@ -60,7 +60,7 @@
       ...Object.fromEntries(S.map(s => [s.k, c.temporadas[s.k] && c.temporadas[s.k][d.pos] != null ? c.temporadas[s.k][d.pos] : null]))}));
     const U = c.umbrales;
     window.RP_grafEpoca(el, R, S, [[U.P85, 'Vigilancia (P85)'], [U.P90, 'Advertencia (P90)'], [U.P95, 'Crítico (P95)'], [U.P99, 'Desastre (P99)']],
-      {sinEtiquetaChico: S.slice(1).map(s => s.k), aria: `Nivel del río en ${c.nombre} por fecha del año, de septiembre a agosto: lo habitual, la mediana y el máximo de cada día desde ${c.desde}, la temporada 2026-27 y sus crecidas de referencia ${c.referencias.join(', ')}`});
+      {sinEtiquetaChico: S.slice(1).map(s => s.k), umbralesEnLeyendaChico: true, aria: `Nivel del río en ${c.nombre} por fecha del año, de septiembre a agosto: lo habitual, la mediana y el máximo de cada día desde ${c.desde}, la temporada 2026-27 y sus crecidas de referencia ${c.referencias.join(', ')}`});
   });
   dash.draw('ciudad-ley', el => {
     const c = ciudad(); if (!c) { el.replaceChildren(); return; }
@@ -69,7 +69,7 @@
       it({height: '10px', background: 'var(--cds-chart-muted)', opacity: '.3'}, 'Lo habitual: 8 de cada 10 años (percentil 10 a 90)'),
       it({backgroundImage: 'repeating-linear-gradient(90deg,var(--cds-text-secondary) 0 4px,transparent 4px 7px)'}, 'Mediana de cada día'),
       it({background: 'var(--color-fg)', opacity: '.7'}, 'Máximo de cada día (el año, al pasar el cursor)'),
-      it({background: 'var(--cds-chart-reference)'}, 'Umbrales de la DMH (P85, P90, P95, P99)'));
+      it({background: 'var(--cds-chart-reference)'}, `Umbrales de la DMH: Vigilancia (P85) ${f2(c.umbrales.P85)}, Advertencia (P90) ${f2(c.umbrales.P90)}, Crítico (P95) ${f2(c.umbrales.P95)} y Desastre (P99) ${f2(c.umbrales.P99)} m`));
   });
   dash.draw('ciudad-epoca-nota', el => {
     const c = ciudad(); if (!c) { el.textContent = ''; return; }
@@ -77,7 +77,8 @@
     el.textContent = `Nivel diario en ${c.nombre} (DMH) por fecha del año, de septiembre a agosto. Lo habitual, la mediana y el máximo salen de los años ${c.desde} a agosto de 2026, sin la temporada actual: `
       + (a === b ? `${a} años por fecha` : `entre ${a} y ${b} años por fecha`) + ', según cuántos tienen dato ese día. Los días sin dato no se rellenan y el 29 de febrero se deja afuera. '
       + `Las crecidas de referencia son las tres temporadas con el pico más alto en este puerto (${c.referencias.join(', ')}). `
-      + (c.excluidos.length ? 'Fuera de la base, por dudosos: ' + c.excluidos.join('; ') + '.' : '');
+      + (c.excluidos.length ? 'Fuera de la base, por dudosos: ' + c.excluidos.join('; ') + '. ' : '')
+      + ((c.faltan_2026_27 || []).length ? 'A la temporada 2026-27 le faltan datos de la DMH: ' + c.faltan_2026_27.map(t => t.desde === t.hasta ? dmc(t.desde) : `del ${dmc(t.desde)} al ${dmc(t.hasta)}`).join(', ') + ' (la línea queda cortada).' : '');
   });
 
   // ¿Cuánto sube por día?
@@ -87,24 +88,44 @@
     el.textContent = c.media7_cm == null ? `Faltan días con dato para el promedio de la última semana (al ${dmc(c.fecha)}).`
       : `En los últimos 7 días (al ${dmc(c.fecha)}) ${t(c.media7_cm)} en promedio; la semana anterior, ${c.media7_anterior_cm == null ? 'sin dato completo' : t(c.media7_anterior_cm).replace(' por día', '')}.`;
   });
+  // Igual que "¿Cuánto sube por día?" de Asunción (delta.js): barras azules si subió y grises si bajó, línea del promedio de 7 días,
+  // línea del 0 y el mismo cuadro al pasar el cursor o tocar. Los días sin dato quedan en blanco.
   dash.draw('ciudad-sube-graf', el => {
     const c = ciudad(); el.querySelectorAll('svg,.tip').forEach(n => n.remove()); if (!c) return;
-    const R = c.cambio.map(d => ({t: new Date(d.fecha + 'T00:00:00Z'), f: d.fecha, v: d.cm})).filter(d => d.v !== null);
-    const W = Math.max(300, el.clientWidth), H = 220, m = {t: 10, r: 10, b: 26, l: 44};
-    const x = d3.scaleBand().domain(c.cambio.map(d => d.fecha)).range([m.l, W - m.r]).padding(0.15);
-    const ext = d3.extent(R, d => d.v); const y = d3.scaleLinear().domain([Math.min(0, ext[0] || 0), Math.max(0, ext[1] || 0)]).nice().range([H - m.b, m.t]);
-    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', `Cambio diario del nivel en ${c.nombre}, últimos 60 días, en centímetros`);
-    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat(d => d + ' cm')).call(g => g.select('.domain').remove()).call(g => g.selectAll('line').attr('stroke', 'var(--cds-chart-grid)'));
-    const marcas = c.cambio.filter((d, i) => i % (W < 500 ? 15 : 10) === 0).map(d => d.fecha);
-    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(marcas).tickFormat(dmc)).call(g => g.select('.domain').attr('stroke', 'var(--cds-chart-axis)'));
-    svg.append('g').selectAll('rect').data(R).join('rect').attr('x', d => x(d.f)).attr('width', x.bandwidth())
-      .attr('y', d => y(Math.max(0, d.v))).attr('height', d => Math.abs(y(d.v) - y(0))).style('fill', d => d.v >= 0 ? 'var(--color-warn)' : 'var(--cds-chart-muted)');
+    const R = c.cambio.map(d => ({f: d.fecha, d: d.cm, m: d.m7 == null ? null : d.m7, n: d.nivel}));
+    const W = Math.max(300, el.clientWidth), H = W < 500 ? 380 : Math.max(320, Math.min(420, W * 0.5)), m = {t: 30, r: 14, b: 40, l: 46};
+    const x = d3.scaleBand().domain(R.map(d => d.f)).range([m.l, W - m.r]).paddingInner(0.2), xc = f => x(f) + x.bandwidth() / 2;
+    const vals = [0, ...R.map(d => d.d), ...R.map(d => d.m)].filter(v => v !== null);
+    const y = d3.scaleLinear().domain([Math.min(-5, d3.min(vals)), Math.max(10, d3.max(vals))]).nice().range([H - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img')
+      .attr('aria-label', `Cambio diario del nivel en ${c.nombre}, últimos 60 días, en centímetros, con el promedio de 7 días`);
+    const step = W < 500 ? 15 : 10, marcas = R.filter((d, i) => i % step === 0).map(d => d.f);
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(marcas).tickSize(4).tickFormat(dmc))
+      .call(g => g.select('.domain').remove()).call(g => g.selectAll('line').attr('stroke', 'var(--cds-chart-axis)'));
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6).tickSize(-(W - m.l - m.r)).tickFormat(d => d + ' cm'))
+      .call(g => g.select('.domain').remove()).call(g => g.selectAll('line').attr('stroke', 'var(--cds-chart-grid)'));
+    svg.append('g').selectAll('rect').data(R.filter(d => d.d !== null)).join('rect').attr('x', d => x(d.f)).attr('width', x.bandwidth())
+      .attr('y', d => y(Math.max(0, d.d))).attr('height', d => Math.abs(y(d.d) - y(0))).style('fill', d => d.d > 0 ? dash.colors[0] : 'var(--cds-chart-muted)');
+    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).attr('stroke', 'var(--color-fg)').attr('stroke-width', 1.2);
+    svg.append('text').attr('x', m.l).attr('y', 14).style('fill', 'var(--color-fg-muted)').text(W < 500 ? 'Sobre el 0 sube; debajo, baja' : 'Sobre la línea del 0, el río sube; debajo, baja');
+    svg.append('path').attr('d', d3.line().defined(d => d.m !== null).x(d => xc(d.f)).y(d => y(d.m))(R)).attr('fill', 'none').style('stroke', 'var(--color-fg)').attr('stroke-width', 2.5);
     const tip = d3.select(el).append('div').attr('class', 'tip').style('display', 'none');
-    const mostrar = ev => { const [px] = d3.pointer(ev); const i = Math.floor((px - m.l) / x.step()); const d = c.cambio[Math.max(0, Math.min(c.cambio.length - 1, i))]; if (!d) return;
-      tip.style('display', null).text(dmc(d.fecha) + ': ' + (d.cm == null ? 'sin dato' : (d.cm > 0 ? '+' : '') + d.cm + ' cm'));
-      const lx = x(d.fecha) + 12; tip.style('left', Math.min(lx, W - 120) + 'px').style('top', m.t + 'px'); };
+    const guia = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).attr('stroke', 'var(--cds-chart-axis)').style('display', 'none');
+    const fdl = s => { const [a, b, d] = s.split('-'); return (+d) + '/' + (+b) + '/' + a; };
+    const mostrar = ev => {
+      const [px] = d3.pointer(ev); const i = Math.max(0, Math.min(R.length - 1, Math.round((px - m.l) / x.step() - 0.5))); const p = R[i]; if (!p) return;
+      guia.style('display', null).attr('x1', xc(p.f)).attr('x2', xc(p.f));
+      tip.style('display', null).selectAll('*').remove();
+      tip.append('b').text(fdl(p.f));
+      tip.append('div').text(p.d === null ? 'Cambio del día: sin dato' : `Cambio del día: ${p.d > 0 ? '+' : ''}${p.d} cm`);
+      tip.append('div').text(p.m === null ? 'Promedio 7 días: sin dato' : `Promedio 7 días: ${p.m > 0 ? '+' : ''}${f1(p.m)} cm`);
+      if (p.n !== null) tip.append('div').text('Nivel: ' + f2(p.n) + ' m');
+      const tw = tip.node().offsetWidth; let lx = xc(p.f) + 12; if (lx + tw > W) lx = xc(p.f) - tw - 12;
+      tip.style('left', Math.max(0, lx) + 'px').style('top', m.t + 'px');
+    };
     svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).attr('fill', 'transparent').style('touch-action', 'pan-y')
-      .on('pointermove', mostrar).on('pointerdown', mostrar).on('pointerleave', ev => { if (ev.pointerType !== 'touch') tip.style('display', 'none'); });
+      .on('pointermove', mostrar).on('pointerdown', mostrar)
+      .on('pointerleave', ev => { if (ev.pointerType === 'touch') return; tip.style('display', 'none'); guia.style('display', 'none'); });
   });
 
   // Perspectiva oficial
