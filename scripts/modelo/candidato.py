@@ -34,7 +34,7 @@ def emitir(hasta=None):
     t0 = D['XB'].index[-1]
     medido = atrasos_ana(t0, hasta)
     atraso = {nm: (None if medido[nm] is None else max(ATRASO[nm], medido[nm])) for nm in ATRASO}
-    XUa, excluidas = ana_atrasada(D['XU'], atraso)
+    XUa, excluidas = ana_atrasada(D['XU'], atraso, t0)
     X = pd.concat([D['XB'], XUa], axis=1); x0 = X.loc[[t0]]
     vacias = [c for c in XUa.columns if pd.isna(x0[c].iloc[0])]
     if vacias: raise EntradasIncompletas(f'candidato: variables de la ANA vacías en {t0.date()}: {vacias}'); n0 = float(fill.iloc[-1]); d10 = float(D['XB'].d10.iloc[-1])
@@ -46,7 +46,7 @@ def emitir(hasta=None):
         m = lgb.LGBMRegressor(**PARAMS, objective='quantile', alpha=0.5).fit(X[tr], Y.loc[tr, h])
         p = n0 + float(m.predict(x0)[0]); q = {k: float(np.interp(h, HV, R[f'e_{k}'].values)) for k in ('p05', 'p20', 'p80', 'p95')}
         filas.append(dict(fecha=(t0 + pd.Timedelta(days=h)).strftime('%Y-%m-%d'), dia=h, prediccion=round(p, 2), **{k: round(p + v, 2) for k, v in q.items()}))
-    return dict(t0=t0, nivel0=n0, d10=d10, situacion=sit, filas=filas, atraso=atraso, excluidas=excluidas)
+    return dict(t0=t0, nivel0=n0, d10=d10, situacion=sit, filas=filas, atraso=atraso, excluidas=list(excluidas))
 
 
 def main():

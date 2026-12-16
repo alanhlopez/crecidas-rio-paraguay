@@ -1,0 +1,16 @@
+situacion,h,n,declarada_amplio_pct,declarada_central_pct,amplio_sincronico_pct,amplio_publicado_pct,amplio_atraso1_pct,central_sincronico_pct,central_publicado_pct,central_atraso1_pct
+bajada,1,1035,87,54,89,89,89,58,56,59
+bajada,3,1036,87,57,90,89,90,60,53,60
+bajada,7,1035,89,58,90,90,90,60,45,58
+bajada,15,1034,91,63,92,90,91,63,49,60
+bajada,30,1027,93,71,93,89,93,67,55,67
+estable,1,10985,86,52,89,88,89,56,54,56
+estable,3,10984,87,54,89,88,89,57,53,57
+estable,7,10986,87,55,89,88,89,58,49,56
+estable,15,10982,87,55,89,87,89,58,48,57
+estable,30,10981,87,56,89,84,89,59,47,58
+subida,1,1447,94,64,94,93,94,68,65,68
+subida,3,1445,93,62,95,94,94,68,64,66
+subida,7,1440,93,63,96,95,95,73,67,71
+subida,15,1437,88,60,96,95,96,73,70,71
+subida,30,1430,88,50,95,91,94,65,59,65

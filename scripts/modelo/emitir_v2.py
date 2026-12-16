@@ -11,7 +11,7 @@
 #   ANA llega con atraso, en la fecha de emisión quedaban vacías (NaN) y el modelo proyectaba sin las 9 estaciones. Desde la
 #   corrección, para cada estación se mide el atraso real al emitir (días entre su último dato y el de Asunción) y sus
 #   variables se atrasan ese mismo número de días al entrenar y al predecir. Una estación con más de MAX_ATRASO días de
-#   atraso se excluye ese día (entrenamiento y predicción). Si falta Porto Murtinho o más de 3 estaciones, la emisión sale
+#   atraso, o con variables vacías por un hueco de más de 5 días en su serie, se excluye ese día (entrenamiento y predicción). Si falta Porto Murtinho o más de 3 estaciones, la emisión sale
 #   con aviso_entradas. Control: si una variable de la ANA que se usa queda vacía en la fecha de emisión, la emisión se
 #   frena (EntradasIncompletas); nunca se predice con NaN por atraso.
 # Uso: python -m modelo.emitir_v2 [--hasta AAAA-MM-DD] --salida CARPETA
@@ -47,21 +47,28 @@ def atrasos_ana(t0, hasta=None):
     return out
 
 
-def ana_atrasada(XU, atraso):
-    """Variables de la ANA con cada estación atrasada su propio atraso; excluye las de más de MAX_ATRASO días."""
-    partes, excluidas = [], []
+def ana_atrasada(XU, atraso, t0=None):
+    """Variables de la ANA con cada estación atrasada su propio atraso. Se excluyen (entrenamiento y predicción) las estaciones
+    con más de MAX_ATRASO días de atraso y, si se da t0, las que igual quedan con alguna variable vacía en t0 por un hueco en
+    su serie (más de 5 días seguidos sin dato). Devuelve (variables, {estación: motivo})."""
+    partes, excluidas = [], {}
     for nm, l in atraso.items():
         cols = [c for c in XU.columns if c == nm or c.startswith(nm + '_')]
-        if l is None or l > MAX_ATRASO: excluidas.append(nm); continue
-        partes.append(XU[cols].shift(l))
+        if l is None: excluidas[nm] = 'sin datos'; continue
+        if l > MAX_ATRASO: excluidas[nm] = f'{l} días de atraso'; continue
+        x = XU[cols].shift(l)
+        if t0 is not None:
+            vac = [c for c in cols if pd.isna(x.at[t0, c])]
+            if vac: excluidas[nm] = 'hueco en la serie (' + ', '.join(vac) + ' vacías)'; continue
+        partes.append(x)
     return (pd.concat(partes, axis=1) if partes else pd.DataFrame(index=XU.index)), excluidas
 
 
 def aviso_entradas(excluidas):
     nombres = {nm: NOMBRES_UP[c] for c, nm in UP.items()}
     if 'pmurtinho' in excluidas or len(excluidas) > 3:
-        return ('Proyección emitida sin ' + ', '.join(nombres[n] for n in excluidas)
-                + f' (más de {MAX_ATRASO} días de atraso o sin datos): menos confiable que de costumbre.')
+        return ('Proyección emitida sin ' + ', '.join(f'{nombres[n]} ({m})' for n, m in excluidas.items())
+                + ': menos confiable que de costumbre.')
     return None
 
 
@@ -104,7 +111,7 @@ def emitir(hasta=None, eb=None, ana_hasta=None):
     corte_ana = pd.Timestamp(ana_hasta) if ana_hasta is not None else hasta
     if ana_hasta is not None: XU = feats_up(fill.index, corte_ana)
     atraso = atrasos_ana(t0, corte_ana)
-    XUa, excluidas = ana_atrasada(XU, atraso)   # el mismo atraso al entrenar y al predecir
+    XUa, excluidas = ana_atrasada(XU, atraso, t0)   # el mismo atraso al entrenar y al predecir
     X = pd.concat([XB, XUa], axis=1); x0 = X.loc[[t0]]
     vacias = [c for c in XUa.columns if pd.isna(x0[c].iloc[0])]
     if vacias:
@@ -115,7 +122,7 @@ def emitir(hasta=None, eb=None, ana_hasta=None):
         s = serie_up(code, corte_ana).dropna()
         ult = s.index.max()
         entradas.append(dict(codigo=code, estacion=NOMBRES_UP[code], ultimo_dato=ult.strftime('%Y-%m-%d'),
-                             dias_de_atraso=int((t0 - ult).days), atraso_usado=atraso[nm], excluida=nm in excluidas,
+                             dias_de_atraso=int((t0 - ult).days), atraso_usado=atraso[nm], excluida=nm in excluidas, motivo_exclusion=excluidas.get(nm),
                              sin_valor=bool(nm not in excluidas and pd.isna(x0[nm].iloc[0]))))
     pred = {}
     for h in H:

@@ -20,7 +20,7 @@ def emitir_var(t0, ana_hasta, var):
     if var == 'sincronica': XU = feats_up(idx, t0)
     else: XU = feats_up(idx, ana_hasta)
     if var == 'atrasada':
-        lag = {nm: (t0 - serie_up(c, ana_hasta).dropna().index.max()).days for c, nm in UP.items()}
+        lag = {nm: max(0, (t0 - serie_up(c, ana_hasta).dropna().index.max()).days) for c, nm in UP.items()}   # ANA adelantada: atraso 0
         XU = pd.concat([XU[[c for c in XU.columns if c == nm or c.startswith(nm + '_')]].shift(lag[nm]) for nm in UP.values()], axis=1)
     X = pd.concat([XB, XU], axis=1); x0 = X.loc[[t0]].copy()
     if var == 'vacias': x0[XU.columns] = np.nan
