@@ -19,8 +19,13 @@ def epoca_hoy(raw):
     """Control de la frase calculada de "¿Es normal este nivel para la época del año?" (epoca_hoy.json, pipeline/epoca.py), con
     un cálculo aparte: último dato contra el mismo día y mes de 1904 al 31/8/2026. Tiene que nombrar el nivel, el puesto correcto
     y el máximo con su año, y no decir "récord histórico"."""
-    h = json.load(open(PROC / 'epoca_hoy.json'))['rows'][0]
     s = raw.dropna(); f, v = s.index[-1], round(float(s.iloc[-1]), 2)
+    try:
+        h = json.load(open(PROC / 'epoca_hoy.json'))['rows'][0]
+    except Exception as e:   # nunca frena la cadena: la frase queda marcada y se avisa
+        return False, f'no se pudo leer epoca_hoy.json ({type(e).__name__}: {e})'
+    if h.get('fecha') != f'{f:%Y-%m-%d}':
+        return False, f"epoca_hoy.json es del {h.get('fecha')} y el último dato de Asunción es del {f.date()} (epoca.py no corrió o falló)"
     b = s[(s.index <= '2026-08-31') & (s.index.month == f.month) & (s.index.day == f.day)].round(2)
     if b.empty: return h.get('frase') is None, f'{f.date()}: sin base para esta fecha'
     mx, am = float(b.max()), int(b.idxmax().year); puesto = int((b > v).sum()) + 1
@@ -42,7 +47,8 @@ def main():
     ahora_py = pd.Timestamp.now(tz='America/Asuncion')
 
     maximo = serie.idxmax()
-    ep_ok, ep_det = epoca_hoy(raw)
+    try: ep_ok, ep_det = epoca_hoy(raw)
+    except Exception as e: ep_ok, ep_det = False, f'control epoca-hoy falló ({type(e).__name__}: {e})'
     af = {
         'epoca-hoy': (ep_ok, ep_det),
         'crecida-en-curso': (len(cur) == 1, f'crecidas en curso: {len(cur)}'),

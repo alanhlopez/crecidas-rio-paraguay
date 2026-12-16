@@ -7,7 +7,7 @@
 #   - Días sin dato: no se rellenan. Cada fecha del año usa solo los años con dato ese día (columna n_anios); las líneas de cada
 #     temporada quedan cortadas donde falta el dato.
 # Por fecha del año: percentiles 10, 50 (mediana) y 90 de los años de la base, máximo y año del máximo.
-# Salidas: data/processed/epoca.csv (una fila por fecha del año, con la temporada 2026-27 y las de 1982-83 y 2015-16) y
+# Salidas: data/processed/epoca.csv (una fila por fecha del año, con la temporada 2026-27 y las de 1982-83, 2015-16 y 2018-19) y
 #          data/processed/epoca_hoy.json (último dato contra la base de su fecha, con la frase que muestra la página; la
 #          verifica estado.py, afirmación 'epoca-hoy').
 import json
@@ -19,7 +19,7 @@ from pipeline.rutas import ASU, PROC
 
 FIN_BASE = pd.Timestamp('2026-08-31')
 ACTUAL = 2026                       # temporada 2026-27 (1/9/2026 – 31/8/2027)
-OTRAS = [1982, 2015]                # 1982-83 y 2015-16
+OTRAS = [1982, 2015, 2018]          # 1982-83, 2015-16 y 2018-19
 MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
 # 365 fechas del año en orden de temporada (1/9 … 31/8), sin el 29/2
 EJE = [d.strftime('%m-%d') for d in pd.date_range('2025-09-01', '2026-08-31')]

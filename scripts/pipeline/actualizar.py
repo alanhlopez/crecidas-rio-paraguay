@@ -6,6 +6,7 @@
 #        → annp (planilla diaria de la ANNP, solo las nuevas, no bloquea; se guarda)
 #        → dmh_pronosticos (boletines e informes de pronóstico de la DMH, 1 vez por día, no bloquea; uso interno)
 #        → dmh_automaticas (última lectura de las estaciones automáticas de la DMH en cada corrida, no bloquea; solo se guarda) → corrientes → ev → prep → build_proy → cuenca → corto (observado de la proyección congelada)
+#        → epoca (nivel contra la misma fecha de 1904–2026, sección Hoy; no bloquea: si falla, queda el archivo anterior)
 #        → modelo.registrar (proyección del día si hay dato nuevo de Asunción + evaluación)
 #        → estado (fechas y verificación de frases escritas a mano; imprime AVISO si alguna dejó de ser cierta)
 #        → entradas (huella de los datos crudos en data/entradas/registro.jsonl, si cambiaron)
@@ -24,8 +25,11 @@ import time
 from pipeline.rutas import PROC, WEB, WEB_DATA
 
 DESCARGAS = ['pipeline.descargar_dmh', 'pipeline.descargar_ana']
-PASOS = ['pipeline.corrientes', 'pipeline.ev', 'pipeline.prep', 'pipeline.build_proy', 'pipeline.cuenca', 'pipeline.corto', 'pipeline.epoca',
+PASOS = ['pipeline.corrientes', 'pipeline.ev', 'pipeline.prep', 'pipeline.build_proy', 'pipeline.cuenca', 'pipeline.corto',
          'modelo.registrar', 'pipeline.estado', 'pipeline.entradas']
+
+
+OPCIONALES = {'epoca.csv', 'epoca_hoy.json'}   # salen de pasos no bloqueantes: si faltan, no frenan la copia
 
 
 def copiar_web():
@@ -38,6 +42,8 @@ def copiar_web():
         if f == TERRENO and not ctl['ok']: continue
         src, dst = PROC / f, WEB_DATA / f
         if not src.exists():
+            if f in OPCIONALES:   # de un paso no bloqueante: queda publicado el anterior
+                print(f'web/data: AVISO falta {f} en data/processed (falló su paso); queda el publicado antes', file=sys.stderr); continue
             raise FileNotFoundError(f'datasets.json pide {f} y no está en data/processed')
         if not dst.exists() or src.read_bytes() != dst.read_bytes():
             shutil.copyfile(src, dst); cambiados.append(f)
@@ -71,6 +77,7 @@ def main(argv=None):
         no_bloqueante('dmh_pronosticos', 'pipeline.descargar_dmh_pronosticos')   # 1 vez por día; no va a la web ni al modelo
         no_bloqueante('annp', 'pipeline.descargar_annp')   # planilla diaria de la ANNP (incluye Coímbra); se guarda, no se usa todavía
         no_bloqueante('lluvia', 'pipeline.lluvia')   # monitoreo (MERGE + CHIRPS3-GEFS); el modelo NO usa lluvia
+    no_bloqueante('epoca', 'pipeline.epoca')   # "¿Es normal este nivel para la época del año?": si falla, queda el anterior y la cadena sigue
     for nombre in PASOS:
         t = time.time()
         mod = importlib.import_module(nombre)

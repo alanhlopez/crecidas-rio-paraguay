@@ -8,8 +8,8 @@ window.RP = (function(){
   const HL = ["1905","1919","1982-83","1988","1992","2015-16","2019"];
   // Color fijo por crecida, igual en todos los gráficos (y en las imágenes de experimentos/capturas/hilo).
   // Ninguno naranja: el naranja es de la crecida actual.
-  const COLORES = {"1905":"#475569","1911-12":"#7c3aed","1919":"#78350f","1982-83":"#15803d","1988":"#2f6fb0",
-                   "1992":"#a16207","2015-16":"#0e7490","2019":"#be185d"};
+  const COLORES = {"1905":"#475569","1911-12":"#0e7490","1919":"#78350f","1982-83":"#15803d","1988":"#2f6fb0",
+                   "1992":"#a16207","2015-16":"#7c3aed","2019":"#be185d"};
   const GRANDES = ["1905","1911-12","1919","1982-83","1988","1992","2015-16","2019"];   // las que se pueden elegir con los botones
   const hlColor = (k) => COLORES[k] || 'var(--cds-chart-muted)';
   const MAX_ELEGIDAS = 4;

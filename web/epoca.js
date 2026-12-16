@@ -1,29 +1,35 @@
 // epoca.js — "¿Es normal este nivel para la época del año?" (sección Hoy). Datos: epoca.csv y epoca_hoy.json (pipeline/epoca.py).
 // Eje de septiembre a agosto (365 fechas, sin el 29/2). Franja: percentil 10 a 90 de cada fecha ("lo habitual"); líneas finas:
-// mediana y máximo de cada fecha; temporada 2026-27 gruesa, 1982-83 y 2015-16 finas; umbrales 4,5, 5,5 y 8 m.
+// mediana y máximo de cada fecha; temporada 2026-27 gruesa; 2018-19, 2015-16 y 1982-83 finas, con el color de su crecida en
+// toda la página (core.js); umbrales 4,5, 5,5 y 8 m. Cada temporada lleva su etiqueta cerca de su pico, sin tapar los umbrales
+// ni otras líneas.
 (function(){
   const {f2, TH, hlColor} = window.RP;
   const MES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
   const MES_C = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
   const num = v => (v === null || v === undefined || v === '') ? null : +v;
-  const fila0 = a => a.status === 'ok' ? ((a.data && a.data.rows) || (a.json && a.json.rows) || a.data || [])[0] : null;
+  const fila0 = a => a.status === 'ok' ? ((a.json && a.json.rows) || a.data || [])[0] : null;
   const hoyPy = () => new Intl.DateTimeFormat('en-CA', {timeZone: 'America/Asuncion'}).format(new Date());
   const dmc = s => { const [, m, d] = s.split('-'); return (+d) + '/' + (+m); };
+  // orden de dibujo y de la leyenda: la actual primero
   const SERIES = [
     {k: 't2026', nombre: '2026-27', color: 'var(--color-warn)', w: 3.5},
-    {k: 't1982', nombre: '1982-83', color: hlColor('1982-83'), w: 1.4},
+    {k: 't2018', nombre: '2018-19', color: hlColor('2019'), w: 1.4},
     {k: 't2015', nombre: '2015-16', color: hlColor('2015-16'), w: 1.4},
+    {k: 't1982', nombre: '1982-83', color: hlColor('1982-83'), w: 1.4},
   ];
 
-  for (const [n, k] of [['sw-ep82', '1982-83'], ['sw-ep15', '2015-16']]) dash.draw(n, el => { el.style.background = hlColor(k); });
+  for (const [n, k] of [['sw-ep18', '2019'], ['sw-ep15', '2015-16'], ['sw-ep82', '1982-83']]) dash.draw(n, el => { el.style.background = hlColor(k); });
 
-  // Frase del día (calculada en pipeline/epoca.py y verificada en estado.py, afirmación 'epoca-hoy')
+  // Frase del día (calculada en pipeline/epoca.py y verificada en estado.py, afirmación 'epoca-hoy'). Solo se muestra si es del
+  // último dato de Asunción (estado.json): si epoca.py falló y el archivo quedó viejo, no se muestra.
   dash.draw('epoca-frase', el => {
-    const a = dash.data('epoca_hoy');
-    if (a.status === 'loading') { el.textContent = '—'; return; }
-    if (a.status !== 'ok') { el.textContent = dash.ERROR_CARGA; return; }
-    const h = fila0(a);
-    if (!h || !h.frase) { el.textContent = 'No hay con qué comparar el último dato (fecha sin base histórica).'; return; }
+    const a = dash.data('epoca_hoy'), e = dash.data('estado'), p = el.closest('p');
+    const ocultar = () => { el.textContent = ''; if (p) p.hidden = true; };
+    if (a.status === 'loading' || e.status === 'loading') { el.textContent = '—'; return; }
+    const h = fila0(a), est = fila0(e);
+    if (!h || !h.frase || !est || h.fecha !== est.dmh_asuncion_hasta) { ocultar(); return; }
+    if (p) p.hidden = false;
     const pre = h.fecha === hoyPy() ? 'Hoy, ' + dmc(h.fecha) + ', ' : 'El ' + dmc(h.fecha) + ' (último dato publicado por la DMH), ';
     el.textContent = pre + h.frase;
   });
@@ -40,14 +46,14 @@
     if (a.status !== 'ok') { el.textContent = '—'; return; }
     el.textContent = '';
     const R = a.data.map(d => ({x: +d.pos, md: d.mes_dia, n: +d.n_anios, p10: +d.p10_m, p50: +d.mediana_m, p90: +d.p90_m, mx: +d.max_m, amx: d.max_anio,
-      t2026: num(d.t2026), t1982: num(d.t1982), t2015: num(d.t2015)}));
+      ...Object.fromEntries(SERIES.map(s => [s.k, num(d[s.k])]))}));
     const W = Math.max(300, el.clientWidth), H = Math.max(380, Math.min(440, W * 0.5)), chico = W < 500;
     const m = {t: 14, r: chico ? 12 : 16, b: 30, l: 40};
     const x = d3.scaleLinear().domain([0, 364]).range([m.l, W - m.r]);
     const ymin = Math.min(0, d3.min(R, d => d.p10)), ymax = Math.max(9.5, d3.max(R, d => d.mx));
     const y = d3.scaleLinear().domain([ymin, ymax]).nice().range([H - m.b, m.t]);
     const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img')
-      .attr('aria-label', 'Nivel del río en Asunción por fecha del año, de septiembre a agosto: lo habitual (8 de cada 10 años), la mediana y el máximo de cada día desde 1904, la temporada 2026-27 y las de 1982-83 y 2015-16');
+      .attr('aria-label', 'Nivel del río en Asunción por fecha del año, de septiembre a agosto: lo habitual (8 de cada 10 años), la mediana y el máximo de cada día desde 1904, la temporada 2026-27 y las de 2018-19, 2015-16 y 1982-83');
     // meses: marca al comienzo de cada uno, nombre en el medio
     const ini = R.filter(d => d.md.endsWith('-01'));
     svg.append('g').selectAll('line').data(ini).join('line').attr('x1', d => x(d.x)).attr('x2', d => x(d.x)).attr('y1', H - m.b).attr('y2', H - m.b + 5).attr('stroke', 'var(--cds-chart-axis)');
@@ -73,6 +79,50 @@
     const ult = R.filter(d => d.t2026 !== null).pop();
     if (ult) svg.append('circle').attr('cx', x(ult.x)).attr('cy', y(ult.t2026)).attr('r', 4).style('fill', 'var(--color-warn)');
     tg.selectAll('text').raise(); tg.raise();   // etiquetas de los umbrales, encima de las líneas
+
+    // Etiqueta de cada temporada cerca de su pico. Se prueban posiciones alrededor de los puntos más altos de la línea y se elige la
+    // primera cuyo recuadro no toca: los umbrales (línea y texto), las otras líneas (temporadas, máximo y mediana), las etiquetas
+    // ya puestas ni el borde. Si ninguna sirve, la de menos choques.
+    const ocupado = [];   // recuadros ya usados (textos de umbrales y etiquetas)
+    tg.selectAll('text').each(function(){ const b = this.getBBox(); ocupado.push({x: b.x, y: b.y, w: b.width, h: b.height}); });
+    const puntos = k => R.filter(d => d[k] !== null).map(d => ({px: x(d.x), py: y(d[k])}));
+    const lineas = Object.fromEntries([...SERIES.map(s => s.k), 'mx', 'p50'].map(k => [k, puntos(k)]));
+    const yUmb = [TH.am, TH.cr, TH.ev].map(v => y(v));
+    const corta = (r, b) => !(r.x + r.w + 2 < b.x || b.x + b.w + 2 < r.x || r.y + r.h + 1 < b.y || b.y + b.h + 1 < r.y);
+    const choques = (r, propia) => {
+      let c = 0;
+      if (r.x < m.l || r.x + r.w > W - m.r || r.y < m.t - 2 || r.y + r.h > H - m.b) c += 100;
+      for (const b of ocupado) if (corta(r, b)) c += 10;
+      for (const yu of yUmb) if (yu >= r.y - 1 && yu <= r.y + r.h + 1) c += 5;
+      for (const [k, pts] of Object.entries(lineas)) if (k !== propia)
+        for (const p of pts) if (p.px >= r.x - 1 && p.px <= r.x + r.w + 1 && p.py >= r.y - 1 && p.py <= r.y + r.h + 1) { c += 3; break; }
+      for (const p of lineas[propia]) if (p.px >= r.x && p.px <= r.x + r.w && p.py >= r.y && p.py <= r.y + r.h) { c += 1; break; }
+      return c;
+    };
+    const lab = svg.append('g');
+    for (const s of SERIES) {
+      const pts = R.filter(d => d[s.k] !== null); if (!pts.length) continue;
+      const t = lab.append('text').text(s.nombre).style('fill', s.color).style('font-weight', s.k === 't2026' ? '700' : '600')
+        .attr('class', 'halo').attr('x', 0).attr('y', 0);
+      const bb = t.node().getBBox(), tw = bb.width, th = bb.height;
+      // candidatos: los 12 puntos más altos de la línea, separados al menos 8 días
+      const altos = [...pts].sort((p, q) => q[s.k] - p[s.k]); const cand = [];
+      for (const p of altos) { if (cand.every(c => Math.abs(c.x - p.x) >= 8)) cand.push(p); if (cand.length >= 12) break; }
+      let mejor = null;
+      for (const p of cand) {
+        const px = x(p.x), py = y(p[s.k]);
+        for (const [dx, dy] of [[-tw / 2, -8], [6, -6], [-tw - 6, -6], [-tw / 2, th + 6], [6, th + 2], [-tw - 6, th + 2], [-tw / 2, -20], [-tw / 2, th + 18]]) {
+          const r = {x: px + dx, y: py + dy - th + 3, w: tw, h: th};
+          const c = choques(r, s.k);
+          if (!mejor || c < mejor.c) mejor = {c, r};
+          if (c === 0) break;
+        }
+        if (mejor && mejor.c === 0) break;
+      }
+      t.attr('x', mejor.r.x).attr('y', mejor.r.y + th - 3);
+      ocupado.push(mejor.r);
+    }
+
     // cursor / toque: fecha, nivel, mediana y máximo con su año
     const tip = d3.select(el).append('div').attr('class', 'tip').style('display', 'none');
     const regla = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).attr('stroke', 'var(--cds-chart-axis)').style('display', 'none');
