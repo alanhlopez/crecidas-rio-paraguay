@@ -37,3 +37,15 @@ mirando los resultados. No hay "casi pasa". Nada de esto se publica sin OK de Al
 - Cuantiles 5–95 (amplio) y 20–80 (central) de los errores fuera de muestra del backtest, por situación al emitir (subida:
   d10 > 0,5 m; resto).
 - **Cobertura informada:** calibrados con los bloques anteriores a 2010 y medidos en 2010–2026. Se informa tal como salga.
+
+## Notas del 16/12/2026, tarde (decisiones de Alan, después de ver la primera corrida)
+- **Fuerte Olimpo, fuera del 9/2 al 9/9/2011 como entrada.** Motivo: en ese tramo la historia de la DMH queda hasta 2,3 m por
+  debajo de la ANA mientras las estaciones vecinas suben, y el 10/9 salta al valor de la ANA. Es el mismo problema que el de
+  Vallemí, que ya estaba excluido. Se vuelve a correr la prueba y se informa si cambia algo; los criterios no cambian.
+- **Plazos escalonados:** un plazo se muestra solo si pasan también los más cortos. Si una ciudad queda con menos plazos, la página
+  dice: "A más plazo todavía no tenemos una proyección confiable para esta ciudad".
+- **Rangos de 15 días más anchos**, para cubrir cerca del 90% en años que no se usaron para calibrarlos:
+  - el nivel de cola se elige calibrando con los años anteriores a 2005 y midiendo en 2005–2009, y es el más angosto que cubre
+    al menos 90%;
+  - la cobertura que se informa es la de 2010–2026, que no intervino en la elección;
+  - 3 y 7 días siguen con 5–95.
