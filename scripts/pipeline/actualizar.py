@@ -29,7 +29,7 @@ PASOS = ['pipeline.corrientes', 'pipeline.ev', 'pipeline.prep', 'pipeline.build_
          'modelo.registrar', 'pipeline.estado', 'pipeline.entradas']
 
 
-OPCIONALES = {'epoca.csv', 'epoca_hoy.json'}   # salen de pasos no bloqueantes: si faltan, no frenan la copia
+OPCIONALES = {'epoca.csv', 'epoca_hoy.json', 'lluvia_cuenca.json'}   # salen de pasos no bloqueantes: si faltan, no frenan la copia
 
 
 def copiar_web():

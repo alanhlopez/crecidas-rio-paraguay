@@ -7,6 +7,10 @@
   const menos = (s, n) => { const t = new Date(s + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() - n); return t.toISOString().slice(0, 10); };
   const ORDEN = ['incremental_este', 'incremental_oeste', 'alta'];
   const RIOPY = 'https://bpereirapy.github.io/riopy-asuncion/';
+  // días entre una fecha AAAA-MM-DD y hoy en Asunción: si la cadena dejó de actualizar la lluvia, no se presenta como actual
+  const hoyPy = () => new Intl.DateTimeFormat('en-CA', {timeZone: 'America/Asuncion'}).format(new Date());
+  const diasAtras = s => Math.round((Date.parse(hoyPy() + 'T12:00:00Z') - Date.parse(s + 'T12:00:00Z')) / 864e5);
+  const VIEJO = 2;
 
   const tarjeta = (titulo, mm, detalle, fuente) => {
     const c = document.createElement('div'); c.className = 'card lluvia-dato';
@@ -60,6 +64,8 @@
     n.textContent = `Los milímetros observados son una estimación de MERGE, que combina satélite (GPM) y pluviómetros; no son una medición directa. Cada día de MERGE va de las 13 UTC del día anterior a las 12 UTC del día (de 10 a 9 de la mañana en Asunción). El pronóstico arranca el día de su emisión, así que lo observado y lo pronosticado pueden solaparse ese primer día: no se suman. Percentil: % de los años 1998–2020 con menos lluvia en las mismas fechas (MERGE empieza en 1998); lo normal es la mediana de esos años. Lo normal del pronóstico es la climatología del propio CHC, que no documenta qué período usa. Promedio de cada subcuenca ponderado por superficie (HydroBASINS, sin el Pilcomayo).`;
     const lic = document.createElement('p'); lic.className = 'sub';
     lic.innerHTML = 'MERGE: CPTEC/INPE, licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0</a>; Rozante, J. R., Moreira, D. S., Gonçalves, L. G. G. y Vila, D. A. (2010), <i>Weather and Forecasting</i> 25(3): 885–894, doi:10.1175/2010WAF2222325.1. CHIRPS3-GEFS: Climate Hazards Center (UCSB), <a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>; doi:10.15780/G2PH2M; Harrison et al. (2022), <i>Scientific Data</i> 9: 375.';
+    const atr = Math.max(diasAtras(ob.hasta) - 1, diasAtras(pr.emision));   // MERGE de ayer y pronóstico de hoy son lo esperable
+    if (atr > VIEJO) { const v = document.createElement('p'); v.className = 'err'; v.textContent = `Dato atrasado: la lluvia observada llega hasta el ${dmy(ob.hasta)} y el pronóstico es del ${dmy(pr.emision)}.`; el.prepend(v); }
     el.append(tit, g, w, cs, n, lic);
   });
 
@@ -67,6 +73,8 @@
   dash.draw('proy-lluvia', el => {
     const a = dash.data('lluvia'); el.replaceChildren(); if (a.status !== 'ok') return;
     const pr = a.data.pronosticada, q = pr.subcuencas.incremental_este;
+    if (diasAtras(pr.emision) > VIEJO) { el.hidden = true; return; }   // pronóstico viejo: no se muestra como "próximos 10 días"
+    el.hidden = false;
     const veces = q.normal_10d > 0 ? (q.mm_10d / q.normal_10d) : null;
     el.append(`El modelo no usa lluvia pronosticada. Para los próximos 10 días (${dm(pr.desde)} al ${dmy(pr.hasta)}), CHIRPS3-GEFS (emisión del ${dmy(pr.emision)}) pronostica ${f0(q.mm_10d)} mm en la cuenca incremental (margen izquierda), `
       + (veces == null ? 'sin dato de lo normal' : `${veces.toLocaleString('es-PY', {maximumFractionDigits: 1, minimumFractionDigits: 1})} veces lo normal`) + '. Ver también el ');
