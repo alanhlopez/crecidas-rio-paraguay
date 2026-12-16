@@ -76,6 +76,9 @@
     for (const k of window.RP.HL) { const v = a.data.filter(d => d.crecida === k).map(d => +d.nivel_m); if (v.length) out.push({k, nivel: Math.max(...v)}); }
     return out;
   };
+  // Color de cada crecida en el mapa: el de toda la página (core.js), salvo 2015-16, que en el resto es violeta (#7c3aed) como
+  // el agua del radar; acá va en #0e7490, que no usa ninguna otra cosa del mapa (1911-12 no se dibuja en el mapa).
+  const colorMapa = k => k === '2015-16' ? '#0e7490' : window.RP.hlColor(k);
   const resolverColor = css => { const s = document.createElement('span'); s.style.color = css; document.body.appendChild(s); const c = getComputedStyle(s).color; s.remove(); const m = c.match(/\d+(\.\d+)?/g) || [0,0,0]; return [+m[0], +m[1], +m[2]]; };
   const redibujar = () => { for (const n of ['mapa', 'niv-txt', 'niv-txt-v', 'mapa-km2']) dash.draw(n); };
   const setLevel = v => { window.__mapLvl = Math.round(v*100)/100; redibujar(); };
@@ -117,7 +120,7 @@
     el.replaceChildren(...HN.map(h => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'hchip' + (window.__histSel === h.k ? ' on' : '');
       b.setAttribute('aria-pressed', window.__histSel === h.k ? 'true' : 'false');
-      const i = document.createElement('i'); i.style.background = window.RP.hlColor(h.k);
+      const i = document.createElement('i'); i.style.background = colorMapa(h.k);
       b.append(i, document.createTextNode(h.k + ' · ' + f2(h.nivel) + ' m'));
       b.addEventListener('click', () => { window.__histSel = window.__histSel === h.k ? null : h.k; dash.draw('hist-chips'); dash.draw('mapa'); });
       return b; }));
@@ -172,14 +175,14 @@
         for (let k = 0; k < 4; k++) if (h <= Ls[k]) { putA(i, C[k], A[k], !M[k][i]); break; } }
     } else if (modo === 'hist') {
       const p = proyNiveles(), HN = histNiveles() || [], L0 = p ? T.cero + p.hoy : null, M0 = L0 != null ? conectado(L0) : null;
-      const sel = HN.find(h => h.k === window.__histSel), cSel = sel ? resolverColor(window.RP.hlColor(sel.k)) : null;
+      const sel = HN.find(h => h.k === window.__histSel), cSel = sel ? resolverColor(colorMapa(sel.k)) : null;
       const Ls = sel ? T.cero + sel.nivel : null, Ms = sel ? conectado(Ls) : null;
       for (let i = 0; i < n; i++) { const h = H(i);
         if (L0 != null && h <= L0) putA(i, COL.agua, 200, !M0[i]);
         else if (sel && h <= Ls) putA(i, cSel, 120, !Ms[i]); }
       // borde de la zona conectada de cada crecida (de la más alta a la más baja, para que las bajas queden encima)
       for (const f of HN.slice().sort((a, b) => b.nivel - a.nivel)) {
-        const M = conectado(T.cero + f.nivel), c = resolverColor(window.RP.hlColor(f.k));
+        const M = conectado(T.cero + f.nivel), c = resolverColor(colorMapa(f.k));
         for (let y = 1; y < ny-1; y++) for (let x = 1; x < nx-1; x++) { const i = y*nx + x;
           if (M[i] && !T.cauce[i] && (!M[i-1] || !M[i+1] || !M[i-nx] || !M[i+nx])) putA(i, c, 255, false); }
       }

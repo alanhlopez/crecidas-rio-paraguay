@@ -107,6 +107,7 @@
     };
     const lab = svg.append('g');
     for (const s of SERIES) {
+      if (chico && s.k === 't2018') continue;   // en el celular, 2018-19 solo en la leyenda (no hay lugar libre cerca de su pico)
       const pts = R.filter(d => d[s.k] !== null); if (!pts.length) continue;
       const t = lab.append('text').text(s.nombre).style('fill', s.color).style('font-weight', s.k === 't2026' ? '700' : '600')
         .attr('class', 'halo').attr('x', 0).attr('y', 0);
