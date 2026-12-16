@@ -7,6 +7,9 @@
 #     d10 > 0,5 m, bajada < −0,5 m, estable), con las subidas calibradas por una regla fijada de antemano y validación por
 #     bloques desde 1990 (experimentos/fase1/; data/processed/rangos_v2.csv, con la cobertura medida en esa validación).
 #     La línea central no cambia. Reemitir una fecha anterior da los rangos de entonces.
+#   - errores históricos (tarjeta de error, probabilidad de superar 5,5 m, tabla de Método, gráfico del pasado): desde la
+#     corrección del 16/12/2026 salen de bt_v2_ana1.csv (ANA atrasada 1 día, como llega); los rangos anteriores al 14/12,
+#     de bt_v2.csv como entonces.
 # - ANA (corrección del 16/12/2026): hasta el 15/12 las variables de la ANA se tomaban del mismo día que Asunción; como la
 #   ANA llega con atraso, en la fecha de emisión quedaban vacías (NaN) y el modelo proyectaba sin las 9 estaciones. Desde la
 #   corrección, para cada estación se mide el atraso real al emitir (días entre su último dato y el de Asunción) y sus
@@ -79,9 +82,19 @@ NOMBRES_UP = {'66010000': 'Barra do Bugres', '66070004': 'Cáceres', '66120000':
               '66825000': 'Ladário', '66870000': 'Coxim', '66910000': 'Miranda', '66960008': 'Porto Esperança', '67100000': 'Porto Murtinho'}
 
 
-def errores_backtest(bt_path=PROC / 'bt_v2.csv'):
-    """Métricas, cuantiles de error y cobertura a partir del backtest guardado (fijo: no depende de los datos nuevos)."""
-    BT = pd.read_csv(bt_path, parse_dates=['fecha']).rename(columns={'base': 'lgbm_asuncion', 'base+aguas arriba': 'lgbm_aguas_arriba', 'base+aguas arriba+ONI': 'lgbm_aguas_arriba_oni'})
+BT_REF = PROC / 'bt_v2_ana1.csv'     # backtest de referencia desde la corrección del 16/12/2026: ANA atrasada 1 día
+BT_RANGOS_VIEJOS = PROC / 'bt_v2.csv'  # ANA del mismo día: solo para los rangos de las emisiones anteriores al 14/12/2026
+
+
+def _leer_bt(p):
+    return pd.read_csv(p, parse_dates=['fecha']).rename(columns={'base': 'lgbm_asuncion', 'base+aguas arriba': 'lgbm_aguas_arriba', 'base+aguas arriba+ONI': 'lgbm_aguas_arriba_oni'})
+
+
+def errores_backtest(bt_path=BT_REF, bt_rangos=BT_RANGOS_VIEJOS):
+    """Métricas, errores para la probabilidad y prueba del gráfico a partir del backtest de referencia (bt_path); cuantiles y
+    cobertura de los rangos anteriores al 14/12/2026 a partir de bt_rangos, como se calcularon entonces. Fijo: no depende de
+    los datos nuevos."""
+    BT = _leer_bt(bt_path); BR = _leer_bt(bt_rangos)
     REG = {'todas las fechas': BT.h > 0, 'crecida o subida': (BT.nivel0 >= 4.5) | (BT.d10 > 0.5), 'bajada': BT.d10 < -0.5, 'subida rápida (>1 m en 10 días)': BT.d10 > 1.0}
     met = []
     for rn, msk in REG.items():
@@ -93,7 +106,7 @@ def errores_backtest(bt_path=PROC / 'bt_v2.csv'):
     MET = pd.DataFrame(met)
     REGIME = BT.d10 > 1.0; Q = {}; COV = {}
     for h in HV:
-        s = BT[REGIME & (BT.h == h)]; e = s.real - s[SEL]; Q[h] = e.quantile([.05, .2, .8, .95]).values
+        s = BR[(BR.d10 > 1.0) & (BR.h == h)]; e = s.real - s[SEL]; Q[h] = e.quantile([.05, .2, .8, .95]).values
         cal, tst = e[s.fecha < '2005-01-01'], e[s.fecha >= '2005-01-01']; a, b = cal.quantile([.05, .95]); COV[h] = round(float(((tst >= a) & (tst <= b)).mean()), 2)
     BV = BT[(BT.h.isin([3, 7, 15, 30])) & (BT.fecha >= '2019-01-01')].copy(); BV['fecha_objetivo'] = (BV.fecha + pd.to_timedelta(BV.h, unit='D')).dt.strftime('%Y-%m-%d')
     BV = BV[['fecha_objetivo', 'h', 'real', SEL, 'persistencia']].rename(columns={'h': 'horizonte_dias', 'real': 'nivel_real_m', SEL: 'prediccion_m', 'persistencia': 'quedarse_igual_m'}).round(2)

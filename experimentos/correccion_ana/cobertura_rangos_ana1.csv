@@ -1,0 +1,46 @@
+version,situacion,h,n,declarada_amplio_pct,declarada_central_pct,amplio_pct,central_pct
+antes (ANA al día),bajada,1,1041,87,54,89,59
+antes (ANA al día),bajada,3,1042,87,57,90,60
+antes (ANA al día),bajada,7,1041,89,58,90,60
+antes (ANA al día),bajada,15,1040,91,63,92,62
+antes (ANA al día),bajada,30,1026,93,71,94,68
+antes (ANA al día),estable,1,10976,86,52,89,56
+antes (ANA al día),estable,3,10975,87,54,89,57
+antes (ANA al día),estable,7,10977,87,55,89,57
+antes (ANA al día),estable,15,10972,87,55,89,58
+antes (ANA al día),estable,30,10972,87,56,90,59
+antes (ANA al día),subida,1,1443,94,64,94,68
+antes (ANA al día),subida,3,1441,93,62,95,69
+antes (ANA al día),subida,7,1436,93,63,96,73
+antes (ANA al día),subida,15,1434,88,60,97,72
+antes (ANA al día),subida,30,1433,88,50,95,65
+"intermedia (ANA al día, datos de hoy)",bajada,1,1041,87,54,89,58
+"intermedia (ANA al día, datos de hoy)",bajada,3,1042,87,57,90,60
+"intermedia (ANA al día, datos de hoy)",bajada,7,1041,89,58,90,60
+"intermedia (ANA al día, datos de hoy)",bajada,15,1040,91,63,92,63
+"intermedia (ANA al día, datos de hoy)",bajada,30,1033,93,71,93,67
+"intermedia (ANA al día, datos de hoy)",estable,1,10976,86,52,89,56
+"intermedia (ANA al día, datos de hoy)",estable,3,10975,87,54,89,57
+"intermedia (ANA al día, datos de hoy)",estable,7,10977,87,55,89,58
+"intermedia (ANA al día, datos de hoy)",estable,15,10973,87,55,89,58
+"intermedia (ANA al día, datos de hoy)",estable,30,10972,87,56,89,59
+"intermedia (ANA al día, datos de hoy)",subida,1,1450,94,64,94,68
+"intermedia (ANA al día, datos de hoy)",subida,3,1448,93,62,95,68
+"intermedia (ANA al día, datos de hoy)",subida,7,1443,93,63,96,73
+"intermedia (ANA al día, datos de hoy)",subida,15,1440,88,60,96,73
+"intermedia (ANA al día, datos de hoy)",subida,30,1433,88,50,95,65
+después (ANA atrasada 1 día),bajada,1,1041,87,54,90,59
+después (ANA atrasada 1 día),bajada,3,1042,87,57,89,60
+después (ANA atrasada 1 día),bajada,7,1041,89,58,90,58
+después (ANA atrasada 1 día),bajada,15,1040,91,63,91,60
+después (ANA atrasada 1 día),bajada,30,1034,93,71,93,67
+después (ANA atrasada 1 día),estable,1,10976,86,52,89,56
+después (ANA atrasada 1 día),estable,3,10975,87,54,89,57
+después (ANA atrasada 1 día),estable,7,10977,87,55,89,56
+después (ANA atrasada 1 día),estable,15,10973,87,55,89,57
+después (ANA atrasada 1 día),estable,30,10972,87,56,89,58
+después (ANA atrasada 1 día),subida,1,1451,94,64,94,69
+después (ANA atrasada 1 día),subida,3,1449,93,62,94,66
+después (ANA atrasada 1 día),subida,7,1444,93,63,95,71
+después (ANA atrasada 1 día),subida,15,1441,88,60,96,71
+después (ANA atrasada 1 día),subida,30,1433,88,50,94,65

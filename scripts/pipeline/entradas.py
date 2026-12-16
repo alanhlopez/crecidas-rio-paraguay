@@ -45,7 +45,7 @@ def huella(archivos):
 def archivos_v2():
     from modelo.proy_corto_v2 import UP
     codigo = [ROOT / 'scripts' / 'modelo' / n for n in ('proy_corto_v2.py', 'emitir_v2.py', 'registrar.py')]
-    return [ASU] + [estacion(c) for c in UP] + [PROC / 'rangos_v2.csv', PROC / 'bt_v2.csv'] + codigo
+    return [ASU] + [estacion(c) for c in UP] + [PROC / 'rangos_v2.csv', PROC / 'bt_v2.csv', PROC / 'bt_v2_ana1.csv'] + codigo
 
 
 def commit():

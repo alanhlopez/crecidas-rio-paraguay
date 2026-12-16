@@ -13,7 +13,7 @@
 # Los pasos se importan recién al ejecutarse porque proy.py lee los datos al importarse.
 # Archivos ESTÁTICOS (resultado de método; no se regeneran acá): backtest.csv, bandas_todas.csv, temporadas.csv, calibracion.csv,
 # bt_v2.csv, bt_v3.csv, corto_indicadores.csv, corto_metricas.csv, corto_prueba.csv, terreno_asuncion.json,
-# corto_subidas_nuevas.csv (experimentos/lluvia/exportar_web.py), candidato_rangos.csv (experimentos/fase1/rangos_candidato.py).
+# bt_v2_ana1.csv, corto_subidas_nuevas.csv (experimentos/correccion_ana/exportar_web.py), candidato_rangos.csv (experimentos/fase1/rangos_candidato.py).
 import argparse
 import importlib
 import json

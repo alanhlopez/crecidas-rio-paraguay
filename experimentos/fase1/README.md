@@ -5,8 +5,12 @@ IC 95% por bootstrap de **años** de emisión. Archivos: `backtest_fase1.py` →
 `evaluar_fase1.py` → `resultados/` (mae.csv, sesgo.csv, cobertura.csv), `seguimiento_2026.py` → `seguimiento_2026.csv`.
 
 ## Línea base honesta
-v2 con la ANA atrasada como llega (1 día; Porto Murtinho, 2). Respecto del v2 publicado, que la usa al día, empeora poco:
-a 7 días +0,6 cm en todas las fechas y +2,3 cm en subida rápida (IC +0,9 a +3,6). **Todo lo demás se compara contra esta.**
+v2 con la ANA atrasada como llega (1 día; Porto Murtinho, 2). Respecto del v2 con la ANA del mismo día (columna `v2`, como
+`bt_v2.csv`; así no se puede emitir, porque la ANA llega con 1 o 2 días de atraso), empeora poco: a 7 días +0,6 cm en todas
+las fechas y +2,3 cm en subida rápida (IC +0,9 a +3,6). **Todo lo demás se compara contra esta.**
+Las emisiones diarias publicadas no usaron ninguna de las dos hasta el 15/12: del 10 al 15/12 salieron con las 9 estaciones
+de la ANA vacías (corrección del 16/12/2026, `experimentos/correccion_ana/`). Desde el 16/12 cada estación entra con su atraso
+medido (hoy, 1 día en todas), que es casi esta línea base.
 
 ## Error medio (MAE, cm) contra la línea base
 | Variante | Todas, 15 d | Subida rápida, 7 d | Subida rápida, 15 d | Bajada, 30 d | Veredicto |
@@ -37,7 +41,9 @@ Ningún método llega a 90% en subidas; los cuantiles de LightGBM quedan angosto
 cobertura por régimen en subidas a 7 días va de 75% (2020–26) a 86% (2010–14): no es solo el último bloque.
 
 ## Seguimiento de esta crecida (caso aparte, no regla)
-10 emisiones del v2 del 3 al 12/12 (4 registradas o publicadas, 6 reemitidas con los datos de hoy). Sesgo contra lo observado:
+10 emisiones del v2 del 3 al 12/12 (4 registradas o publicadas, 6 reemitidas con los datos de hoy). Ojo: no describen al v2
+corregido. Las 6 reemitidas (3–7 y 9/12) usaron la ANA del mismo día, que ese día todavía no existía; las registradas del 10
+al 12/12 salieron con la ANA vacía; solo la publicada del 8/12 tuvo la ANA como llegaba. Sesgo contra lo observado:
 −0,18 m a 3 días (8 casos), −0,52 m a 7 días (4), −0,84 m a 10 días (1); dentro del rango 5–95: 75% a 3 días y 50% a 7 días.
 En el backtest, en la misma situación, el sesgo a 7 días es −6 cm: esta crecida sube más sostenido de lo que el modelo vio.
 

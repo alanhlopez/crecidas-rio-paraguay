@@ -1,6 +1,9 @@
 # proy_corto_v2.py — proyección 1–30 días en Asunción con estaciones aguas arriba (ANA) e índice ONI (NOAA)
 # Variables (construir) + backtest por bloques de 5 años (backtest). La emisión diaria está en emitir_v2.py.
-# Backtest:  python -m modelo.proy_corto_v2 [salida.csv]   (~6 min; el resultado de referencia es data/processed/bt_v2.csv)
+# Backtest:  python -m modelo.proy_corto_v2 [salida.csv] [--atraso-ana N]   (~6 min)
+#   Referencia de la web desde la corrección del 16/12/2026: data/processed/bt_v2_ana1.csv (ANA atrasada 1 día, igual al entrenar
+#   y al predecir, como llega en la emisión diaria). data/processed/bt_v2.csv (ANA del mismo día) queda como estaba: de ahí
+#   salen los rangos de las emisiones anteriores al 14/12/2026.
 import sys
 
 import lightgbm as lgb
@@ -67,9 +70,11 @@ def construir(asu=ASU, hasta=None, con_oni=False):
     return out
 
 
-def backtest():
+def backtest(atraso_ana=0):
+    """`atraso_ana`: días que se atrasan todas las variables de la ANA (al entrenar y al predecir)."""
     D = construir(con_oni=True)
     XB, XU, XO, fill, Y, ok = D['XB'], D['XU'], D['XO'], D['fill'], D['Y'], D['ok']
+    XU = XU.shift(atraso_ana)
     SETS = {'base': XB, 'base+aguas arriba': pd.concat([XB, XU], axis=1), 'base+aguas arriba+ONI': pd.concat([XB, XU, XO], axis=1)}
     blocks = [(y, y + 4) for y in range(1980, 2020, 5)] + [(2020, 2026)]
     recs = []
@@ -87,7 +92,10 @@ def backtest():
 
 
 if __name__ == '__main__':
-    out = sys.argv[1] if len(sys.argv) > 1 else PROC / 'bt_v2_nuevo.csv'
-    backtest().to_csv(out, index=False); print('backtest v2 escrito en', out)
+    args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    atraso = int(sys.argv[sys.argv.index('--atraso-ana') + 1]) if '--atraso-ana' in sys.argv else 0
+    if atraso: args = [a for a in args if a != str(atraso)]
+    out = args[0] if args else PROC / 'bt_v2_nuevo.csv'
+    backtest(atraso).to_csv(out, index=False); print('backtest v2 escrito en', out)
     import json; from pipeline.entradas import huella, archivos_v2, commit  # huella de las entradas, al lado del backtest
-    json.dump(dict(commit=commit(), archivos=huella(archivos_v2()[:-4] + [ONI])), open(f'{out}.entradas.json', 'w'), indent=1)
+    json.dump(dict(commit=commit(), archivos=huella(archivos_v2()[:-5] + [ONI])), open(f'{out}.entradas.json', 'w'), indent=1)

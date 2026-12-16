@@ -22,6 +22,8 @@
 
 Variables: acumulados de 7, 15, 30, 60 y 90 días y sus anomalías en 6 zonas. Mismo backtest que v2 (bloques de 5 años, 1980–2026, entrenando solo con fechas anteriores), mismas fechas, mismos parámetros.
 
+**Qué "v2" se usa acá (experimentos 1 y 2):** el v2 con la ANA del mismo día, como `bt_v2.csv`. Así no se puede emitir: la ANA llega con 1 o 2 días de atraso, y desde la corrección del 16/12/2026 el v2 que se emite la usa atrasada. La comparación v2 contra v2 + lluvia es pareja (las dos con la ANA al día), pero los errores absolutos de estas tablas son algo menores que los del v2 que se emite.
+
 **Regla (fijada antes):** plazo principal 15 días; pasa si el MAE baja en subidas rápidas (d10 > 1 m al emitir) **y** en crecidas (≥ 4,5 m al emitir) en al menos 2 de los 3 últimos bloques, y en el total ninguna otra combinación plazo × situación empeora más de 2 cm.
 
 **No pasó:** mejoró las dos situaciones a la vez en 1 de 3 bloques, y en subidas rápidas a 30 días empeoró 3,9 cm.
@@ -46,7 +48,7 @@ Fijado antes de correrlo. Hipótesis: la lluvia ayuda a anticipar subidas que to
 **No pasó:** en 2020–26 (132 fechas, 12 trozos de 90 días) el MAE a 15 días pasó de 133,3 a 137,5 cm (+4,2; IC −1,1 a +9,3). La condición del total sí se cumplió (peor caso +0,5 cm a 30 días). Con la lluvia final en vez de la preliminar habría dado −0,7 cm (IC −9,8 a +7,2): el error de la preliminar pesa. En todo el backtest, −0,8 cm (IC −3,6 a +1,7). Tablas en `resultados/experimento2/`.
 
 Nota: todos los modelos subestiman muchísimo esas subidas (sesgo de −133 cm a 15 días): v2 casi no anticipa subidas que todavía no empezaron, con o sin lluvia.
-Ese dato (error del v2 a 15 días en esas subidas, todo el backtest) se muestra en la página, en el texto de cautela de la proyección experimental: `exportar_web.py` lo pasa a `data/processed/corto_subidas_nuevas.csv` (archivo estático).
+Ese dato (error del v2 a 15 días en esas subidas, todo el backtest) se muestra en la página, en el texto de cautela de la proyección experimental. Hasta el 16/12/2026 salía de acá (`exportar_web.py`, 1,33 m con la ANA al día); desde la corrección sale del backtest con la ANA atrasada 1 día con la misma definición (`experimentos/correccion_ana/exportar_web.py` → `data/processed/corto_subidas_nuevas.csv`, 1,38 m).
 
 ## Pico de temporada (solo análisis)
 
