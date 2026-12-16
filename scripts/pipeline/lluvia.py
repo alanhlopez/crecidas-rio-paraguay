@@ -6,8 +6,14 @@ Subcuencas (data/lluvia/subcuencas.geojson, HydroBASINS nivel 9; scripts/lluvia/
 Promedio por subcuenca: media de las celdas ponderada por la fracción de cada celda dentro de la subcuenca y por cos(lat).
 
 1) MERGE (CPTEC/INPE), lluvia diaria observada, 0,1°: https://ftp.cptec.inpe.br/modelos/tempo/MERGE/GPM/DAILY/
-   - El archivo del día D (rotulado 12 UTC de D) aparece ~02:30 UTC de D+1. Se bajan los días que faltan (como mucho MAX_DIAS
-     por corrida, de a uno). Si todavía no está, queda el último día disponible y su fecha se muestra.
+   - Ventana: el día D acumula de 13 UTC de D-1 a 12 UTC de D (colección prec_merge_daily-1 del BDC/INPE:
+     https://data.inpe.br/bdc/stac/v1/collections/prec_merge_daily-1). El archivo se rotula 12 UTC de D.
+   - Horarios observados (dic/2026): CPTEC publica una versión PROVISORIA del día D durante el propio día D (p. ej. la del
+     15/12 tenía Last-Modified 15/12 16:19 UTC) y la reescribe con la definitiva cerca de las 02:25–02:39 UTC de D+1.
+     Regla: un día se usa solo si el Last-Modified del archivo es de D+1 o posterior; si no, se corta ahí (y si ya estaba
+     guardado, se saca de la serie hasta que llegue el definitivo).
+   - En cada corrida se releen (HEAD) los últimos RELEER días guardados; si cambió el Last-Modified se baja de nuevo y se
+     reemplaza, informando la diferencia. Last-Modified de cada día en data/lluvia/merge_lastmod.csv.
    - data/lluvia/merge_diaria.csv (fecha, subcuenca, mm). Recorte de la grilla en data/lluvia/grillas/merge/ (ignorado por git).
    - Acumulados de 7 y 14 días que terminan en el último día con dato (exigen todos los días) y su percentil frente a la misma
      ventana del calendario en 1998–2020. MERGE empieza en 1998: no hay 1991–2020 de esta fuente.
@@ -51,6 +57,8 @@ NOMBRE = {'incremental': 'Incremental Porto Murtinho → Asunción', 'incrementa
           'incremental_oeste': 'Margen derecha (Chaco)', 'alta': 'Cuenca alta (aguas arriba de Porto Murtinho)'}
 BASE = (1998, 2020)
 MAX_DIAS = 20
+RELEER = 5
+LASTMOD = LL / 'merge_lastmod.csv'
 
 
 # ---------- pesos por subcuenca ----------
@@ -135,24 +143,54 @@ def historia(tar):
     _agregar(filas); print(f'MERGE historia: {n} días cargados')
 
 
-def actualizar_merge(max_dias=MAX_DIAS, pausa=1.0):
+def _last_modified(f):
+    """(status, datetime UTC o None) del archivo MERGE del día f, con un HEAD."""
+    from email.utils import parsedate_to_datetime
+    r = requests.head(MERGE_URL.format(y=f.year, m=f.month, d=f.day), headers=UA, timeout=60)
+    lm = r.headers.get('Last-Modified')
+    return r.status_code, (parsedate_to_datetime(lm).astimezone(timezone.utc) if lm else None)
+
+
+def actualizar_merge(max_dias=MAX_DIAS, releer=RELEER, pausa=1.0):
     LL.mkdir(parents=True, exist_ok=True)
     if not SERIE.exists():   # nunca bajar la historia de a un día: primero --historia con el paquete de CPTEC
         print('lluvia MERGE: AVISO falta data/lluvia/merge_diaria.csv (correr --historia)'); return
-    ult = pd.to_datetime(pd.read_csv(SERIE, usecols=['fecha']).fecha).max().date()
-    hoy = datetime.now(timezone.utc).date(); P = None; filas = []; f = ult
-    for _ in range(max_dias):
-        f = f + timedelta(days=1)
+    S = pd.read_csv(SERIE); S['fecha'] = S.fecha.astype(str)
+    LM = pd.read_csv(LASTMOD, dtype=str).set_index('fecha').last_modified.to_dict() if LASTMOD.exists() else {}
+    guard = sorted(S.fecha.unique()); ult = date.fromisoformat(guard[-1])
+    hoy = datetime.now(timezone.utc).date(); P = None; cambios = []; nuevos = 0
+    dias = [date.fromisoformat(x) for x in guard[-releer:]] + [ult + timedelta(days=i) for i in range(1, max_dias + 1)]
+    for f in dias:
         if f > hoy: break
-        r = requests.get(MERGE_URL.format(y=f.year, m=f.month, d=f.day), headers=UA, timeout=120)
-        if r.status_code == 404: break   # todavía no publicado
-        r.raise_for_status()
+        st, lm = _last_modified(f)
+        if st == 404 and f > ult: break   # todavía no publicado
+        if st != 200 or lm is None: print(f'lluvia MERGE: AVISO {f} HEAD {st}'); break
+        if lm.date() < f + timedelta(days=1):   # provisorio: no se usa ni este día ni los siguientes
+            if f.isoformat() in set(S.fecha):
+                S = S[S.fecha < f.isoformat()]; LM = {k: v for k, v in LM.items() if k < f.isoformat()}
+                print(f'lluvia MERGE: {f} es provisorio (Last-Modified {lm:%d/%m %H:%M} UTC): se saca de la serie hasta el definitivo')
+            else:
+                print(f'lluvia MERGE: {f} todavía provisorio (Last-Modified {lm:%d/%m %H:%M} UTC)')
+            break
+        lms = lm.strftime('%Y-%m-%dT%H:%M:%SZ')
+        if LM.get(f.isoformat()) == lms: continue   # sin cambios desde la última lectura
+        r = requests.get(MERGE_URL.format(y=f.year, m=f.month, d=f.day), headers=UA, timeout=120); r.raise_for_status()
         fg, g = leer_merge(r.content); assert fg == f, f'MERGE: el archivo de {f} dice {fg}'
         _guardar_grilla(f, g); P = P or pesos(MERGE_LONS, MERGE_LATS, MERGE_RES)
-        filas += [dict(fecha=f.isoformat(), subcuenca=k, mm=v) for k, v in promedio(g, P).items()]
+        v = promedio(g, P); antes = S[S.fecha == f.isoformat()].set_index('subcuenca').mm.to_dict()
+        if antes:
+            d = {k: round(v[k] - antes[k], 2) for k in v if k in antes and abs(v[k] - antes[k]) >= 0.005}
+            if d: cambios.append((f, antes, v))
+        else:
+            nuevos += 1
+        S = pd.concat([S[S.fecha != f.isoformat()], pd.DataFrame([dict(fecha=f.isoformat(), subcuenca=k, mm=x) for k, x in v.items()])])
+        LM[f.isoformat()] = lms
         time.sleep(pausa)
-    if filas: _agregar(filas)
-    print(f'lluvia MERGE: {len(filas) // 4} días nuevos; último dato {pd.read_csv(SERIE).fecha.max()}')
+    S.sort_values(['fecha', 'subcuenca']).to_csv(SERIE, index=False, float_format='%.2f')
+    pd.DataFrame(sorted(LM.items()), columns=['fecha', 'last_modified']).to_csv(LASTMOD, index=False)
+    for f, antes, v in cambios:
+        print(f'lluvia MERGE: {f} cambió: ' + ', '.join(f'{k} {antes[k]:.2f}→{v[k]:.2f}' for k in ORDEN if k in antes))
+    print(f'lluvia MERGE: {nuevos} días nuevos, {len(cambios)} reemplazados; último dato {S.fecha.max()}')
 
 
 def acumulados():
