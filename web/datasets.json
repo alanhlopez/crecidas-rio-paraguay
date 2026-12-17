@@ -28,5 +28,6 @@
   "epoca_hoy": "epoca_hoy.json",
   "lluvia": "lluvia_cuenca.json",
   "ciudades": "ciudades.json",
-  "ciudades_proy": "ciudades_proy.json"
+  "ciudades_proy": "ciudades_proy.json",
+  "dmh_boletin": "dmh_boletin.json"
 }

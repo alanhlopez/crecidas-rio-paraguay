@@ -29,6 +29,8 @@
   });
   dash.draw('ciudad-tit', el => { el.textContent = NOMBRE[actual]; });
 
+  const u2 = v => v == null ? 'sin dato' : f2(v);   // umbral que el boletín no trae: no se estima
+  const NOMU = [['P85', 'Vigilancia'], ['P90', 'Alerta'], ['P95', 'Crítico'], ['P99', 'Desastre']];
   const fila = (k, v, nota) => { const d = document.createElement('div'); d.className = 'card tile';
     const a = document.createElement('div'); a.className = 'k'; a.textContent = k; const b = document.createElement('div'); b.className = 'v'; b.textContent = v; d.append(a, b);
     if (nota) { const n = document.createElement('div'); n.className = 'k'; n.textContent = nota; d.append(n); } return d; };
@@ -37,11 +39,15 @@
     const cd = c.cambio_diario_cm;
     el.replaceChildren(fila(`Nivel (${dmc(c.fecha)})`, f2(c.nivel_m) + ' m'),
       fila('Cambio en el día', cd == null ? '—' : (cd > 0 ? '+' : '') + cd + ' cm'),
-      fila('Categoría de la DMH', c.categoria, `Umbrales P85 / P90 / P95 / P99: ${['P85', 'P90', 'P95', 'P99'].map(p => f2(c.umbrales[p])).join(' / ')} m`));
+      fila('Categoría con el nivel de hoy', c.categoria || 'sin dato', c.categoria ? `Umbrales P85 / P90 / P95 / P99: ${NOMU.map(([p]) => u2(c.umbrales[p])).join(' / ')} m`
+        : 'Falta un umbral en el boletín de la DMH para decidirla; no se estima.'),
+      fila('Categoría que prevé la DMH', c.categoria_prevista || 'sin dato', c.categoria_prevista ? `Boletín del ${dmc(c.boletin_emision)}: máximo ${f2(c.prevista_maximo_m)} m el ${dmc(c.prevista_fecha_maximo)}` : 'Sin boletín de pronóstico vigente.'));
   });
   dash.draw('ciudad-cat', el => {
     const D = datos(); if (!D) { el.textContent = ''; return; }
-    el.textContent = `Categorías del ${D.informe.fuente}: Normal por debajo del P85, Vigilancia del P85 al P90, Advertencia del P90 al P95, Crítico del P95 al P99 y Desastre desde el P99. `
+    const c = ciudad();
+    el.textContent = `Categorías y umbrales del ${c ? c.umbrales_fuente : D.informe.fuente}: Normal por debajo del P85, Vigilancia del P85 al P90, Alerta del P90 al P95, Crítico del P95 al P99 y Desastre desde el P99`
+      + (c && Object.values(c.umbrales).some(v => v == null) ? ` (el boletín no trae el ${NOMU.filter(([p]) => c.umbrales[p] == null).map(([p]) => p).join(' ni el ')} de ${c.nombre})` : '') + '. '
       + 'Son umbrales estadísticos (percentiles de los niveles de cada puerto), no órdenes de evacuación: las decisiones son de la SEN y de cada municipio. '
       + 'Cada puerto tiene su propio cero: los niveles de ciudades distintas no se comparan entre sí.';
   });
@@ -59,7 +65,7 @@
     const R = c.epoca.map(d => ({x: d.pos, md: d.md, n: d.n, p10: d.p10, p50: d.p50, p90: d.p90, mx: d.max, amx: d.max_anio,
       ...Object.fromEntries(S.map(s => [s.k, c.temporadas[s.k] && c.temporadas[s.k][d.pos] != null ? c.temporadas[s.k][d.pos] : null]))}));
     const U = c.umbrales;
-    window.RP_grafEpoca(el, R, S, [[U.P85, 'Vigilancia (P85)'], [U.P90, 'Advertencia (P90)'], [U.P95, 'Crítico (P95)'], [U.P99, 'Desastre (P99)']],
+    window.RP_grafEpoca(el, R, S, NOMU.filter(([p]) => U[p] != null).map(([p, n]) => [U[p], `${n} (${p})`]),
       {sinEtiquetaChico: S.slice(1).map(s => s.k), umbralesEnLeyendaChico: true, aria: `Nivel del río en ${c.nombre} por fecha del año, de septiembre a agosto: lo habitual, la mediana y el máximo de cada día desde ${c.desde}, la temporada 2026-27 y sus crecidas de referencia ${c.referencias.join(', ')}`});
   });
   dash.draw('ciudad-ley', el => {
@@ -69,7 +75,7 @@
       it({height: '10px', background: 'var(--cds-chart-muted)', opacity: '.3'}, 'Lo habitual: 8 de cada 10 años (percentil 10 a 90)'),
       it({backgroundImage: 'repeating-linear-gradient(90deg,var(--cds-text-secondary) 0 4px,transparent 4px 7px)'}, 'Mediana de cada día'),
       it({background: 'var(--color-fg)', opacity: '.7'}, 'Máximo de cada día (el año, al pasar el cursor)'),
-      it({background: 'var(--cds-chart-reference)'}, `Umbrales de la DMH: Vigilancia (P85) ${f2(c.umbrales.P85)}, Advertencia (P90) ${f2(c.umbrales.P90)}, Crítico (P95) ${f2(c.umbrales.P95)} y Desastre (P99) ${f2(c.umbrales.P99)} m`));
+      it({background: 'var(--cds-chart-reference)'}, 'Umbrales de la DMH: ' + NOMU.map(([p, n]) => `${n} (${p}) ${u2(c.umbrales[p])}`).join(', ') + ' m'));
   });
   dash.draw('ciudad-epoca-nota', el => {
     const c = ciudad(); if (!c) { el.textContent = ''; return; }

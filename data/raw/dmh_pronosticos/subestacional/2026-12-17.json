@@ -1,0 +1,252 @@
+{
+ "documento": "Boletin_Pronostico_RioParaguay_20261217-1.pdf",
+ "emision": "2026-12-17",
+ "hasta": "2026-12-24",
+ "nota": "los productos no incorporan los incrementos de nivel por eventos de precipitaciones extremas ni el efecto de remanso en el tramo sur.",
+ "puertos": {
+  "Bahía Negra": {
+   "nivel_actual_m": 4.3,
+   "pronostico_7d_m": 4.5,
+   "rango_7d_m": [
+    4.36,
+    4.65
+   ],
+   "cambio_7d_m": 0.2,
+   "maximo_m": 4.5,
+   "fecha_maximo": "2026-12-24",
+   "categoria_prevista": "Vigilancia",
+   "diario": [
+    4.34,
+    4.38,
+    4.41,
+    4.44,
+    4.46,
+    4.48,
+    4.5
+   ],
+   "umbrales": {
+    "P85": 4.35,
+    "P90": 4.66,
+    "P95": 5.19,
+    "P99": 5.55
+   }
+  },
+  "Fuerte Olimpo": {
+   "nivel_actual_m": 6.43,
+   "pronostico_7d_m": 6.68,
+   "rango_7d_m": [
+    6.43,
+    6.93
+   ],
+   "cambio_7d_m": 0.25,
+   "maximo_m": 6.68,
+   "fecha_maximo": "2026-12-24",
+   "categoria_prevista": "Alerta",
+   "diario": [
+    6.49,
+    6.54,
+    6.59,
+    6.62,
+    6.65,
+    6.67,
+    6.68
+   ],
+   "umbrales": {
+    "P85": 6.05,
+    "P90": 6.47,
+    "P95": 6.79,
+    "P99": 7.14
+   }
+  },
+  "Vallemí": {
+   "nivel_actual_m": 7.35,
+   "pronostico_7d_m": 7.57,
+   "rango_7d_m": [
+    7.19,
+    7.96
+   ],
+   "cambio_7d_m": 0.22,
+   "maximo_m": 7.62,
+   "fecha_maximo": "2026-12-21",
+   "categoria_prevista": "Desastre",
+   "diario": [
+    7.47,
+    7.57,
+    7.61,
+    7.62,
+    7.61,
+    7.59,
+    7.57
+   ],
+   "umbrales": {
+    "P85": null,
+    "P90": 5.27,
+    "P95": 5.64,
+    "P99": 6.13
+   }
+  },
+  "Concepción": {
+   "nivel_actual_m": 8.29,
+   "pronostico_7d_m": 8.97,
+   "rango_7d_m": [
+    8.57,
+    9.38
+   ],
+   "cambio_7d_m": 0.68,
+   "maximo_m": 8.97,
+   "fecha_maximo": "2026-12-24",
+   "categoria_prevista": "Desastre",
+   "diario": [
+    8.48,
+    8.64,
+    8.79,
+    8.89,
+    8.93,
+    8.96,
+    8.97
+   ],
+   "umbrales": {
+    "P85": null,
+    "P90": 5.54,
+    "P95": 6.09,
+    "P99": 6.87
+   }
+  },
+  "Puerto Rosario": {
+   "nivel_actual_m": 8.22,
+   "pronostico_7d_m": 9.28,
+   "rango_7d_m": [
+    8.89,
+    9.66
+   ],
+   "cambio_7d_m": 1.06,
+   "maximo_m": 9.28,
+   "fecha_maximo": "2026-12-24",
+   "categoria_prevista": "Desastre",
+   "diario": [
+    8.42,
+    8.62,
+    8.8,
+    8.96,
+    9.09,
+    9.21,
+    9.28
+   ],
+   "umbrales": {
+    "P85": 5.41,
+    "P90": 5.75,
+    "P95": 6.33,
+    "P99": 6.97
+   }
+  },
+  "Asunción": {
+   "nivel_actual_m": 7.5,
+   "pronostico_7d_m": 8.75,
+   "rango_7d_m": [
+    8.39,
+    9.12
+   ],
+   "cambio_7d_m": 1.25,
+   "maximo_m": 8.75,
+   "fecha_maximo": "2026-12-24",
+   "categoria_prevista": "Desastre",
+   "diario": [
+    7.72,
+    7.94,
+    8.13,
+    8.31,
+    8.48,
+    8.63,
+    8.75
+   ],
+   "umbrales": {
+    "P85": 5.46,
+    "P90": 5.93,
+    "P95": 6.62,
+    "P99": 7.49
+   }
+  },
+  "Villeta": {
+   "nivel_actual_m": 7.5,
+   "pronostico_7d_m": 8.74,
+   "rango_7d_m": [
+    8.4,
+    9.08
+   ],
+   "cambio_7d_m": 1.24,
+   "maximo_m": 8.74,
+   "fecha_maximo": "2026-12-24",
+   "categoria_prevista": "Desastre",
+   "diario": [
+    7.71,
+    7.91,
+    8.11,
+    8.28,
+    8.45,
+    8.61,
+    8.74
+   ],
+   "umbrales": {
+    "P85": 5.75,
+    "P90": 6.3,
+    "P95": 6.94,
+    "P99": 7.76
+   }
+  },
+  "Alberdi": {
+   "nivel_actual_m": 8.01,
+   "pronostico_7d_m": 9.23,
+   "rango_7d_m": [
+    8.94,
+    9.53
+   ],
+   "cambio_7d_m": 1.22,
+   "maximo_m": 9.23,
+   "fecha_maximo": "2026-12-24",
+   "categoria_prevista": "Crítico",
+   "diario": [
+    8.22,
+    8.43,
+    8.62,
+    8.79,
+    8.96,
+    9.11,
+    9.23
+   ],
+   "umbrales": {
+    "P85": 7.35,
+    "P90": 7.76,
+    "P95": 8.49,
+    "P99": 9.63
+   }
+  },
+  "Pilar": {
+   "nivel_actual_m": 7.58,
+   "pronostico_7d_m": 8.59,
+   "rango_7d_m": [
+    8.25,
+    8.93
+   ],
+   "cambio_7d_m": 1.01,
+   "maximo_m": 8.59,
+   "fecha_maximo": "2026-12-24",
+   "categoria_prevista": "Crítico",
+   "diario": [
+    7.74,
+    7.91,
+    8.07,
+    8.22,
+    8.36,
+    8.48,
+    8.59
+   ],
+   "umbrales": {
+    "P85": 6.97,
+    "P90": 7.4,
+    "P95": 8.06,
+    "P99": 8.88
+   }
+  }
+ },
+ "url": "https://www.meteorologia.gov.py/wp-content/uploads/2026/12/Boletin_Pronostico_RioParaguay_20261217-1.pdf"
+}

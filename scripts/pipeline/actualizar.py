@@ -29,7 +29,7 @@ PASOS = ['pipeline.corrientes', 'pipeline.ev', 'pipeline.prep', 'pipeline.build_
          'modelo.registrar', 'pipeline.estado', 'pipeline.entradas']
 
 
-OPCIONALES = {'epoca.csv', 'epoca_hoy.json', 'lluvia_cuenca.json', 'ciudades.json', 'ciudades_proy.json'}   # salen de pasos no bloqueantes: si faltan, no frenan la copia
+OPCIONALES = {'epoca.csv', 'epoca_hoy.json', 'lluvia_cuenca.json', 'ciudades.json', 'ciudades_proy.json', 'dmh_boletin.json'}   # salen de pasos no bloqueantes: si faltan, no frenan la copia
 
 
 def copiar_web():
@@ -77,6 +77,7 @@ def main(argv=None):
         no_bloqueante('dmh_pronosticos', 'pipeline.descargar_dmh_pronosticos')   # 1 vez por día; no va a la web ni al modelo
         no_bloqueante('annp', 'pipeline.descargar_annp')   # planilla diaria de la ANNP (incluye Coímbra); se guarda, no se usa todavía
         no_bloqueante('lluvia', 'pipeline.lluvia')   # monitoreo (MERGE + CHIRPS3-GEFS); el modelo NO usa lluvia
+    no_bloqueante('boletin_dmh', 'pipeline.boletin_dmh')   # boletín subestacional de la DMH: solo si pasa los controles; si no, queda el anterior
     no_bloqueante('epoca', 'pipeline.epoca')
     no_bloqueante('ciudades', 'pipeline.ciudades')   # Otras ciudades: si falla, queda el anterior y la cadena sigue   # "¿Es normal este nivel para la época del año?": si falla, queda el anterior y la cadena sigue
     for nombre in PASOS:

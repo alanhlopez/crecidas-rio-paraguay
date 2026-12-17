@@ -19,7 +19,7 @@
   window.__hz = window.__hz || 7;
   window.__vista = leerHash() || 'diaria';
 
-  const NAMES = ['corto','corto-ritmo-nota','corto-ref-oficial','corto-bt','corto-vista-txt','corto-ley-obs','corto-ley-central','corto-ley-amplio','corto-resumen-812','ct-emi','ct-ult','ct-fecha','ct-proy','ct-dif','ct-tend','ct-err','ct-errp','ct-prob','ct-probw'];
+  const NAMES = ['corto','corto-ritmo-nota','corto-ref-oficial','corto-bt','corto-vista-txt','corto-ley-obs','corto-ley-central','corto-ley-amplio','corto-resumen-812','corto-ley-dmh','corto-ley-foro','ct-emi','ct-ult','ct-fecha','ct-proy','ct-dif','ct-tend','ct-err','ct-errp','ct-prob','ct-probw'];
   const marcar = () => {
     document.querySelectorAll('#corto-hz .mmodo').forEach(o => { const on = +o.dataset.h === window.__hz; o.classList.toggle('on', on); o.setAttribute('aria-pressed', String(on)); });
     document.querySelectorAll('#corto-vista .mmodo').forEach(o => { const on = o.dataset.vista === window.__vista; o.classList.toggle('on', on); o.setAttribute('aria-pressed', String(on)); });
@@ -62,6 +62,14 @@
   const foroSuperado = () => { const r = refOficial(), a = dash.data('corto_hoy'); if (!r || a.status !== 'ok') return false;
     const obs = (a.data || []).filter(d => d.fecha >= '2026-12-10' && d.observado != null).map(d => +d.observado);
     return obs.length > 0 && Math.max(...obs) > r.maximo_max_m; };
+  // Boletín de pronóstico de la DMH (data/dmh_boletin.json): pronóstico diario a 7 días y rango al día 7; solo si tiene 7 días o menos
+  const hoyPyB = () => new Intl.DateTimeFormat('en-CA', {timeZone: 'America/Asuncion'}).format(new Date());
+  const dmhAsu = () => { const a = dash.data('dmh_boletin'); const b = a.status === 'ok' ? (a.json || a.data) : null; if (!b || !b.puertos || !b.puertos.asuncion) return null;
+    if ((Date.parse(hoyPyB()) - Date.parse(b.emision)) / 864e5 > 7) return null;
+    const p = b.puertos.asuncion, e0 = new Date(b.emision + 'T00:00:00Z');
+    return {emision: b.emision, maximo: p.maximo_m, fecha_maximo: p.fecha_maximo, rango7: p.rango_7d_m, pron7: p.pronostico_7d_m,
+      serie: [{t: e0, v: p.nivel_actual_m}, ...p.diario.map((v, i) => ({t: new Date(e0.getTime() + (i + 1) * 864e5), v}))]}; };
+  const dmhPreveMas = () => { const r = refOficial(), B = dmhAsu(); return !!(r && B && B.maximo > r.maximo_max_m); };
   const refOficial = () => { const a = dash.data('ref_oficial'); const r = a.status === 'ok' && Array.isArray(a.data) ? a.data.find(d => d.id === 'iv_foro_2026') : null; return r || null; };
   const dominioY = (hz, alto) => {
     let lo = Infinity, hi = TH.cr + 0.3;
@@ -70,6 +78,7 @@
       hi = Math.max(hi, d3.max(P.fut, d=>d.p95) ?? -Infinity, d3.max(P.obs, d=>d.o) ?? -Infinity); }
     const ro = refOficial(); if (ro) hi = Math.max(hi, ro.maximo_max_m);
     const rm = refMesa(); if (rm) hi = Math.max(hi, rm.nivel_m);
+    const B = dmhAsu(); if (B) hi = Math.max(hi, ...B.serie.map(d => d.v), ...B.rango7);
     lo = Math.floor(lo); let top = Math.ceil(hi + 0.2);
     const ult = prep(VISTAS['8-12'].id, hz).obs.filter(d => d.dia > 0).pop();
     if (ult) while (top < ult.o + 10 && (top - ult.o) / (top - lo) * alto < ESPACIO) top++;
@@ -166,11 +175,16 @@
     el.append(Object.assign(document.createElement('b'), {textContent: 'Perspectivas oficiales, aparte de nuestro modelo (no salen de él ni se mezclan con él). '}));
     if (q) el.append(Object.assign(document.createElement('b'), {textContent: 'Mesa Técnica Hidroclimática (16/12): '}),
       `${f2(q.nivel_m)} m en Asunción hacia el ${dm(q.fecha)}, "${q.cita}"; la proyección la presentaron técnicos de la Facultad de Ingeniería (`, lk(q.url, 'RCC'), ', ', lk(q.url_2, 'ADN Digital'), '). ');
-    if (r && foroSuperado()) el.append(`El IV Foro (10–11/12) preveía un máximo de ${f2(r.maximo_min_m)}–${f2(r.maximo_max_m)} m; el río ya lo superó (`, lk(r.url, 'informe final, tabla 1'), ').');
+    const B = dmhAsu();
+    if (B) el.append(Object.assign(document.createElement('b'), {textContent: `DMH, boletín de pronóstico del ${dm(B.emision)}: `}),
+      `${f2(B.pron7)} m en Asunción al ${dm(B.serie[7].t.toISOString().slice(0, 10))} (rango ${f2(B.rango7[0])}–${f2(B.rango7[1])} m); no incluye lluvias extremas ni el efecto de remanso en el tramo sur (`, lk((dash.data('dmh_boletin').json || dash.data('dmh_boletin').data).url, 'boletín'), '). ');
+    if (r && !foroSuperado() && B && B.maximo > r.maximo_max_m) el.append(`El IV Foro (10–11/12) preveía un máximo de ${f2(r.maximo_min_m)}–${f2(r.maximo_max_m)} m; la DMH ya prevé más en su boletín del ${dm(B.emision)} (`, lk(r.url, 'informe final del IV Foro, tabla 1'), ').');
+    else if (r && foroSuperado()) el.append(`El IV Foro (10–11/12) preveía un máximo de ${f2(r.maximo_min_m)}–${f2(r.maximo_max_m)} m; el río ya lo superó (`, lk(r.url, 'informe final, tabla 1'), ').');
     else if (r) el.append(Object.assign(document.createElement('b'), {textContent: 'IV Foro Hidroclimático (DMH, 10–11/12): '}),
       `máximo entre ${f2(r.maximo_min_m)} y ${f2(r.maximo_max_m)} m entre diciembre y febrero, sin fecha de pico, tomando 2015 como año parecido (`, lk(r.url, 'informe final, tabla 1'), ').');
   });
-  dash.draw('corto-ley-foro', el => { el.hidden = foroSuperado(); });
+  dash.draw('corto-ley-foro', el => { el.hidden = foroSuperado() || dmhPreveMas(); });
+  dash.draw('corto-ley-dmh', el => { const B = dmhAsu(); el.hidden = !B || window.__vista === '8-12'; if (B) el.lastChild.textContent = `DMH, ${dm(B.emision)}: pronóstico diario y rango al día 7`; });
   dash.draw('corto-ley-obs', el => { el.textContent = window.__vista === '8-12' ? 'Nivel registrado (DMH), también después de emitida la proyección' : 'Nivel registrado (DMH) hasta el día de emisión'; });
 
   // En la vista diaria: cómo va la del 8/12 a la fecha (último día con dato real), con enlace a esa vista
@@ -239,7 +253,7 @@
       svg.append('line').attr('x1',m.l).attr('x2',W-m.r).attr('y1',y(v)).attr('y2',y(v)).attr('stroke','var(--cds-chart-reference)').attr('stroke-dasharray','4 4');
       svg.append('text').attr('class','obst').attr('x',m.l+4).attr('y',y(v)-4).text(l+' '+f2(v)+' m'); });
     const ro = refOficial();
-    if (ro && !foroSuperado()) {   // franja horizontal en todo el ancho futuro: no tiene fecha de pico (si el río ya la superó, no se dibuja)
+    if (ro && !foroSuperado() && !dmhPreveMas()) {   // franja horizontal en todo el ancho futuro, sin fecha de pico; no se dibuja si el río ya la superó o si la DMH ya prevé más
       const x0 = x(rows.find(d=>d.dia===0).t), x1 = W - m.r;
       svg.append('rect').attr('x', x0).attr('width', x1 - x0).attr('y', y(ro.maximo_max_m)).attr('height', y(ro.maximo_min_m) - y(ro.maximo_max_m))
         .style('fill', 'none').style('stroke', '#7c3aed').attr('stroke-width', 1).attr('stroke-dasharray', '4 4').attr('opacity', 0.45);
@@ -255,6 +269,15 @@
       else svg.append('path').attr('d', `M${px - 8},${py - 6} L${px},${py} L${px - 8},${py + 6}`).style('fill', 'none').style('stroke', '#7c3aed').attr('stroke-width', 2);
       svg.append('text').attr('class', 'halo obst').attr('x', px - 9).attr('y', py - 9).attr('text-anchor', 'end').style('fill', '#7c3aed').style('font-weight', 600).text(txt);
     }
+    const B = !cfg.seguimiento ? dmhAsu() : null;   // DMH: pronóstico diario (violeta) y rango al día 7, solo en la última proyección
+    if (B) { const tf = x.domain()[1], Bv = B.serie.filter(d => d.t <= tf), r7 = B.serie[7] && B.serie[7].t <= tf ? B.serie[7] : null;
+      if (Bv.length > 1) {
+        svg.append('path').attr('d', d3.line().x(d=>x(d.t)).y(d=>y(d.v))(Bv)).attr('fill','none').style('stroke','#7c3aed').attr('stroke-width',2);
+        for (const d of Bv.slice(1)) svg.append('circle').attr('cx', x(d.t)).attr('cy', y(d.v)).attr('r', 2.2).style('fill', '#7c3aed');
+        if (r7) { const xr = x(r7.t); svg.append('line').attr('x1', xr).attr('x2', xr).attr('y1', y(B.rango7[0])).attr('y2', y(B.rango7[1])).style('stroke', '#7c3aed').attr('stroke-width', 1.5);
+          for (const v of B.rango7) svg.append('line').attr('x1', xr - 4).attr('x2', xr + 4).attr('y1', y(v)).attr('y2', y(v)).style('stroke', '#7c3aed').attr('stroke-width', 1.5); }
+        const u = Bv[Bv.length - 1];
+        svg.append('text').attr('class','halo obst').attr('x', x(u.t) - 6).attr('y', y(u.v) + 16).attr('text-anchor', 'end').style('fill', '#7c3aed').style('font-weight', 600).text('DMH, ' + dm(B.emision)); } }
     const c0 = dash.colors[0];
     svg.append('path').attr('d', d3.area().x(d=>x(d.t)).y0(d=>y(d.p05)).y1(d=>y(d.p95))(fut)).style('fill',c0).attr('opacity',0.18);
     svg.append('path').attr('d', d3.area().x(d=>x(d.t)).y0(d=>y(d.p20)).y1(d=>y(d.p80))(fut)).style('fill',c0).attr('opacity',0.4);

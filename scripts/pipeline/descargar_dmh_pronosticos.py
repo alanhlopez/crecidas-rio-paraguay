@@ -1,6 +1,10 @@
 # descargar_dmh_pronosticos.py — pronósticos de nivel publicados por la DMH (uso INTERNO: no va a la web ni al modelo).
 #   - "Pronóstico Hidrológico, DD de mes de AAAA" (Boletin_hidrologico_*.pdf): semanal, niveles a +7 y +14 días con ±20 cm.
 #   - "Informe de monitoreo y perspectivas hidrológicas" (Informe_Hidrologico_Crecidas_*.pdf): ocasional, +7 días con rango.
+#   - "Boletín de pronóstico hidrológico subestacional río Paraguay" (Boletin_Pronostico_RioParaguay_*.pdf, desde el 17/12/2026):
+#     pronóstico diario a 7 días por puerto, rango al día 7, máximo y su fecha, categoría prevista y umbrales P85/P90/P95/P99.
+#     Además de las filas de pronosticos.csv, cada uno se guarda entero en data/raw/dmh_pronosticos/subestacional/AAAA-MM-DD.json.
+#     La web lo usa solo si pasa los controles de pipeline/boletin_dmh.py.
 # Una vez por día revisa https://www.meteorologia.gov.py/publicaciones/ y baja solo los PDF nuevos (un pedido por PDF).
 #   data/raw/dmh_pronosticos/pdf/          los PDF tal como se publicaron (nunca se reemplazan)
 #   data/raw/dmh_pronosticos/pronosticos.csv  una fila por (documento, estación, fecha objetivo), extraída con pdftotext;
@@ -10,7 +14,7 @@ import re
 import subprocess
 import sys
 import time
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
 import pandas as pd
 import requests
@@ -20,7 +24,10 @@ from pipeline.rutas import ROOT
 PUB = 'https://www.meteorologia.gov.py/publicaciones/'
 HEADERS = {'User-Agent': 'Mozilla/5.0 (compatible; crecidas-rio-paraguay/1.0; datos publicos)'}
 DIR = ROOT / 'data' / 'raw' / 'dmh_pronosticos'; PDF = DIR / 'pdf'; CSV = DIR / 'pronosticos.csv'; MARCA = DIR / 'ultima_revision.txt'
-PATRON = re.compile(r'https://www\.meteorologia\.gov\.py/wp-content/uploads/\d{4}/\d{2}/((?:Boletin_hidrologico|Informe_Hidrologico_Crecidas)[^"\'<>\s]*\.pdf)', re.I)
+PATRON = re.compile(r'https://www\.meteorologia\.gov\.py/wp-content/uploads/\d{4}/\d{2}/((?:Boletin_hidrologico|Informe_Hidrologico_Crecidas|Boletin_Pronostico_RioParaguay)[^"\'<>\s]*\.pdf)', re.I)
+SUB = DIR / 'subestacional'
+PUERTOS = ['Bahía Negra', 'Fuerte Olimpo', 'Vallemí', 'Concepción', 'Puerto Rosario', 'Asunción', 'Villeta', 'Alberdi', 'Pilar']
+CAT = {'NORMAL': 'Normal', 'VIGILANCIA': 'Vigilancia', 'ALERTA': 'Alerta', 'CRÍTICO': 'Crítico', 'CRITICO': 'Crítico', 'DESASTRE': 'Desastre'}
 MESES = {'ene': 1, 'feb': 2, 'mar': 3, 'abr': 4, 'may': 5, 'jun': 6, 'jul': 7, 'ago': 8, 'sep': 9, 'set': 9, 'oct': 10, 'nov': 11, 'dic': 12}
 COLS = ['documento', 'tipo', 'emitido', 'datos_al', 'estacion', 'nivel_al_emitir_m', 'fecha_objetivo', 'nivel_pronosticado_m',
         'rango_min_m', 'rango_max_m', 'descargado_utc', 'revisado']
@@ -66,8 +73,50 @@ def leer_informe(t, doc):
     return filas
 
 
-def procesar(pdf):
+def leer_subestacional(t, doc):
+    """Boletín subestacional (17/12/2026 en adelante). Devuelve el boletín entero (dict) o None si no se reconoce el formato."""
+    em = re.search(r'Emisi[oó]n:\s*(\d{2})/(\d{2})/(\d{4})\s*\|\s*Horizonte de pron[oó]stico:\s*(\d+) d[ií]as \(hasta (\d{2})/(\d{2})/(\d{4})\)', t)
+    if not em: return None
+    emi = date(int(em.group(3)), int(em.group(2)), int(em.group(1))); hasta = date(int(em.group(7)), int(em.group(6)), int(em.group(5)))
+    nom = '|'.join(re.escape(p) for p in PUERTOS); P = {}
+    # 1) tabla: nivel actual, pronóstico +7d, rango +7d, cambio, máximo pronosticado, su fecha y categoría (12 d)
+    for m in re.finditer(rf'^\s*({nom})\s+(\d+\.\d+)\s+(\d+\.\d+)\s+(\d+\.\d+)\s+(\d+\.\d+)\s+([+-]\d+\.\d+)\s+(\d+\.\d+)\s+(\d{{2}})/(\d{{2}})\s+([A-ZÁÉÍÓÚ]+)', t, re.M):
+        mm = int(m.group(9)); y = emi.year + (1 if mm < emi.month else 0)
+        P[m.group(1)] = dict(nivel_actual_m=float(m.group(2)), pronostico_7d_m=float(m.group(3)), rango_7d_m=[float(m.group(4)), float(m.group(5))],
+                             cambio_7d_m=float(m.group(6)), maximo_m=float(m.group(7)), fecha_maximo=date(y, mm, int(m.group(8))).isoformat(),
+                             categoria_prevista=CAT.get(m.group(10).upper()), diario=None, umbrales={'P85': None, 'P90': None, 'P95': None, 'P99': None})
+    # 2) evolución diaria pronosticada (+1d a +7d)
+    a = t.find('Evolución diaria pronosticada'); b = t.find('Onda de crecida', a)
+    for m in re.finditer(rf'^\s*({nom})\s+((?:\d+\.\d+\s+){{6}}\d+\.\d+)\s*$', t[a:b], re.M):
+        if m.group(1) in P: P[m.group(1)]['diario'] = [float(x) for x in m.group(2).split()]
+    # 3) umbrales, en los gráficos por puerto (páginas 3 a 5); el valor puede quedar en la línea siguiente
+    lin = t[t.find('Tramo Alto'):].splitlines(); act = None
+    for i, l in enumerate(lin):
+        s = l.strip()
+        if s in PUERTOS: act = s; continue
+        for m in re.finditer(r'(Vigilancia|Alerta|Cr[ií]tico|Desastre) \((P\d\d)\):\s*(\d+\.\d+)?', l):
+            v = m.group(3)
+            if v is None and i + 1 < len(lin):
+                n = re.match(r'^\s*(\d+\.\d+) m', lin[i + 1]); v = n.group(1) if n else None
+            if act in P and v is not None: P[act]['umbrales'][m.group(2)] = float(v)
+    nota = re.search(r'NOTA:\s*([^\n]+)', t)
+    return dict(documento=doc, emision=emi.isoformat(), hasta=hasta.isoformat(), nota=nota.group(1).strip() if nota else None, puertos=P)
+
+
+def procesar(pdf, url=None):
     t = texto(pdf); doc = pdf.name
+    if doc.lower().startswith('boletin_pronostico'):
+        B = leer_subestacional(t, doc)
+        if not B or not B['puertos']: return []
+        B['url'] = url; SUB.mkdir(parents=True, exist_ok=True)
+        import json; json.dump(B, open(SUB / f"{B['emision']}.json", 'w'), ensure_ascii=False, indent=1)
+        emi = date.fromisoformat(B['emision']); filas = []
+        for p, x in B['puertos'].items():
+            for i, v in enumerate(x['diario'] or []):
+                f = emi + timedelta(days=i + 1)
+                filas.append(dict(documento=doc, tipo='boletín subestacional', emitido=emi, datos_al=emi, estacion=p, nivel_al_emitir_m=x['nivel_actual_m'],
+                                  fecha_objetivo=f, nivel_pronosticado_m=v, rango_min_m=x['rango_7d_m'][0] if i == 6 else None, rango_max_m=x['rango_7d_m'][1] if i == 6 else None))
+        return filas
     return leer_boletin(t, doc) if doc.lower().startswith('boletin') else leer_informe(t, doc)
 
 
@@ -85,7 +134,7 @@ def main(forzar=False):
         if not f.exists():
             time.sleep(3); g = requests.get(url, headers=HEADERS, timeout=180); g.raise_for_status(); f.write_bytes(g.content)
         if nombre in set(A.documento): continue
-        filas = procesar(f)
+        filas = procesar(f, url)
         if not filas: print(f'dmh_pronosticos: AVISO no se pudo leer la tabla de {nombre} (¿cambió el formato?)'); continue
         ahora = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
         nuevos += [dict(x, descargado_utc=ahora, revisado='') for x in filas]

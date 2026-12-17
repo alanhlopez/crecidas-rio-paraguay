@@ -10,11 +10,20 @@
   const ciudadActual = () => { const v = new URLSearchParams(location.search).get('ciudad'); return ['concepcion', 'vallemi', 'alberdi', 'pilar'].includes(v) ? v : 'concepcion'; };
   let hz = null;
   const D = () => { const a = dash.data('ciudades_proy'); return a.status === 'ok' ? (a.json || a.data) : null; };
+  // Boletín de pronóstico de la DMH (data/dmh_boletin.json, pipeline/boletin_dmh.py): solo si tiene 7 días o menos.
+  const hoyPy = () => new Intl.DateTimeFormat('en-CA', {timeZone: 'America/Asuncion'}).format(new Date());
+  const dmhB = k => { const a = dash.data('dmh_boletin'); const b = a.status === 'ok' ? (a.json || a.data) : null; if (!b || !b.puertos || !b.puertos[k]) return null;
+    if ((Date.parse(hoyPy()) - Date.parse(b.emision)) / 864e5 > 7) return null;
+    const p = b.puertos[k], e0 = new Date(b.emision + 'T00:00:00Z');
+    return {emision: b.emision, nota: b.nota, maximo: p.maximo_m, fecha_maximo: p.fecha_maximo, rango7: p.rango_7d_m,
+      serie: [{t: e0, v: p.nivel_actual_m}, ...p.diario.map((v, i) => ({t: new Date(e0.getTime() + (i + 1) * 864e5), v}))]}; };
+  const sinFranja = (c, B) => c.iv_foro.superado || (B && B.maximo > c.iv_foro.max_m);   // IV Foro: ya superado o la DMH ya prevé más
   const C = () => { const a = dash.data('ciudades'); return a.status === 'ok' ? (a.json || a.data) : null; };
   const actual = () => { const d = D(), k = ciudadActual(); if (!d) return null;
     const e = d.ciudades[k], p = d.param.ciudades[k]; if (!e || !p) return {k, p, e: null};
     if (!p.plazos.includes(hz)) hz = p.plazos.includes(7) ? 7 : p.plazos[p.plazos.length - 1]; return {k, p, e}; };   // plazo inicial: 7 días (o el mayor que haya)
   const NOMBRES = ['cp-hz', 'cp-txt', 'cp-aviso', 'cp-graf', 'cp-foro', 'cp-ley', 'cp-err', 'cp-nota'];
+  const NOMU = [['P85', 'Vigilancia'], ['P90', 'Alerta'], ['P95', 'Crítico'], ['P99', 'Desastre']];
   const redibujar = () => NOMBRES.forEach(n => dash.draw(n));
   // ciudades.js avisa cuando cambia la ciudad (botones o atrás/adelante del navegador). Antes se escuchaba el clic, pero
   // ciudades.js redibuja sus botones en el mismo clic y el botón tocado ya no estaba en la página: la proyección no cambiaba.
@@ -51,8 +60,10 @@
     const W = Math.max(300, el.clientWidth), H = W < 500 ? 380 : Math.max(320, Math.min(420, W * 0.5)), chico = W < 560, m = {t: 24, r: chico ? 58 : 74, b: 30, l: 40};
     const t1 = fut[fut.length - 1].t;
     const x = d3.scaleUtc().domain([obs.length ? obs[0].t : t0, t1]).range([m.l, W - m.r]);
-    const U = c.umbrales, iv = c.iv_foro, mesa = c.mesa_m;
-    const vals = [...obs.map(d => d.v).filter(v => v !== null), ...fut.flatMap(d => [d.p05, d.p95]), ...(iv.superado ? [] : [iv.max_m]), ...(mesa != null ? [mesa] : [])];
+    const U = c.umbrales, iv = c.iv_foro, mesa = c.mesa_m, B = dmhB(A.k), sinF = sinFranja(c, B);
+    const t1v = fut[fut.length - 1].t, Bv = B ? B.serie.filter(d => d.t <= t1v) : [], r7 = B && B.serie.length === 8 && B.serie[7].t <= t1v ? B.serie[7] : null;
+    const vals = [...obs.map(d => d.v).filter(v => v !== null), ...fut.flatMap(d => [d.p05, d.p95]), ...(sinF ? [] : [iv.max_m]), ...(mesa != null ? [mesa] : []),
+      ...Bv.map(d => d.v), ...(r7 ? B.rango7 : [])];
     const y = d3.scaleLinear().domain([Math.floor(Math.min(...vals) - 0.3), Math.ceil(Math.max(...vals) + 0.3)]).range([H - m.b, m.t]);
     const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img')
       .attr('aria-label', `Proyección experimental de ${c.nombre} a ${hz} días, con el nivel de los últimos 60 días, su rango y la perspectiva oficial`);
@@ -60,7 +71,7 @@
     svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(7).tickSize(-(W - m.l - m.r)).tickFormat(d => d + ' m')).call(g => g.select('.domain').remove()).call(g => g.selectAll('line').attr('stroke', 'var(--cds-chart-grid)'));
     // umbrales de la DMH (en el celular, sin texto: van en la leyenda)
     const usadas = [];
-    [[U.P99, 'Desastre'], [U.P95, 'Crítico'], [U.P90, 'Advertencia'], [U.P85, 'Vigilancia']].filter(([v]) => v >= y.domain()[0] && v <= y.domain()[1]).forEach(([v, l]) => {
+    [...NOMU].reverse().map(([p, n]) => [U[p], n]).filter(([v]) => v != null && v >= y.domain()[0] && v <= y.domain()[1]).forEach(([v, l]) => {
       svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(v)).attr('y2', y(v)).attr('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 4');
       if (chico) return;
       const libre = ty => usadas.every(u => Math.abs(u - ty) >= 14);
@@ -69,9 +80,18 @@
       usadas.push(ty); svg.append('text').attr('class', 'halo obst').attr('x', m.l + 4).attr('y', ty).text(l + ' ' + f2(v) + ' m'); });
     // perspectiva oficial: IV Foro (franja tenue, sin fecha) y Mesa Técnica (línea, sin fecha)
     const x0 = x(t0), x1 = W - m.r;
-    if (!iv.superado) svg.append('rect').attr('x', x0).attr('width', x1 - x0).attr('y', y(iv.max_m)).attr('height', y(iv.min_m) - y(iv.max_m)).style('fill', '#7c3aed').attr('opacity', 0.05);
-    if (!iv.superado) svg.append('rect').attr('x', x0).attr('width', x1 - x0).attr('y', y(iv.max_m)).attr('height', y(iv.min_m) - y(iv.max_m)).style('fill', 'none').style('stroke', '#7c3aed').attr('stroke-dasharray', '4 4').attr('opacity', 0.45);
+    if (!sinF) svg.append('rect').attr('x', x0).attr('width', x1 - x0).attr('y', y(iv.max_m)).attr('height', y(iv.min_m) - y(iv.max_m)).style('fill', '#7c3aed').attr('opacity', 0.05);
+    if (!sinF) svg.append('rect').attr('x', x0).attr('width', x1 - x0).attr('y', y(iv.max_m)).attr('height', y(iv.min_m) - y(iv.max_m)).style('fill', 'none').style('stroke', '#7c3aed').attr('stroke-dasharray', '4 4').attr('opacity', 0.45);
     if (mesa != null) svg.append('line').attr('x1', x0).attr('x2', x1).attr('y1', y(mesa)).attr('y2', y(mesa)).style('stroke', '#7c3aed').attr('stroke-width', 1.5).attr('stroke-dasharray', '1 3');
+    // DMH: pronóstico diario (línea violeta) y su rango al día 7
+    if (Bv.length > 1) {
+      svg.append('path').attr('d', d3.line().x(d => x(d.t)).y(d => y(d.v))(Bv)).attr('fill', 'none').style('stroke', '#7c3aed').attr('stroke-width', 2);
+      for (const d of Bv.slice(1)) svg.append('circle').attr('cx', x(d.t)).attr('cy', y(d.v)).attr('r', 2.2).style('fill', '#7c3aed');
+      if (r7) { const xr = x(r7.t); svg.append('line').attr('x1', xr).attr('x2', xr).attr('y1', y(B.rango7[0])).attr('y2', y(B.rango7[1])).style('stroke', '#7c3aed').attr('stroke-width', 1.5);
+        for (const v of B.rango7) svg.append('line').attr('x1', xr - 4).attr('x2', xr + 4).attr('y1', y(v)).attr('y2', y(v)).style('stroke', '#7c3aed').attr('stroke-width', 1.5); }
+      const u = Bv[Bv.length - 1];
+      svg.append('text').attr('class', 'halo').attr('x', x(u.t) - 6).attr('y', y(u.v) - 8).attr('text-anchor', 'end').style('fill', '#7c3aed').style('font-weight', 600).text('DMH, ' + dmc(B.emision));
+    }
     const c0 = dash.colors[0];
     svg.append('path').attr('d', d3.area().x(d => x(d.t)).y0(d => y(d.p05)).y1(d => y(d.p95))(fut)).style('fill', c0).attr('opacity', 0.18);
     svg.append('path').attr('d', d3.area().x(d => x(d.t)).y0(d => y(d.p20)).y1(d => y(d.p80))(fut)).style('fill', c0).attr('opacity', 0.4);
@@ -97,8 +117,11 @@
 
   dash.draw('cp-foro', el => {
     const A = actual(), Cd = C(); const c = A && Cd ? Cd.ciudades[A.k] : null;
-    el.hidden = !(c && c.iv_foro.superado && A.e);
-    el.textContent = el.hidden ? '' : `El IV Foro (10–11/12) preveía un máximo de ${f2(c.iv_foro.min_m)}–${f2(c.iv_foro.max_m)} m; el río ya lo superó.`;
+    const B = c ? dmhB(A.k) : null, t = [];
+    if (c && A.e && c.iv_foro.superado) t.push(`El IV Foro (10–11/12) preveía un máximo de ${f2(c.iv_foro.min_m)}–${f2(c.iv_foro.max_m)} m; el río ya lo superó.`);
+    else if (c && A.e && B && B.maximo > c.iv_foro.max_m) t.push(`El IV Foro (10–11/12) preveía un máximo de ${f2(c.iv_foro.min_m)}–${f2(c.iv_foro.max_m)} m; la DMH ya prevé más en su boletín del ${dmc(B.emision)} (${f2(B.maximo)} m el ${dmc(B.fecha_maximo)}).`);
+    if (c && A.e && B) t.push(`Pronóstico de la DMH (boletín del ${dmc(B.emision)}): no incluye lluvias extremas ni el efecto de remanso en el tramo sur. Es una referencia oficial aparte.`);
+    el.hidden = !t.length; el.textContent = t.join(' ');
   });
   dash.draw('cp-ley', el => {
     const A = actual(), Cd = C(); el.replaceChildren(); if (!A || !A.e || !Cd) return;
@@ -109,9 +132,10 @@
       it({backgroundImage: `repeating-linear-gradient(90deg,${c0} 0 5px,transparent 5px 8px)`}, 'Proyección del modelo ' + (A.p.plazos.length > 1 ? '(a ' + A.p.plazos.slice(0, -1).join(', ') + ' y ' + A.p.plazos.slice(-1) + ' días, unida por rectas)' : '(a ' + A.p.plazos[0] + ' días)')),
       it({height: '10px', background: c0, opacity: '.4'}, `Rango central (${deCada10(cov.central_pct)} veces a ${hz} días, en ${SIT[A.e.situacion]})`),
       it({height: '10px', background: c0, opacity: '.18'}, `Rango amplio (${deCada10(cov.amplio_pct)} veces a ${hz} días, en ${SIT[A.e.situacion]})`),
-      ...(c.iv_foro.superado ? [] : [it({background: 'transparent', border: '1px dashed #7c3aed', opacity: '.6'}, `IV Foro, 10–11/12: máximo ${f2(c.iv_foro.min_m)}–${f2(c.iv_foro.max_m)} m (dic–feb, sin fecha)`)]),
+      ...(dmhB(A.k) ? [it({background: '#7c3aed'}, `DMH, ${dmc(dmhB(A.k).emision)}: pronóstico diario y rango al día 7`)] : []),
+      ...(sinFranja(c, dmhB(A.k)) ? [] : [it({background: 'transparent', border: '1px dashed #7c3aed', opacity: '.6'}, `IV Foro, 10–11/12: máximo ${f2(c.iv_foro.min_m)}–${f2(c.iv_foro.max_m)} m (dic–feb, sin fecha)`)]),
       ...(c.mesa_m != null ? [it({backgroundImage: 'repeating-linear-gradient(90deg,#7c3aed 0 2px,transparent 2px 5px)'}, `Mesa Técnica (16/12): hasta ${f2(c.mesa_m)} m (sin fecha)`)] : []),
-      it({background: 'var(--cds-chart-reference)'}, `Umbrales de la DMH: P85 ${f2(U.P85)}, P90 ${f2(U.P90)}, P95 ${f2(U.P95)} y P99 ${f2(U.P99)} m`));
+      it({background: 'var(--cds-chart-reference)'}, 'Umbrales de la DMH: ' + NOMU.map(([p]) => `${p} ${U[p] == null ? 'sin dato' : f2(U[p])}`).join(', ') + ' m'));
   });
 
   // Error típico de cada plazo (prueba con datos del pasado, con el río sobre su P90 y subiendo)
@@ -128,7 +152,7 @@
     const c = Cd.ciudades[A.k];
     el.textContent = `Un modelo de aprendizaje automático (LightGBM) por plazo, que usa el nivel de ${c.nombre} y el de las estaciones de aguas arriba (Brasil y Paraguay`
       + (['alberdi', 'pilar'].includes(A.k) ? ', más Asunción y el Paraná en Corrientes' : '') + '), cada una con el atraso con que llega. Como el de Asunción, no ve la lluvia. '
-      + `Se muestra un plazo solo si, en la prueba con datos del pasado y con el río sobre su P90 (${f2(c.umbrales.P90)} m) y subiendo, el modelo se equivocó menos que suponer que el río queda igual, con un margen que no se explica por azar, y si pasan también los plazos más cortos. `
+      + `Se muestra un plazo solo si, en la prueba con datos del pasado y con el río sobre su P90 (${f2(c.p90_regla)} m, el del informe de la DMH del 1/12 con el que se fijó la regla) y subiendo, el modelo se equivocó menos que suponer que el río queda igual, con un margen que no se explica por azar, y si pasan también los plazos más cortos. `
       + 'Los rangos salen de esos errores; su cobertura se midió en 2010–2026, años que no se usaron para calibrarlos. Los niveles de ciudades distintas no se comparan entre sí: cada puerto tiene su propio cero.';
   });
 })();

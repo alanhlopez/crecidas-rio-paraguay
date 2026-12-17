@@ -40,7 +40,10 @@ CIUDADES = {
     'pilar': dict(nombre='Pilar', historia='2000086255_Pilar.csv', diario='67900000_Pilar.csv',
                   umbrales=[5.82, 6.25, 6.89, 8.23], iv_foro=[8.80, 9.20], iv_foro_al_10_12=6.50, mesa=9.0, excluir=[]),
 }
-CATEG = ['Normal', 'Vigilancia', 'Advertencia', 'Crítico', 'Desastre']
+CATEG = ['Normal', 'Vigilancia', 'Alerta', 'Crítico', 'Desastre']   # desde el boletín del 17/12/2026 la DMH dice "Alerta" (antes "Advertencia")
+# Umbrales que se MUESTRAN: los del último boletín de la DMH que pasó los controles (pipeline/boletin_dmh.py); si no hay, los del
+# informe del 1/12. Los del 1/12 (CIUDADES[k]['umbrales']) quedan como referencia y su P90 es el de la regla de la proyección por
+# ciudad (experimentos/ciudades_proy/REGLA.md), que NO cambia.
 
 
 def serie(c):
@@ -61,10 +64,20 @@ def serie(c):
 
 
 def categoria(v, u):
-    return CATEG[sum(v >= x for x in u)]
+    """u: [P85, P90, P95, P99], alguno puede faltar (None). Si falta un umbral que hace falta para decidir, devuelve None:
+    no se estima."""
+    for i in (3, 2, 1, 0):
+        if u[i] is None: return None
+        if v >= u[i]: return CATEG[i + 1]
+    return CATEG[0]
 
 
-def ciudad(k, c):
+def boletin():
+    f = PROC / 'dmh_boletin.json'
+    return json.load(open(f)) if f.exists() else None
+
+
+def ciudad(k, c, B=None):
     s = serie(c)
     base = s[s.index <= FIN_BASE]
     for a, b, _ in c['excluir']: base = base[(base.index < a) | (base.index > b)]
@@ -95,9 +108,16 @@ def ciudad(k, c):
     for d in vac:
         if faltan and (d - pd.Timestamp(faltan[-1]['hasta'])).days == 1: faltan[-1]['hasta'] = d.strftime('%Y-%m-%d'); faltan[-1]['dias'] += 1
         else: faltan.append(dict(desde=d.strftime('%Y-%m-%d'), hasta=d.strftime('%Y-%m-%d'), dias=1))
+    bp = B['puertos'].get(k) if B else None
+    if bp: u = [bp['umbrales'][q] for q in ('P85', 'P90', 'P95', 'P99')]; ufuente = f"boletín de pronóstico de la DMH del {pd.Timestamp(B['emision']):%d/%m/%Y}"
+    else: u = c['umbrales']; ufuente = INFORME['fuente']
     return dict(nombre=c['nombre'], fecha=f.strftime('%Y-%m-%d'), nivel_m=round(v, 2),
                 cambio_diario_cm=None if ayer is None or pd.isna(ayer) else int(round((v - ayer) * 100)),
-                categoria=categoria(v, c['umbrales']), umbrales=dict(zip(['P85', 'P90', 'P95', 'P99'], c['umbrales'])),
+                categoria=categoria(v, u), umbrales=dict(zip(['P85', 'P90', 'P95', 'P99'], u)), umbrales_fuente=ufuente,
+                umbrales_1_12=dict(zip(['P85', 'P90', 'P95', 'P99'], c['umbrales'])), categoria_con_umbrales_1_12=categoria(v, c['umbrales']),
+                p90_regla=c['umbrales'][1],
+                categoria_prevista=bp['categoria_prevista'] if bp else None, prevista_maximo_m=bp['maximo_m'] if bp else None,
+                prevista_fecha_maximo=bp['fecha_maximo'] if bp else None, boletin_emision=B['emision'] if bp else None,
                 desde=int(base.index.min().year), anios_por_fecha=[int(min(r['n'] for r in filas)), int(max(r['n'] for r in filas))],
                 excluidos=[t for _, _, t in c['excluir']], frase=hoy.get('frase'), frase_fecha=hoy['fecha'],
                 epoca=filas, temporadas=temporadas, referencias=[f'{a}-{str(a + 1)[2:]}' for a in refs],
@@ -112,7 +132,8 @@ def ciudad(k, c):
 
 
 def main():
-    out = dict(informe=INFORME, iv_foro=IV_FORO, mesa=MESA, categorias=CATEG, ciudades={k: ciudad(k, c) for k, c in CIUDADES.items()})
+    B = boletin()
+    out = dict(informe=INFORME, iv_foro=IV_FORO, mesa=MESA, categorias=CATEG, ciudades={k: ciudad(k, c, B) for k, c in CIUDADES.items()})
     json.dump(out, open(PROC / 'ciudades.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     for k, c in out['ciudades'].items():
         print(f"ciudades: {c['nombre']} {c['fecha']} {c['nivel_m']} m ({c['categoria']}), refs {c['referencias']}, {c['anios_por_fecha']} años por fecha → {c['frase']}")
