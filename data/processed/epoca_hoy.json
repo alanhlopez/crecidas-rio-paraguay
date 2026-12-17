@@ -1,15 +1,15 @@
 {
  "rows": [
   {
-   "fecha": "2026-12-16",
-   "nivel_m": 7.3,
+   "fecha": "2026-12-17",
+   "nivel_m": 7.5,
    "puesto": 1,
    "empate": false,
    "anios_base": 122,
    "desde": 1904,
-   "maximo_m": 7.07,
+   "maximo_m": 7.15,
    "maximo_anio": 2015,
-   "frase": "el río está en 7,30 m. Es el nivel más alto para esta fecha desde 1904; el máximo anterior era 7,07 m, en 2015.",
+   "frase": "el río está en 7,50 m. Es el nivel más alto para esta fecha desde 1904; el máximo anterior era 7,15 m, en 2015.",
    "base_desde": "1904-01-01",
    "base_hasta": "2026-08-31",
    "anios_por_fecha_min": 119,
