@@ -35,7 +35,12 @@ const tocar = async k => {
   if (!r) { fallas.push(`${k}: no está el botón`); return false; }
   if (movil) { await send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [{x: r.x, y: r.y}]}); await send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []}); }
   else { await send('Input.dispatchMouseEvent', {type: 'mousePressed', x: r.x, y: r.y, button: 'left', clickCount: 1}); await send('Input.dispatchMouseEvent', {type: 'mouseReleased', x: r.x, y: r.y, button: 'left', clickCount: 1}); }
-  await sleep(1000); return true;
+  // espera a que la página muestre la ciudad elegida (link, título y emisión de esa ciudad), hasta 6 s; después compara todo
+  const e = datos.P.ciudades[k], txt = e ? `(${e.nivel_al_emitir_m.toFixed(2).replace('.', ',')} m)` : '';
+  for (let i = 0; i < 30; i++) {
+    const listo = await ev(`new URLSearchParams(location.search).get('ciudad')===${JSON.stringify(k)} && (document.querySelector('[data-draw=ciudad-tit]')||{}).textContent===${JSON.stringify(NOMBRE[k])} && ((document.querySelector('[data-draw=cp-txt]')||{}).innerText||'').includes(${JSON.stringify(txt)})`);
+    if (listo) break; await sleep(200); }
+  await sleep(400); return true;
 };
 for (const k of ['concepcion', 'alberdi', 'pilar', 'vallemi', 'concepcion']) {
   if (!await tocar(k)) continue;
