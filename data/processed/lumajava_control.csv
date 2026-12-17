@@ -28,13 +28,13 @@ villeta,PY,Paraguay,36,1,1,6,35,36,0,"DMH (archivo estaciones/67700000_Villeta.c
 alberdi,PY,Paraguay,30,0,0,0,29,30,0,DMH 2000086254,31.0,0.0,0.0,0.0,0.0,False
 pilar,PY,Paraguay,30,1,0,6,29,30,0,DMH 2000086255,30.0,0.0,0.0,0.0,0.0,False
 humaita,PY,Paraguay,30,1,0,2,29,30,0,DMH 2000086252,30.0,0.0,0.0,0.0,0.0,False
-yguazu,AR,Iguazú,30,2,2,5,29,30,0,INA (Prefectura) serie 9,26.0,0.0,0.0,100.0,6.0,False
-ituzaingo,AR,Paraná,30,1,0,1,29,30,0,INA (Prefectura) serie 15,29.0,0.0,-3.0,15.0,3.0,False
-ita-ibate,AR,Paraná,30,1,0,2,29,30,0,INA (Prefectura) serie 16,29.0,0.0,0.0,22.0,3.0,False
-itati,AR,Paraná,30,1,1,2,29,30,0,INA (Prefectura) serie 17,28.0,0.0,-7.0,21.0,4.0,False
-paso-de-la-patria,AR,Paraná,30,1,0,2,29,30,0,INA (Prefectura) serie 18,29.0,0.0,-2.0,9.0,4.0,False
-corrientes,AR,Paraná,30,1,1,7,29,30,0,INA (Prefectura) serie 19,28.0,0.0,-1.0,6.0,2.0,False
-posadas,AR,Paraná,30,1,1,4,29,30,0,INA (Prefectura) serie 14,28.0,0.0,-4.0,0.0,2.0,False
+yguazu,AR,Iguazú,30,2,2,5,29,30,0,INA (Prefectura) serie 9,27.0,0.0,-10.0,100.0,7.0,False
+ituzaingo,AR,Paraná,30,1,0,1,29,30,0,INA (Prefectura) serie 15,30.0,0.0,-3.0,15.0,3.0,False
+ita-ibate,AR,Paraná,30,1,0,2,29,30,0,INA (Prefectura) serie 16,30.0,0.0,0.0,22.0,3.0,False
+itati,AR,Paraná,30,1,1,2,29,30,0,INA (Prefectura) serie 17,29.0,0.0,-7.0,21.0,5.0,False
+paso-de-la-patria,AR,Paraná,30,1,0,2,29,30,0,INA (Prefectura) serie 18,30.0,0.0,-4.0,9.0,5.0,False
+corrientes,AR,Paraná,30,1,1,7,29,30,0,INA (Prefectura) serie 19,29.0,0.0,-6.0,6.0,3.0,False
+posadas,AR,Paraná,30,1,1,4,29,30,0,INA (Prefectura) serie 14,29.0,0.0,-4.0,0.0,2.0,False
 pozo-hondo,PY,Pilcomayo,36,7,1,13,35,36,0,,,,,,,
 villa-florida,PY,Tebicuary,36,3,0,4,35,36,0,,,,,,,
 bermejo-gral-mansilla,AR,Bermejo,36,22,0,32,35,36,0,,,,,,,
