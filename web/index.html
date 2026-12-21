@@ -136,6 +136,7 @@ body{margin:0;background:#faf9f6}
 .rp [data-afirma].vieja{background:#fde7c7;border-bottom:1px dotted var(--color-warn)}
 .rp [data-afirma].vieja::after{content:" (dato a revisar)";font-size:.85em;color:var(--color-warn)}
 .rp td.muted{color:var(--color-fg-muted)}
+.rp .aviso-record{margin:var(--cds-gap-sm) 0;padding:10px 12px;border-left:4px solid var(--cds-chart-reference);background:color-mix(in srgb, var(--cds-chart-muted) 10%, transparent);border-radius:4px;font-size:var(--cds-font-size-body);color:var(--color-fg)}
 .rp td.fuera{color:var(--color-bad);font-weight:600}
 .rp .tag.rec{border-color:var(--color-ok);color:var(--color-ok)}
 .rp .h3c{font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:var(--cds-gap-lg) 0 var(--cds-gap-xs)}
@@ -174,6 +175,7 @@ body{margin:0;background:#faf9f6}
   <p class="sub" id="actualizado">Dashboard actualizado el <span data-draw="upd-fecha" data-source="estado">—</span> con los últimos datos publicados por la DMH (al <span data-draw="upd-dmh" data-source="estado">—</span>) y la ANA de Brasil (al <span data-draw="upd-ana" data-source="estado">—</span>).<span data-draw="afirma" data-source="afirmaciones"></span></p>
   <p class="lead" id="resumen" data-read lang="es">Según el último dato publicado por la DMH, el del <span class="dash-skeleton" data-draw="hoy-fecha">—</span>, el río marca <span class="num dash-skeleton" data-draw="hoy-nivel" data-source="actual" data-field="nivel_m" data-row="0">—</span> m: <span data-draw="hoy-verbo" data-source="actual">—</span> <span class="num dash-skeleton" data-draw="hoy-sube10" data-source="actual" data-field="subida_10d_abs_m" data-row="0">—</span> m en 10 días<span data-afirma="crecida-en-curso"> y pasó la alerta amarilla (<span data-draw="th-am">—</span> m) el <span data-draw="hoy-cruce" data-source="estado">—</span></span>. <span class="dash-skeleton" data-draw="hoy-falta" data-source="actual" data-field="falta_critico_m" data-row="0">—</span></p>
 
+  <p class="aviso-record" id="aviso-record" data-draw="aviso-record" data-source="corto_hoy ref_oficial" hidden></p>
   <div class="tiles" id="tiles">
     <div class="card tile"><div class="k">Nivel hoy (Puerto de Asunción)</div><div class="v"><span class="dash-skeleton" data-draw="t-nivel" data-source="actual" data-field="nivel_m" data-row="0">—</span> m</div></div>
     <div class="card tile"><div class="k">Subida en los últimos 10 días</div><div class="v"><span class="dash-skeleton" data-draw="t-sube" data-source="actual" data-field="subida_10d_m" data-row="0">—</span> m</div></div>
@@ -508,6 +510,7 @@ body{margin:0;background:#faf9f6}
 <script src="epoca.js?v=2026121808"></script>
 <script src="delta.js?v=2026121302"></script>
 <script src="oficial.js?v=2026122104"></script>
+<script src="aviso_record.js?v=2026122102"></script>
 <script src="corto.js?v=2026122104"></script>
 <script src="cuenca.js?v=2026121402"></script>
 <script src="registro.js?v=2026121602"></script>
