@@ -7,16 +7,16 @@ codigo,estacion,rio,zona,orden,ultimo_dato,nivel_hoy_m,promedio_14d_m,mediana_hi
 66910000,Miranda,Miranda,Afluentes del sur (Mato Grosso do Sul),6,2026-12-20,7.57,7.47,3.63,1.56,6.25,100,59,0.23,
 66825000,Ladário,Paraguay,Pantanal,7,2026-12-20,1.53,1.45,1.34,0.45,2.3,56,126,0.32,
 66960008,Porto Esperança,Paraguay,Pantanal,8,2026-12-20,1.7,1.52,1.17,-0.4,2.25,63,63,0.61,
-67005000,Bahía Negra,Paraguay,Río Paraguay en Paraguay,9,2026-12-20,4.4,4.07,,,,,,0.73,"desde 2021 marca ~1,7–2 m más que antes para el mismo nivel en Porto Esperança"
-67024000,Fuerte Olimpo,Paraguay,Río Paraguay en Paraguay,10,2026-12-20,6.72,6.08,2.59,2.37,4.45,100,16,1.24,
+67005000,Bahía Negra,Paraguay,Río Paraguay en Paraguay,9,2026-12-21,4.44,4.13,,,,,,0.76,"desde 2021 marca ~1,7–2 m más que antes para el mismo nivel en Porto Esperança"
+67024000,Fuerte Olimpo,Paraguay,Río Paraguay en Paraguay,10,2026-12-21,6.76,6.18,2.6,2.37,4.46,100,16,1.28,
 67100000,Porto Murtinho,Paraguay,Río Paraguay en Paraguay,11,2026-12-20,7.28,6.45,2.9,1.59,4.78,100,87,1.66,
-67120000,Vallemí,Paraguay,Río Paraguay en Paraguay,12,2026-12-20,7.81,6.77,1.79,1.34,4.01,100,16,1.77,
-67400000,Concepción,Paraguay,Río Paraguay en Paraguay,13,2026-12-20,9.04,7.75,1.86,1.18,4.2,100,31,2.18,
-2000086218,Asunción (DMH),Paraguay,Asunción y aguas abajo,14,2026-12-20,8.26,6.73,2.35,0.57,4.83,98,122,3.14,
-2000086254,Alberdi,Paraguay,Asunción y aguas abajo,15,2026-12-20,8.83,7.34,3.28,1.64,6.69,92,38,2.78,
-67900000,Pilar,Paraguay,Asunción y aguas abajo,16,2026-12-20,8.28,7.06,2.88,0.76,5.67,95,37,2.1,
-2000086252,Humaitá,Paraguay,Confluencia con el Paraná,17,2026-12-20,7.55,6.41,3.12,1.6,4.81,100,6,1.72,
-2000086261,Ayolas,Paraná,Río Paraná,18,2026-12-20,6.49,5.33,1.88,1.43,3.45,100,32,2.39,
-2000086288,Itá Corá,Paraná,Río Paraná,19,2026-12-20,9.0,7.2,3.7,2.45,4.88,100,10,2.22,
-2000086258,Paso de Patria,Paraná,Río Paraná,20,2026-12-20,8.5,6.75,,,,,,2.14,"desde mediados de 2022 marca ~1,3–1,5 m más que antes para el mismo nivel en Corrientes"
+67120000,Vallemí,Paraguay,Río Paraguay en Paraguay,12,2026-12-21,7.84,6.9,1.8,1.33,4.01,100,16,1.78,
+67400000,Concepción,Paraguay,Río Paraguay en Paraguay,13,2026-12-21,9.3,7.92,1.94,1.19,4.16,100,31,2.38,
+2000086218,Asunción (DMH),Paraguay,Asunción y aguas abajo,14,2026-12-21,8.5,6.96,2.36,0.55,4.8,100,122,3.18,
+2000086254,Alberdi,Paraguay,Asunción y aguas abajo,15,2026-12-21,9.1,7.54,3.31,1.74,6.66,92,38,2.88,
+67900000,Pilar,Paraguay,Asunción y aguas abajo,16,2026-12-21,8.47,7.22,2.86,0.73,5.68,95,37,2.2,
+2000086252,Humaitá,Paraguay,Confluencia con el Paraná,17,2026-12-21,7.8,6.55,3.07,1.6,4.86,100,6,1.93,
+2000086261,Ayolas,Paraná,Río Paraná,18,2026-12-21,6.54,5.5,1.91,1.38,3.44,100,32,2.36,
+2000086288,Itá Corá,Paraná,Río Paraná,19,2026-12-21,9.0,7.37,3.74,2.48,4.9,100,10,2.38,
+2000086258,Paso de Patria,Paraná,Río Paraná,20,2026-12-21,8.62,6.92,,,,,,2.32,"desde mediados de 2022 marca ~1,3–1,5 m más que antes para el mismo nivel en Corrientes"
 68100000,Corrientes (Argentina),Paraná,Confluencia con el Paraná,21,2026-12-20,7.95,6.67,3.17,1.14,5.06,98,125,1.65,
