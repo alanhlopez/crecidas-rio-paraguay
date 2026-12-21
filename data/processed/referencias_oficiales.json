@@ -32,12 +32,11 @@
   "otras_ciudades_nota": "sin fecha, \"de mantenerse las condiciones hidrometeorológicas actuales\" (RCC)"
  },
  {
-  "id": "mesa_tecnica_2026_12_21",
+  "id": "dmh_oficial_2026_12_21",
   "tipo": "pronostico",
-  "etiqueta": "Mesa Técnica",
-  "fuente": "Mesa Técnica Hidroclimática (Presidencia de la República, con la DMH): pronóstico emitido el 21/12/2026, válido al 28/12; lo presentó Wehrle. Difundido por Presidencia de la República (X, 21/12) y La Nación (21/12, para Alberdi, Pilar y Vallemí).",
-  "url": null,
-  "url_nota": "Sin enlace cargado todavía. Si aparece Boletin_Pronostico_RioParaguay_20261221-*.pdf en meteorologia.gov.py, ese PDF pasa a ser la fuente y de ahí se toman los rangos.",
+  "etiqueta": "DMH",
+  "fuente": "Pronóstico hidrológico oficial del 21/12/2026 (DMH/DINAC), válido al 28/12, difundido por la Presidencia de la República; lo presentó Andrés Wehrle en conferencia de prensa.",
+  "url": "https://www.lanacion.com.py/pais/2026/12/21/rio-paraguay-supera-umbrales-de-desastre-y-proyecta-subas-criticas-hasta-el-28-de-diciembre/",
   "emision": "2026-12-21",
   "fecha": "2026-12-28",
   "reemplaza": [
@@ -79,6 +78,22 @@
     "nota": "en bajada desde 7,84 m"
    }
   },
-  "texto": "Lo presentó Wehrle; lo difundieron Presidencia de la República (X) y La Nación. En los gráficos reemplaza a la estimación de la Mesa Técnica del 16/12 y al boletín de la DMH del 17/12."
+  "texto": "En los gráficos reemplaza a la estimación del 16/12 y al boletín de la DMH del 17/12.",
+  "titulo": "Pronóstico hidrológico oficial del 21/12 (DMH/DINAC)",
+  "presentacion": "difundido por la Presidencia de la República. Lo presentó Andrés Wehrle en conferencia de prensa.",
+  "fuentes": [
+   {
+    "nombre": "La Nación, 21/12",
+    "url": "https://www.lanacion.com.py/pais/2026/12/21/rio-paraguay-supera-umbrales-de-desastre-y-proyecta-subas-criticas-hasta-el-28-de-diciembre/"
+   },
+   {
+    "nombre": "ABC, 21/12",
+    "url": "https://www.abc.com.py/nacionales/2026/12/21/crecida-del-rio-paraguay-preven-picos-superiores-a-los-de-1983-en-todas-las-ciudades/"
+   },
+   {
+    "nombre": "Presidencia de la República (X), 21/12",
+    "url": null
+   }
+  ]
  }
 ]

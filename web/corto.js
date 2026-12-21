@@ -59,7 +59,7 @@
   // Referencia oficial (IV Foro, DMH): rango del nivel MÁXIMO de la temporada, sin fecha. Separada de nuestro modelo.
   // Mesa Técnica: el pronóstico oficial vigente más reciente (oficial.js, desde el 21/12 con la DMH); si no hay, la estimación del 16/12
   const refMesa = () => { const o = window.RP_ofi && window.RP_ofi('asuncion');
-    if (o) return {nivel_m: o.nivel_m, fecha: o.fecha, publicado: o.emision, rango_m: o.rango_m, nota: o.nota, fuente: o.fuente, texto: o.texto, url: o.url, nuevo: true};
+    if (o) return Object.assign({}, o, {publicado: o.emision, nuevo: true});
     const a = dash.data('ref_oficial'); const r = a.status === 'ok' && Array.isArray(a.data) ? a.data.find(d => d.id === 'mesa_tecnica_2026_12_16') || null : null;
     return r ? Object.assign({}, r, {publicado: r.publicado || '2026-12-16'}) : null; };
   // IV Foro superado: el nivel registrado desde el 10/12 (última emisión diaria) ya pasó su máximo. Se calcula en cada carga.
@@ -179,22 +179,19 @@
     const r = refOficial(), q = refMesa(); if (!r && !q) return;
     const lk = (href, t) => Object.assign(document.createElement('a'), {href, target: '_blank', rel: 'noopener', textContent: t});
     el.append(Object.assign(document.createElement('b'), {textContent: 'Perspectivas oficiales, aparte de nuestro modelo (no salen de él ni se mezclan con él). '}));
-    if (q && q.nuevo) el.append(Object.assign(document.createElement('b'), {textContent: `Mesa Técnica Hidroclimática, pronóstico del ${dm(q.publicado)} (con la DMH): `}),
-      `${f2(q.nivel_m)} m en Asunción al ${dm(q.fecha)}` + (q.rango_m ? ` (rango ${f2(q.rango_m[0])}–${f2(q.rango_m[1])} m)` : '') + (q.nota ? `; ${q.nota}` : '') +
-      '. ' + (q.texto ? q.texto + ' ' : ''),
-      ...(q.url ? ['(', lk(q.url, 'fuente'), '). '] : []));
+    if (q && q.nuevo) el.append(...window.RP_ofiNodos(q, `${f2(q.nivel_m)} m en Asunción al ${dm(q.fecha)}` + (q.rango_m ? ` (rango ${f2(q.rango_m[0])}–${f2(q.rango_m[1])} m)` : '') + (q.nota ? `; ${q.nota}` : '') + '.'));
     else if (q) el.append(Object.assign(document.createElement('b'), {textContent: 'Mesa Técnica Hidroclimática (16/12): '}),
       `${f2(q.nivel_m)} m en Asunción hacia el ${dm(q.fecha)}, "${q.cita}"; la proyección la presentaron técnicos de la Facultad de Ingeniería (`, lk(q.url, 'RCC'), ', ', lk(q.url_2, 'ADN Digital'), '). ');
     const B = dmhAsu();
     if (B) el.append(Object.assign(document.createElement('b'), {textContent: `DMH, boletín de pronóstico del ${dm(B.emision)}: `}),
       `${f2(B.pron7)} m en Asunción al ${dm(B.serie[7].t.toISOString().slice(0, 10))} (rango ${f2(B.rango7[0])}–${f2(B.rango7[1])} m); no incluye lluvias extremas ni el efecto de remanso en el tramo sur (`, lk((dash.data('dmh_boletin').json || dash.data('dmh_boletin').data).url, 'boletín'), '). ');
-    if (r && !foroSuperado() && !(B && B.maximo > r.maximo_max_m) && q && q.nuevo && q.nivel_m > r.maximo_max_m) el.append(`El IV Foro (10–11/12) preveía un máximo de ${f2(r.maximo_min_m)}–${f2(r.maximo_max_m)} m; la Mesa Técnica ya prevé más en su pronóstico del ${dm(q.publicado)} (`, lk(r.url, 'informe final del IV Foro, tabla 1'), ').');
+    if (r && !foroSuperado() && !(B && B.maximo > r.maximo_max_m) && q && q.nuevo && q.nivel_m > r.maximo_max_m) el.append(`El IV Foro (10–11/12) preveía un máximo de ${f2(r.maximo_min_m)}–${f2(r.maximo_max_m)} m; el pronóstico oficial del ${dm(q.publicado)} ya prevé más (`, lk(r.url, 'informe final del IV Foro, tabla 1'), ').');
     else if (r && !foroSuperado() && B && B.maximo > r.maximo_max_m) el.append(`El IV Foro (10–11/12) preveía un máximo de ${f2(r.maximo_min_m)}–${f2(r.maximo_max_m)} m; la DMH ya prevé más en su boletín del ${dm(B.emision)} (`, lk(r.url, 'informe final del IV Foro, tabla 1'), ').');
     else if (r && foroSuperado()) el.append(`El IV Foro (10–11/12) preveía un máximo de ${f2(r.maximo_min_m)}–${f2(r.maximo_max_m)} m; el río ya lo superó (`, lk(r.url, 'informe final, tabla 1'), ').');
     else if (r) el.append(Object.assign(document.createElement('b'), {textContent: 'IV Foro Hidroclimático (DMH, 10–11/12): '}),
       `máximo entre ${f2(r.maximo_min_m)} y ${f2(r.maximo_max_m)} m entre diciembre y febrero, sin fecha de pico, tomando 2015 como año parecido (`, lk(r.url, 'informe final, tabla 1'), ').');
   });
-  dash.draw('corto-ley-mesa', el => { const q = refMesa(); el.hidden = !q; if (q) el.lastChild.textContent = `Mesa Técnica Hidroclimática (${dm(q.publicado)}): punto con fecha` + (q.rango_m ? ' y rango' : ''); });
+  dash.draw('corto-ley-mesa', el => { const q = refMesa(); el.hidden = !q; if (q) el.lastChild.textContent = (q.nuevo ? `Pronóstico oficial (${q.etiqueta}, ${dm(q.publicado)})` : `Mesa Técnica Hidroclimática (${dm(q.publicado)})`) + ': punto con fecha' + (q.rango_m ? ' y rango' : ''); });
   dash.draw('corto-ley-foro', el => { el.hidden = foroSuperado() || dmhPreveMas(); });
   dash.draw('corto-ley-dmh', el => { const B = dmhAsu(); el.hidden = !B || window.__vista === '8-12'; if (B) el.lastChild.textContent = `DMH, ${dm(B.emision)}: pronóstico diario y rango al día 7`; });
   dash.draw('corto-ley-obs', el => { el.textContent = window.__vista === '8-12' ? 'Nivel registrado (DMH), también después de emitida la proyección' : 'Nivel registrado (DMH) hasta el día de emisión'; });
@@ -276,7 +273,7 @@
     const rm = refMesa();
     if (rm) {   // Mesa Técnica (vigente: 21/12 con la DMH; si no, 16/12): un punto con fecha; si el plazo elegido no llega a esa fecha, una marca en el borde derecho
       const tm = new Date(rm.fecha + 'T00:00:00Z'), dentro = tm <= x.domain()[1], px = dentro ? x(tm) : W - m.r, py = y(rm.nivel_m);
-      const txt = (W < 560 ? 'Mesa Técnica: ' : 'Mesa Técnica (' + dm(rm.publicado) + '): ') + f2(rm.nivel_m) + ' m el ' + dm(rm.fecha) + (dentro ? '' : ' →');
+      const nm = rm.nuevo ? rm.etiqueta : 'Mesa Técnica', txt = (W < 560 ? nm + ': ' : nm + ' (' + dm(rm.publicado) + '): ') + f2(rm.nivel_m) + ' m el ' + dm(rm.fecha) + (dentro ? '' : ' →');
       if (dentro && rm.rango_m) { svg.append('line').attr('x1', px).attr('x2', px).attr('y1', y(rm.rango_m[0])).attr('y2', y(rm.rango_m[1])).style('stroke', '#7c3aed').attr('stroke-width', 1.5);
         for (const v of rm.rango_m) svg.append('line').attr('x1', px - 4).attr('x2', px + 4).attr('y1', y(v)).attr('y2', y(v)).style('stroke', '#7c3aed').attr('stroke-width', 1.5); }
       if (dentro) svg.append('circle').attr('cx', px).attr('cy', py).attr('r', 5).style('fill', '#7c3aed').style('stroke', 'var(--color-panel)').attr('stroke-width', 1.5);
