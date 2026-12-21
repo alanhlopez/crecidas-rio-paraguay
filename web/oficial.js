@@ -14,7 +14,7 @@
   // Texto de la referencia: título, quién lo difundió, los valores del puerto, las fuentes (con enlace si lo hay) y qué reemplaza
   window.RP_ofiNodos = (O, valores) => {
     const lk = (href, t) => Object.assign(document.createElement('a'), {href, target: '_blank', rel: 'noopener', textContent: t});
-    const fs = O.fuentes.flatMap((f, i, a) => [f.url ? lk(f.url, f.nombre) : f.nombre, i < a.length - 1 ? ', ' : '']);
+    const fs = O.fuentes.flatMap((f, i, a) => [f.url ? lk(f.url, f.nombre) : f.nombre, i < a.length - 1 ? '; ' : '']);
     return [Object.assign(document.createElement('b'), {textContent: (O.titulo || 'Pronóstico oficial') + ', '}), (O.presentacion || '') + ' ', valores + ' ',
       ...(fs.length ? ['Fuentes: ', ...fs, '. '] : []), ...(O.texto ? [O.texto + ' '] : [])];
   };
