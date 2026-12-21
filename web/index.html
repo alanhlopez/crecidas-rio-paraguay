@@ -281,7 +281,7 @@ body{margin:0;background:#faf9f6}
   </div>
   <p class="sub" id="corto-aviso-30" aria-live="polite" hidden style="margin:0 0 var(--cds-gap-sm);border-left:3px solid var(--color-warn);padding-left:8px">A 30 días, con el río sobre 5 m y subiendo, el modelo no fue claramente mejor que suponer que queda igual (error medio: 0,79 m contra 0,90 m).</p>
   <div class="card"><div class="chart" id="chart-corto" data-draw="corto"></div>
-    <div class="legend"><span><i class="sw" style="background:var(--color-warn)"></i><span data-draw="corto-ley-obs">Nivel registrado (DMH)</span></span><span><i class="sw" data-draw="sw-c1" style="background-image:repeating-linear-gradient(90deg,currentColor 0 5px,transparent 5px 8px)"></i>Proyección del modelo</span><span><i class="sw" data-draw="sw-c2" style="height:10px;opacity:.4"></i><span data-draw="corto-ley-central">Rango central (la mitad de las veces)</span></span><span><i class="sw" data-draw="sw-c3" style="height:10px;opacity:.18"></i><span data-draw="corto-ley-amplio">Rango amplio (7 u 8 de cada 10 veces)</span></span><span><i class="sw sq" style="background:#7c3aed;border-radius:50%"></i>Mesa Técnica Hidroclimática (16/12): punto con fecha</span><span data-draw="corto-ley-dmh" data-source="dmh_boletin" hidden><i class="sw" style="background:#7c3aed"></i><span>DMH</span></span><span data-draw="corto-ley-foro" data-source="corto_hoy ref_oficial dmh_boletin"><i class="sw sq" style="background:transparent;border:1px dashed #7c3aed;opacity:.5"></i>IV Foro, 10–11/12: nivel máximo dic–feb</span></div>
+    <div class="legend"><span><i class="sw" style="background:var(--color-warn)"></i><span data-draw="corto-ley-obs">Nivel registrado (DMH)</span></span><span><i class="sw" data-draw="sw-c1" style="background-image:repeating-linear-gradient(90deg,currentColor 0 5px,transparent 5px 8px)"></i>Proyección del modelo</span><span><i class="sw" data-draw="sw-c2" style="height:10px;opacity:.4"></i><span data-draw="corto-ley-central">Rango central (la mitad de las veces)</span></span><span><i class="sw" data-draw="sw-c3" style="height:10px;opacity:.18"></i><span data-draw="corto-ley-amplio">Rango amplio (7 u 8 de cada 10 veces)</span></span><span data-draw="corto-ley-mesa" data-source="ref_oficial"><i class="sw sq" style="background:#7c3aed;border-radius:50%"></i><span>Mesa Técnica Hidroclimática (16/12): punto con fecha</span></span><span data-draw="corto-ley-dmh" data-source="dmh_boletin ref_oficial" hidden><i class="sw" style="background:#7c3aed"></i><span>DMH</span></span><span data-draw="corto-ley-foro" data-source="corto_hoy ref_oficial dmh_boletin"><i class="sw sq" style="background:transparent;border:1px dashed #7c3aed;opacity:.5"></i>IV Foro, 10–11/12: nivel máximo dic–feb</span></div>
     <p class="sub" id="corto-resumen-812" data-draw="corto-resumen-812" style="margin:var(--cds-gap-sm) 0 0"></p>
     <p class="sub" id="corto-ritmo-nota" data-draw="corto-ritmo-nota" data-source="corto_hoy" style="margin:var(--cds-gap-xs) 0 0"></p>
     <p class="sub" id="corto-ref-oficial" data-draw="corto-ref-oficial" data-source="ref_oficial" style="margin:var(--cds-gap-xs) 0 0;border-left:3px solid #7c3aed;padding-left:8px"></p>
@@ -423,9 +423,9 @@ body{margin:0;background:#faf9f6}
   <p class="sub" data-draw="cp-txt" data-source="ciudades_proy"></p>
   <p class="aviso-fuerte" data-draw="cp-aviso" data-source="ciudades_proy ciudades" hidden></p>
   <div class="mapa-modos corto-sel" data-draw="cp-hz" data-source="ciudades_proy"></div>
-  <div class="card"><div class="chart" id="chart-ciudad-proy" data-draw="cp-graf" data-source="ciudades_proy ciudades"></div>
-    <div class="legend" data-draw="cp-ley" data-source="ciudades_proy ciudades"></div></div>
-  <p class="sub" data-draw="cp-foro" data-source="ciudades_proy ciudades" hidden style="border-left:3px solid #7c3aed;padding-left:8px;margin-top:var(--cds-gap-sm)"></p>
+  <div class="card"><div class="chart" id="chart-ciudad-proy" data-draw="cp-graf" data-source="ciudades_proy ciudades ref_oficial dmh_boletin"></div>
+    <div class="legend" data-draw="cp-ley" data-source="ciudades_proy ciudades ref_oficial dmh_boletin"></div></div>
+  <p class="sub" data-draw="cp-foro" data-source="ciudades_proy ciudades ref_oficial dmh_boletin" hidden style="border-left:3px solid #7c3aed;padding-left:8px;margin-top:var(--cds-gap-sm)"></p>
   <div class="tiles" style="margin-top:var(--cds-gap-md)" data-draw="cp-err" data-source="ciudades_proy"></div>
   <p class="sub" data-draw="cp-nota" data-source="ciudades_proy ciudades"></p>
   <h3 class="h3c">¿Es normal este nivel para la época del año?</h3>
@@ -439,7 +439,7 @@ body{margin:0;background:#faf9f6}
   <div class="card"><div class="chart small" id="chart-ciudad-sube" data-draw="ciudad-sube-graf" data-source="ciudades"></div>
     <div class="legend"><span><i class="sw" style="height:10px;background:var(--cds-chart-1, #2f6fb0)"></i>Subió ese día</span><span><i class="sw" style="height:10px;background:var(--cds-chart-muted)"></i>Bajó ese día</span><span><i class="sw" style="background:var(--color-fg)"></i>Promedio de 7 días (2026)</span></div></div>
   <h3 class="h3c">Perspectiva oficial</h3>
-  <p class="sub" style="border-left:3px solid #7c3aed;padding-left:8px" data-draw="ciudad-persp" data-source="ciudades"></p>
+  <p class="sub" style="border-left:3px solid #7c3aed;padding-left:8px" data-draw="ciudad-persp" data-source="ciudades ref_oficial"></p>
   </section>
   <section id="picos" class="seccion" aria-label="Picos históricos">
   <h2 id="h-anual">La altura máxima que alcanzó el río cada año desde 1904</h2>
@@ -507,14 +507,15 @@ body{margin:0;background:#faf9f6}
 <script src="charts.js?v=2026121401"></script>
 <script src="epoca.js?v=2026121808"></script>
 <script src="delta.js?v=2026121302"></script>
-<script src="corto.js?v=2026121804"></script>
+<script src="oficial.js?v=2026122101"></script>
+<script src="corto.js?v=2026122103"></script>
 <script src="cuenca.js?v=2026121402"></script>
 <script src="registro.js?v=2026121602"></script>
 <script src="estado.js?v=2026121602"></script>
 <script src="lluvia.js?v=2026121801"></script>
 <script src="mapa.js?v=2026121801"></script>
-<script src="ciudades.js?v=2026121805"></script>
-<script src="ciudades_proy.js?v=2026121805"></script>
+<script src="ciudades.js?v=2026122103"></script>
+<script src="ciudades_proy.js?v=2026122103"></script>
 <script src="menu.js?v=2026121301"></script>
 </body>
 </html>

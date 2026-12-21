@@ -30,5 +30,55 @@
    "Pilar": 9.0
   },
   "otras_ciudades_nota": "sin fecha, \"de mantenerse las condiciones hidrometeorológicas actuales\" (RCC)"
+ },
+ {
+  "id": "mesa_tecnica_2026_12_21",
+  "tipo": "pronostico",
+  "etiqueta": "Mesa Técnica",
+  "fuente": "Mesa Técnica Hidroclimática (Presidencia de la República, con la DMH): pronóstico emitido el 21/12/2026, válido al 28/12; lo presentó Wehrle. Difundido por Presidencia de la República (X, 21/12) y La Nación (21/12, para Alberdi, Pilar y Vallemí).",
+  "url": null,
+  "url_nota": "Sin enlace cargado todavía. Si aparece Boletin_Pronostico_RioParaguay_20261221-*.pdf en meteorologia.gov.py, ese PDF pasa a ser la fuente y de ahí se toman los rangos.",
+  "emision": "2026-12-21",
+  "fecha": "2026-12-28",
+  "reemplaza": [
+   "mesa_tecnica_2026_12_16",
+   "dmh_boletin_2026-12-17"
+  ],
+  "puertos": {
+   "asuncion": {
+    "nombre": "Asunción",
+    "nivel_m": 9.95,
+    "rango_m": null,
+    "nota": "sin rango: la placa trae 9,57–10,53 m en el gráfico y 9,57–10,83 m en el texto; no se elige uno"
+   },
+   "concepcion": {
+    "nombre": "Concepción",
+    "nivel_m": 9.79,
+    "rango_m": [
+     9.32,
+     10.27
+    ],
+    "nota": null
+   },
+   "alberdi": {
+    "nombre": "Alberdi",
+    "nivel_m": 10.53,
+    "rango_m": null,
+    "nota": "solo valor central: La Nación da un techo de 10,88 m pero no un piso"
+   },
+   "pilar": {
+    "nombre": "Pilar",
+    "nivel_m": 9.62,
+    "rango_m": null,
+    "nota": null
+   },
+   "vallemi": {
+    "nombre": "Vallemí",
+    "nivel_m": 7.78,
+    "rango_m": null,
+    "nota": "en bajada desde 7,84 m"
+   }
+  },
+  "texto": "Lo presentó Wehrle; lo difundieron Presidencia de la República (X) y La Nación. En los gráficos reemplaza a la estimación de la Mesa Técnica del 16/12 y al boletín de la DMH del 17/12."
  }
 ]

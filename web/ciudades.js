@@ -140,8 +140,11 @@
     const lk = (href, t) => Object.assign(document.createElement('a'), {href, target: '_blank', rel: 'noopener', textContent: t});
     el.append(Object.assign(document.createElement('b'), {textContent: 'IV Foro Hidroclimático (DMH, 10–11/12): '}),
       `máximo entre ${f2(c.iv_foro.min_m)} y ${f2(c.iv_foro.max_m)} m entre diciembre y febrero, sin fecha de pico, tomando 2015 como año parecido (nivel al 10/12: ${f2(c.iv_foro.nivel_al_10_12_m)} m; `, lk(D.iv_foro.url, 'informe final, tabla 1'), '). ',
-      Object.assign(document.createElement('b'), {textContent: 'Mesa Técnica Hidroclimática (16/12): '}),
-      ...(c.mesa_m == null ? ['no dio un número para ' + c.nombre + '.'] : [`hasta ${f2(c.mesa_m)} m, "${D.mesa.cita}", sin fecha (`, lk(D.mesa.url, 'RCC'), ').']),
+      ...(() => { const O = window.RP_ofi && window.RP_ofi(actual);
+        return O ? [Object.assign(document.createElement('b'), {textContent: `Mesa Técnica Hidroclimática, pronóstico del ${dmc(O.emision)} (con la DMH): `}),
+            `${f2(O.nivel_m)} m al ${dmc(O.fecha)}` + (O.rango_m ? ` (rango ${f2(O.rango_m[0])}–${f2(O.rango_m[1])} m)` : '') + (O.nota ? `; ${O.nota}` : '') + '. ' + (O.texto || '')]
+          : [Object.assign(document.createElement('b'), {textContent: 'Mesa Técnica Hidroclimática (16/12): '}),
+            ...(c.mesa_m == null ? ['no dio un número para ' + c.nombre + '.'] : [`hasta ${f2(c.mesa_m)} m, "${D.mesa.cita}", sin fecha (`, lk(D.mesa.url, 'RCC'), ').'])]; })(),
       ' Son referencias oficiales aparte: no salen de este sitio.');
   });
 

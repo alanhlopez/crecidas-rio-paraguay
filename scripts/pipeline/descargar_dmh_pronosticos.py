@@ -120,13 +120,35 @@ def procesar(pdf, url=None):
     return leer_boletin(t, doc) if doc.lower().startswith('boletin') else leer_informe(t, doc)
 
 
+def boletines_directos():
+    """Los boletines de pronóstico (Boletin_Pronostico_RioParaguay_AAAAMMDD[-n].pdf) no aparecen en Publicaciones (el del 17/12
+    llegó por enlace directo). Se prueba la dirección esperada del de hoy y el de ayer, solo si todavía no está guardado: a lo sumo
+    6 consultas livianas (HEAD) por corrida, con pausa. Corre en cada corrida, no una vez por día, para levantarlo apenas salga."""
+    out = {}
+    for d in (date.today(), date.today() - timedelta(days=1)):
+        if (SUB / f'{d.isoformat()}.json').exists(): continue
+        for suf in ('', '-1', '-2'):
+            nombre = f'Boletin_Pronostico_RioParaguay_{d:%Y%m%d}{suf}.pdf'
+            url = f'https://www.meteorologia.gov.py/wp-content/uploads/{d:%Y/%m}/{nombre}'
+            try: r = requests.head(url, headers=HEADERS, timeout=40, allow_redirects=True)
+            except requests.RequestException: continue
+            finally: time.sleep(2)
+            if r.status_code == 200: out[nombre] = url; break
+    return out
+
+
 def main(forzar=False):
     DIR.mkdir(parents=True, exist_ok=True); PDF.mkdir(exist_ok=True)
     hoy = date.today().isoformat()
-    if not forzar and MARCA.exists() and MARCA.read_text().strip() == hoy:
+    directos = boletines_directos()
+    if directos: print('dmh_pronosticos: boletín de pronóstico encontrado por dirección directa: ' + ', '.join(directos))
+    revisado = not forzar and MARCA.exists() and MARCA.read_text().strip() == hoy
+    if revisado and not directos:
         print('dmh_pronosticos: ya se revisó hoy'); return
-    r = requests.get(PUB, headers=HEADERS, timeout=90); r.raise_for_status()
-    urls = {m.group(1): m.group(0) for m in PATRON.finditer(r.text)}
+    urls = dict(directos)
+    if not revisado:
+        r = requests.get(PUB, headers=HEADERS, timeout=90); r.raise_for_status()
+        urls.update({m.group(1): m.group(0) for m in PATRON.finditer(r.text)})
     A = pd.read_csv(CSV, dtype=str) if CSV.exists() else pd.DataFrame(columns=COLS)
     nuevos = []
     for nombre, url in sorted(urls.items()):
@@ -140,7 +162,7 @@ def main(forzar=False):
         nuevos += [dict(x, descargado_utc=ahora, revisado='') for x in filas]
     if nuevos:
         A = pd.concat([A, pd.DataFrame(nuevos, columns=COLS).astype(str).replace({'None': '', 'nan': ''})], ignore_index=True); A.to_csv(CSV, index=False)
-    MARCA.write_text(hoy)
+    if not revisado: MARCA.write_text(hoy)
     print(f'dmh_pronosticos: {len(urls)} documentos en Publicaciones, {len(nuevos)} filas nuevas')
 
 
