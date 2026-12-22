@@ -18,7 +18,8 @@
   // ---------- terreno ----------
   let T = null;
   const terreno = () => {
-    const t = dash.data('terreno');
+    // al entrar: el recorte de Asunción (dataset 'terreno'); al alejarse, el ampliado (window.__terrAmp, mismos valores por celda)
+    const t = window.__terrAmp ? {status: 'ok', data: window.__terrAmp} : dash.data('terreno');
     if (t.status !== 'ok' || !t.data || !t.data.alturas_b64) return null;
     if (T && T.src === t.data.alturas_b64.length) return T;
     const dec = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
@@ -42,22 +43,24 @@
     if (t.data.zona_b64) { const p = dec(t.data.zona_b64); let x0 = nx, y0 = ny, x1 = 0, y1 = 0;
       for (let i = 0; i < n; i++) { const z = (p[i >> 2] >> ((i & 3) * 2)) & 3; zona[i] = z; if (z < 2) { const x = i % nx, y = (i / nx) | 0; if (x < x0) x0 = x; if (x >= x1) x1 = x + 1; if (y < y0) y0 = y; if (y >= y1) y1 = y + 1; } }
       bb = {x0: Math.max(0, x0 - 2), y0: Math.max(0, y0 - 2), x1: Math.min(nx, x1 + 2), y1: Math.min(ny, y1 + 2)}; }
-    T = {src: t.data.alturas_b64.length, q, nx, ny, n, cauce, asu, rell, fuera, radio, zona, bb, zonas: !!t.data.zona_b64, centro: t.data.centro_radio, cero: +t.data.cero_hidrometrico_msnm,
+    // nivel con pendiente: desnivel de la superficie del agua respecto del puerto (cm, por bloques); qe = altura relativa a esa
+    // superficie, en cm sobre 50 m (sin desnivel: 10 × la altura en dm, el mismo cálculo horizontal de siempre)
+    const des = new Int16Array(n), qe = new Int16Array(n), Bk = +t.data.desnivel_bloque || 0;
+    if (Bk && t.data.desnivel_b64) { const d8 = new Int8Array(dec(t.data.desnivel_b64).buffer), bw = Math.ceil(nx / Bk);
+      for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) des[y * nx + x] = d8[((y / Bk) | 0) * bw + ((x / Bk) | 0)]; }
+    for (let i = 0; i < n; i++) qe[i] = q[i] >= 255 ? 32000 : 10 * q[i] - des[i];
+    // km²: siempre sobre el recorte inicial (−57,70 −25,37 −57,54 −25,22), así no cambian al cargar el área ampliada
+    const enIni = new Uint8Array(n), W0 = +t.data.oeste, N0 = +t.data.norte, kx0 = (+t.data.este - W0) / nx, ky0 = (N0 - +t.data.sur) / ny;
+    for (let y = 0; y < ny; y++) { const la = N0 - (y + .5) * ky0; for (let x = 0; x < nx; x++) { const lo = W0 + (x + .5) * kx0; enIni[y * nx + x] = lo >= -57.70 && lo <= -57.54 && la >= -25.37 && la <= -25.22 ? 1 : 0; } }
+    T = {src: t.data.alturas_b64.length, q, qe, des, enIni, pend: t.data.pendiente || null, amp: t.data.ampliado || null, nx, ny, n, cauce, asu, rell, fuera, radio, zona, bb, zonas: !!t.data.zona_b64, centro: t.data.centro_radio, cero: +t.data.cero_hidrometrico_msnm,
          W: +t.data.oeste, E: +t.data.este, N: +t.data.norte, S: +t.data.sur, km2: (+t.data.celda_m2 || 861) / 1e6, cache: new Map()};
     return T;
   };
   const H = i => 50 + T.q[i] / 10;
   // celdas bajo `lim` (m s.n.m.) conectadas al cauce; se guarda el resultado de los últimos niveles pedidos
-  const conectado = lim => {
+  const conectado = lim => {   // celdas conectadas al cauce con el río en `lim` (m s.n.m. en el puerto): lc ≤ nivel (cm)
     const k = lim.toFixed(2); if (T.cache.has(k)) return T.cache.get(k);
-    const {nx, ny, n, q, cauce} = T, m = new Uint8Array(n), pila = new Int32Array(n); let top = 0;
-    const qlim = (lim - 50) * 10 + 1e-6;
-    for (let i = 0; i < n; i++) if (cauce[i] && q[i] <= qlim) { m[i] = 1; pila[top++] = i; }
-    while (top) { const i = pila[--top], x = i % nx;
-      if (x > 0 && !m[i-1] && q[i-1] <= qlim) { m[i-1] = 1; pila[top++] = i-1; }
-      if (x < nx-1 && !m[i+1] && q[i+1] <= qlim) { m[i+1] = 1; pila[top++] = i+1; }
-      if (i >= nx && !m[i-nx] && q[i-nx] <= qlim) { m[i-nx] = 1; pila[top++] = i-nx; }
-      if (i < n-nx && !m[i+nx] && q[i+nx] <= qlim) { m[i+nx] = 1; pila[top++] = i+nx; } }
+    nivelConexion(); const L = Math.floor((lim - 50) * 100 + 1e-6), m = new Uint8Array(T.n); for (let i = 0; i < T.n; i++) m[i] = T.lc[i] <= L ? 1 : 0;
     if (T.cache.size > 12) T.cache.delete(T.cache.keys().next().value);
     T.cache.set(k, m); return m;
   };
@@ -88,7 +91,12 @@
   const colorMapa = k => k === '2015-16' ? '#0e7490' : window.RP.hlColor(k);
   const resolverColor = css => { const s = document.createElement('span'); s.style.color = css; document.body.appendChild(s); const c = getComputedStyle(s).color; s.remove(); const m = c.match(/\d+(\.\d+)?/g) || [0,0,0]; return [+m[0], +m[1], +m[2]]; };
   const redibujar = () => { for (const n of ['mapa', 'niv-txt', 'niv-txt-v', 'mapa-km2']) dash.draw(n); };
-  const setLevel = v => { window.__mapLvl = Math.round(v*100)/100; redibujar(); };
+  // con el área ampliada cargada cada nivel tarda más (~1 s en un celular modesto): al arrastrar se actualiza el número enseguida
+  // y el mapa recién cuando el control queda quieto 200 ms
+  let espera = null;
+  const setLevel = v => { window.__mapLvl = Math.round(v*100)/100;
+    if (!window.__terrAmp) { redibujar(); return; }
+    for (const n of ['niv-txt', 'niv-txt-v']) dash.draw(n); clearTimeout(espera); espera = setTimeout(redibujar, 200); };
   document.querySelectorAll('#mapa-ctrl .mbtn').forEach(b => b.addEventListener('click', () => {
     if (b.dataset.nivel === 'hoy') { window.__mapLvl = null; redibujar(); } else setLevel(+b.dataset.nivel);
   }));
@@ -149,24 +157,24 @@
     const m = window.__mapModo, p = proyNiveles();
     const v = m === 'nivel' ? mapLevel() : (p ? p.hoy : null);
     if (v == null) { el.textContent = ''; return; }
-    const lim = T.cero + v, con = conectado(lim), qlim = (lim - 50) * 10 + 1e-6;
-    let a = 0, c = 0, ais = 0, fr = 0;
-    for (let i = 0; i < T.n; i++) { if (T.cauce[i] || T.rell[i] || T.q[i] > qlim || T.zona[i] === 2) continue; if (T.zona[i] === 1) { if (con[i]) fr++; continue; } if (!con[i]) ais++; else if (T.asu[i]) a++; else c++; }
-    if (T.zonas) { el.textContent = `Con el río en ${f2(v)} m${m === 'nivel' ? '' : ' (último dato)'}, hasta 5 km del puerto por el río quedarían bajo el agua según el terreno, sin contar el cauce permanente: ${fkm(a*T.km2)} km² del lado de Asunción y ${fkm(c*T.km2)} km² del lado del Chaco (incluye territorio argentino). Zonas bajas sin conexión directa con el río (rayadas): ${fkm(ais*T.km2)} km². En la franja de 5 a 15 km, ${fkm(fr*T.km2)} km² más, calculados con el nivel del puerto: ahí el nivel real puede ser distinto y no está medido.`; return; }
-    el.textContent = `Con el río en ${f2(v)} m${m === 'nivel' ? '' : ' (último dato)'}, quedarían bajo el agua según el terreno, sin contar el cauce permanente: ${fkm(a*T.km2)} km² del lado de Asunción y ${fkm(c*T.km2)} km² del lado del Chaco${T.radio ? ' (incluye Clorinda, Argentina)' : ''}${T.radio ? `, hasta ${T.radio} km del puerto` : ''}. Zonas bajas sin conexión directa con el río (rayadas): ${fkm(ais*T.km2)} km².`;
+    const lim = T.cero + v, con = conectado(lim), L = Math.floor((lim - 50) * 100 + 1e-6);
+    let a = 0, c = 0, ais = 0;
+    for (let i = 0; i < T.n; i++) { if (!T.enIni[i] || T.cauce[i] || T.rell[i] || T.qe[i] > L || T.zona[i] === 2) continue; if (!con[i]) ais++; else if (T.asu[i]) a++; else c++; }
+    el.textContent = `Con el río en ${f2(v)} m${m === 'nivel' ? '' : ' (último dato)'}, en el recorte inicial del mapa quedarían bajo el agua según el terreno, sin contar el cauce permanente: ${fkm(a*T.km2)} km² del lado de Asunción y ${fkm(c*T.km2)} km² del lado del Chaco${T.zonas ? ' (incluye territorio argentino)' : ''}. Zonas bajas sin conexión directa con el río (rayadas): ${fkm(ais*T.km2)} km².` + (T.pend ? ' El nivel se estima con la pendiente del río (cotas de los ceros, FIUNA 1996); lejos del puerto no está medido.' : '');
   });
 
   // ---------- capa de agua (polígonos) ----------
   // Nivel de conexión de cada celda (en decímetros sobre 50 m, como el terreno): el nivel más bajo del río con el que el agua llega a
   // la celda desde el cauce pasando por vecinas en cruz. conectado(lim)[i] equivale a lc[i] <= lim: mismo criterio, calculado una vez.
   const nivelConexion = () => { if (T.lc) return T.lc;
-    const {n, nx, q, cauce} = T, lc = new Uint16Array(n).fill(65535), B = Array.from({length: 256}, () => []);
-    for (let i = 0; i < n; i++) if (cauce[i]) { lc[i] = q[i]; B[q[i]].push(i); }
-    for (let b = 0; b < 256; b++) { const L = B[b]; while (L.length) { const i = L.pop(); if (lc[i] !== b) continue; const x = i % nx;
-      const vis = j => { const v = Math.max(b, q[j]); if (v < lc[j]) { lc[j] = v; B[v].push(j); } };
+    const {n, nx, qe, cauce} = T, lc = new Uint16Array(n).fill(65535), NB = 2900, B = Array.from({length: NB}, () => []);
+    for (let i = 0; i < n; i++) if (cauce[i] && qe[i] >= 0 && qe[i] < NB) { lc[i] = qe[i]; B[qe[i]].push(i); }
+    for (let b = 0; b < NB; b++) { const L = B[b]; while (L.length) { const i = L.pop(); if (lc[i] !== b) continue; const x = i % nx;
+      const vis = j => { const v = Math.max(b, qe[j]); if (v < lc[j] && v < NB) { lc[j] = v; B[v].push(j); } };
       if (x > 0) vis(i - 1); if (x < nx - 1) vis(i + 1); if (i >= nx) vis(i - nx); if (i < n - nx) vis(i + nx); } }
     return (T.lc = lc); };
-  const aq = m => (T.cero + m - 50) * 10;          // nivel en el puerto (m) → decímetros sobre 50 m (unidad del terreno)
+  const aq = m => (T.cero + m - 50) * 100;         // nivel en el puerto (m) → cm sobre 50 m (unidad de qe y lc)
+  const aqd = m => (T.cero + m - 50) * 10;         // → dm sobre 50 m (unidad del terreno crudo: relieve)
   // Contorno de la región donde g > 0 (g por celda: +1 adentro, −1 afuera o excluida, igual que cualquier celda de afuera, así el
   // borde queda a mitad de camino también junto al cauce y los rellenos), como polígonos en lon/lat, suavizados y simplificados.
   // Se contornea la PERTENENCIA de cada celda (+1 adentro, −1 afuera), no el valor: el borde pasa a mitad de camino entre centros de
@@ -199,7 +207,8 @@
   // condiciones (en decímetros; +0,5 para que "≤ nivel" quede adentro, igual que antes con celdas enteras)
   // condiciones (en decímetros, alturas enteras): "≤ nivel" es q ≤ piso(nivel), igual que la consulta y los km²
   const fl = L => Math.floor(L + 1e-6);
-  const bajo = L => i => fl(L) + 0.5 - T.q[i], sobre = L => i => T.q[i] - fl(L) - 0.5, con = L => i => fl(L) + 0.5 - T.lc[i], sin = L => i => T.lc[i] - fl(L) - 0.5;
+  const bajo = L => i => fl(L) + 0.5 - T.qe[i], sobre = L => i => T.qe[i] - fl(L) - 0.5, con = L => i => fl(L) + 0.5 - T.lc[i], sin = L => i => T.lc[i] - fl(L) - 0.5;
+  const bajoQ = L => i => fl(L) + 0.5 - T.q[i], sobreQ = L => i => T.q[i] - fl(L) - 0.5;   // relieve: altura cruda sobre el cero del puerto
   const construir = () => {
     if (!terreno()) return null; nivelConexion(); const F = [], modo = window.__mapModo;
     // cauce permanente (la consulta dice "Cauce del río o laguna"): en el tono del agua del mapa base, opacidad fija, debajo de todo;
@@ -207,8 +216,8 @@
     if (!T.fCauce) { const g = G(); for (let i = 0; i < T.n; i++) g[i] = T.cauce[i] && !T.rell[i] && !T.fuera[i] ? 1 : -1; T.fCauce = feat(g, {col: '#d3dde6', a: 1, fija: 1}, TODO()); }
     F.push(...T.fCauce);
     if (window.__relieve) {   // altura sobre el cero del puerto, en franjas ligadas a los niveles de la página
-      const cortes = [4.5, 5.5, 8, 9, 12].map(aq), C = [COL.agua, COL.c1, COL.c2, COL.c3, COL.c4], A = [170, 170, 160, 150, 140];
-      cortes.forEach((c, k) => F.push(...region(k ? [sobre(cortes[k - 1]), bajo(c)] : [bajo(c)], sol(C[k], A[k]), true)));   // el relieve, en toda el área
+      const cortes = [4.5, 5.5, 8, 9, 12].map(aqd), C = [COL.agua, COL.c1, COL.c2, COL.c3, COL.c4], A = [170, 170, 160, 150, 140];
+      cortes.forEach((c, k) => F.push(...region(k ? [sobreQ(cortes[k - 1]), bajoQ(c)] : [bajoQ(c)], sol(C[k], A[k]), true)));   // el relieve, en toda el área
     } else if (modo === 'proy') {
       const p = proyNiveles(); if (!p) return null;
       const Ls = [p.hoy, Math.max(p.p50, p.hoy), Math.max(p.p75, p.p50, p.hoy), Math.max(p.p90, p.p75, p.p50, p.hoy)].map(aq), C = [COL.agua, COL.c1, COL.c2, COL.c3], A = [200, 200, 190, 180];
@@ -228,20 +237,14 @@
       const v = mapLevel(); if (v == null) return null;
       const L = aq(v), B = [COL.c1, COL.c2, COL.c3, COL.c4], A = [190, 175, 160, 140];
       F.push(...region([bajo(L), con(L)], sol(COL.agua, 200)), ...region([bajo(L), sin(L)], ray(COL.agua, 200)));
-      // franja k = [k, k+1) m sobre el agua, como la leyenda y la consulta (0 < r < 1, 1 ≤ r < 2, …). Con alturas enteras en dm:
-      // k ≥ 1 empieza en q ≥ techo(L + 10k) y toda franja termina en q ≤ techo(L + 10(k+1)) − 1. Antes, con L entero (niveles
-      // terminados en ,x8 con el cero 53,32), las celdas justo a 1, 2 o 3 m quedaban en la franja de abajo.
-      const ce = X => Math.ceil(X - 1e-6), desde = X => i => T.q[i] - ce(X) + 0.5, hasta = X => i => ce(X) - 0.5 - T.q[i];
-      B.forEach((c, k) => F.push(...region([k ? desde(L + 10 * k) : sobre(L), hasta(L + 10 * (k + 1))], sol(c, A[k]))));
+      // franja k = [k, k+1) m sobre el agua (como la leyenda y la consulta): 0 < r < 1, 1 ≤ r < 2, …; en cm enteros: qe − L ≥ 100k y < 100(k+1)
+      B.forEach((c, k) => F.push(...region([sobre(L + 100 * k - (k ? 1 : 0)), bajo(L + 100 * (k + 1) - 1)], sol(c, A[k]))));
     }
     // rellenos posteriores al terreno: en gris, sin cálculo de agua (en todos los modos)
     const g = G(); for (let i = 0; i < T.n; i++) g[i] = T.rell[i] ? 1 : -1;
     F.push(...feat(g, sol(COL.rell, 170)));
-    // franja de 5 a 15 km: un velo claro encima (los colores se ven más claros) y los límites de 5 y 15 km en rayas
-    if (T.zonas) { if (!T.fZonas) { const g2 = G(), Z = [];
-        for (let i = 0; i < T.n; i++) g2[i] = T.zona[i] === 1 ? 1 : -1; Z.push(...feat(g2, {col: '#ffffff', a: 0.45, fija: 1, velo: 1}));
-        for (const k of [0, 1]) { for (let i = 0; i < T.n; i++) g2[i] = T.zona[i] <= k ? 1 : -1; Z.push(...lineas(g2, {zb: k ? 15 : 5})); }
-        T.fZonas = Z; }
+    // límite del cálculo (25 km del puerto por el río y 5 km del cauce), en rayas
+    if (T.zonas) { if (!T.fZonas) { const g2 = G(); for (let i = 0; i < T.n; i++) g2[i] = T.zona[i] === 0 ? 1 : -1; T.fZonas = lineas(g2, {zb: 1}, TODO()); }
       F.push(...T.fZonas); }
     return {type: 'FeatureCollection', features: F};
   };
@@ -283,18 +286,20 @@
     const i = y*T.nx + x, q = T.q[i], h = H(i), rel = h - T.cero;
     const div = document.createElement('div'), linea = (t, b) => { const p = document.createElement(b ? 'b' : 'p'); p.textContent = t; div.append(p); };
     if (T.fuera[i]) { linea('Fuera del área calculada', true); linea(`Más de ${T.radio} km del puerto: lejos del puerto el río tiene otra altura y el cálculo con el nivel del puerto no sirve.`); return div; }
-    if (T.zona[i] === 2) { linea('Fuera del área calculada: solo relieve', true); linea(`Unos ${f2(rel)} m sobre el cero del puerto (${f2(h)} m s.n.m.). Está a más de 15 km del puerto por el río, o tierra adentro: acá el nivel del puerto no vale y no se calcula el agua.`); return div; }
+    if (T.zona[i] === 2) { linea('Fuera del área calculada: solo relieve', true); linea(`Unos ${f2(rel)} m sobre el cero del puerto (${f2(h)} m s.n.m.). Está a más de 25 km del puerto por el río, o a más de 5 km del cauce (tierra adentro): no se calcula el agua.`); return div; }
     if (T.rell[i]) { linea('Relleno posterior al terreno (2011–2012): sin datos', true); linea('Esta zona se rellenó (avenidas costaneras, bahía) después de las tomas del modelo de terreno; el modelo no tiene su altura actual, así que no se calcula el agua acá.'); return div; }
     if (T.cauce[i]) { linea('Cauce del río o laguna', true); linea('En el modelo de terreno la superficie del agua está aplanada: no hay altura del suelo para este punto.'); return div; }
     if (q >= 255) { linea('Terreno alto', true); linea('Más de 21 m sobre el cero del puerto (más de 75,5 m s.n.m.).'); return div; }
     linea(`Unos ${f2(rel)} m sobre el cero del puerto`, true);
     linea(`(${f2(h)} m s.n.m.; ${ERR}.) Celda de ~30 m: no es la altura de una casa en particular.`);
+    const dz = T.des[i] / 100;   // superficie del agua acá respecto del puerto (m), por la pendiente del río
+    if (T.pend) linea(`Acá el agua está unos ${f2(Math.abs(dz))} m ${dz >= 0 ? 'más alta' : 'más baja'} que en el puerto, según la pendiente del río.`);
     if (window.__mapModo === 'nivel') {
-      const v = mapLevel(); if (v != null) { const r = h - (T.cero + v);
+      const v = mapLevel(); if (v != null) { const r = (T.qe[i] - Math.floor((T.cero + v - 50) * 100 + 1e-6)) / 100;
         if (r > 0) linea(`Con el río en ${f2(v)} m, este punto queda ${f2(r)} m por encima del agua según el terreno.`);
         else linea(`Con el río en ${f2(v)} m, quedaría ${f2(-r)} m por debajo del nivel del agua según el terreno` + (conectado(T.cero + v)[i] ? '.' : ', pero sin conexión directa con el río (zona baja rayada).')); }
-    } else linea(`Según el terreno, el agua llegaría acá con el río en unos ${f2(rel)} m en el puerto.`);
-    if (T.zona[i] === 1) linea('Calculado con el nivel del puerto; acá el nivel real puede ser distinto y no está medido.');
+    } else linea(`Según el terreno, el agua llegaría acá con el río en unos ${f2(rel - dz)} m en el puerto.`);
+    if (T.pend) linea('El nivel se estima con la pendiente del río (cotas de los ceros, FIUNA 1996); lejos del puerto no está medido.');
     return div;
   };
 
@@ -310,8 +315,8 @@
     if (!terreno()) return;                      // se reintenta cuando llegue el terreno (update)
     if (map) return;
     try {
-      map = new maplibregl.Map({container: el, style: ESTILO, bounds: T.zonas ? [[-57.70, -25.37], [-57.54, -25.22]] : [[T.W, T.S], [T.E, T.N]], fitBoundsOptions: {padding: 8},
-        maxBounds: [[T.W - 0.15, T.S - 0.15], [T.E + 0.15, T.N + 0.15]], minZoom: 10, maxZoom: ZMAX,
+      map = new maplibregl.Map({container: el, style: ESTILO, bounds: [[-57.70, -25.37], [-57.54, -25.22]], fitBoundsOptions: {padding: 8},
+        maxBounds: T.amp ? [[T.amp.oeste - 0.1, T.amp.sur - 0.1], [T.amp.este + 0.1, T.amp.norte + 0.1]] : [[T.W - 0.15, T.S - 0.15], [T.E + 0.15, T.N + 0.15]], minZoom: T.amp ? 9.5 : 10, maxZoom: ZMAX,
         cooperativeGestures: true, attributionControl: false, dragRotate: false, pitchWithRotate: false, touchPitch: false, locale: {
           'CooperativeGesturesHandler.WindowsHelpText': 'Usá Ctrl + rueda del mouse para acercar o alejar el mapa',
           'CooperativeGesturesHandler.MacHelpText': 'Usá ⌘ + rueda del mouse para acercar o alejar el mapa',
@@ -374,6 +379,17 @@
       el.dataset.listo = '1';
     });
     map.on('error', e => { if (!el.dataset.avisado && e && e.error && /style|tiles|Failed to fetch/i.test(String(e.error.message || ''))) { el.dataset.avisado = '1'; aviso(el.parentElement, 'No se pudo cargar el mapa de calles (OpenFreeMap). La capa de agua puede verse sin calles de fondo.'); } });
+    // área ampliada: se baja recién cuando el mapa muestra algo fuera del recorte inicial
+    map.once('idle', () => { map.__z0 = map.getZoom(); });
+    map.on('moveend', async () => { if (!T || !T.amp || window.__terrAmp || map.__bajando) return;
+      // se baja cuando el usuario se aleja (un tercio de nivel de zoom menos que al entrar) o lleva el centro fuera del recorte (1 km de margen):
+      // en una pantalla ancha el encuadre inicial ya asoma más allá del recorte, y eso solo no alcanza
+      if (map.__z0 == null) return;
+      const c = map.getCenter(), mg = 0.01, fuera = c.lng < T.W + mg || c.lng > T.E - mg || c.lat < T.S + mg || c.lat > T.N - mg;
+      if (!fuera && map.getZoom() > map.__z0 - 0.3) return;
+      map.__bajando = true; const t0 = performance.now();
+      try { const r = await fetch('data/' + T.amp.archivo); window.__terrAmp = await r.json(); window.__terrAmpMs = Math.round(performance.now() - t0); T = null; actualizar(); for (const n of ['mapa-km2']) dash.draw(n); }
+      catch (e) { map.__bajando = false; } });
     map.on('click', e => { const c = consulta(e.lngLat); if (c) new maplibregl.Popup({maxWidth: '270px', className: 'mpop'}).setLngLat(e.lngLat).setDOMContent(c).addTo(map); });
     window.__mapa = map;
   };

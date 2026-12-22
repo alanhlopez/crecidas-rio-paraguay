@@ -15,7 +15,7 @@
  "corto_subidas": "corto_subidas_nuevas.csv",
  "cuenca": "cuenca_estado.csv",
  "cuenca_series": "cuenca_series.csv",
- "terreno": "terreno_ampliado.json",
+ "terreno": "terreno_inicial.json",
  "corto_hoy": "corto_ultima.json",
  "corto_eval": "registro_eval.csv",
  "corto_eval_res": "registro_resumen.csv",

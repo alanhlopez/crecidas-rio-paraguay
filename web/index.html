@@ -367,7 +367,7 @@ body{margin:0;background:#faf9f6}
     <div class="niv-vert" id="niv-vert" aria-hidden="false"><b class="num" data-draw="niv-txt-v">—</b><input type="range" id="niv-rio-v" min="0" max="10" step="0.05" aria-label="Nivel del río en el puerto de Asunción, en metros (control vertical)"><span class="niv-v-k">nivel del río</span></div>
     <div class="radar-badge" id="radar-badge" hidden>Radar Sentinel-1 · 12/12/2026, 06:20 · río en 6,38 m</div>
     <p class="mapa-fuente">Terreno: FABDEM (Hawker et al., Universidad de Bristol / Fathom), derivado de Copernicus GLO-30, licencia CC BY-NC-SA 4.0. El mapa de zonas bajas se publica bajo la misma licencia. Calles: OpenFreeMap, © OpenMapTiles, © colaboradores de OpenStreetMap.</p>
-    <p class="mapa-km2" id="mapa-zonas-nota"><i class="sw" style="display:inline-block;width:18px;height:0;border-top:2px dashed #3d4b59;vertical-align:middle;margin-right:6px"></i>Líneas de rayas: 5 y 15 km del puerto por el río. Entre las dos (colores más claros): calculado con el nivel del puerto; acá el nivel real puede ser distinto y no está medido. Más allá, y tierra adentro (a más de 5 km del cauce), solo se muestra el relieve: no se calcula el agua.</p>
+    <p class="mapa-km2" id="mapa-zonas-nota"><i class="sw" style="display:inline-block;width:18px;height:0;border-top:2px dashed #3d4b59;vertical-align:middle;margin-right:6px"></i>Línea de rayas: límite del cálculo (25 km del puerto por el río y 5 km del cauce); más allá, solo relieve. El nivel se estima con la pendiente del río (cotas de los ceros, FIUNA 1996); lejos del puerto no está medido.</p>
     <p class="mapa-km2" data-draw="mapa-km2" data-source="terreno actual proy" aria-live="polite"></p>
     <div class="mapa-ley-box">
       <div class="mapa-ley" data-ley="relieve" hidden>
@@ -517,7 +517,7 @@ body{margin:0;background:#faf9f6}
 <script src="registro.js?v=2026121602"></script>
 <script src="estado.js?v=2026121602"></script>
 <script src="lluvia.js?v=2026121801"></script>
-<script src="mapa.js?v=2026122204"></script>
+<script src="mapa.js?v=2026122205"></script>
 <script src="ciudades.js?v=2026122104"></script>
 <script src="ciudades_proy.js?v=2026122104"></script>
 <script src="menu.js?v=2026121301"></script>
