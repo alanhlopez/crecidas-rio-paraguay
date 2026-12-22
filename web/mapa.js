@@ -216,7 +216,11 @@
       const v = mapLevel(); if (v == null) return null;
       const L = aq(v), B = [COL.c1, COL.c2, COL.c3, COL.c4], A = [190, 175, 160, 140];
       F.push(...region([bajo(L), con(L)], sol(COL.agua, 200)), ...region([bajo(L), sin(L)], ray(COL.agua, 200)));
-      B.forEach((c, k) => F.push(...region([sobre(L + 10 * k), bajo(L + 10 * (k + 1))], sol(c, A[k]))));
+      // franja k = [k, k+1) m sobre el agua, como la leyenda y la consulta (0 < r < 1, 1 ≤ r < 2, …). Con alturas enteras en dm:
+      // k ≥ 1 empieza en q ≥ techo(L + 10k) y toda franja termina en q ≤ techo(L + 10(k+1)) − 1. Antes, con L entero (niveles
+      // terminados en ,x8 con el cero 53,32), las celdas justo a 1, 2 o 3 m quedaban en la franja de abajo.
+      const ce = X => Math.ceil(X - 1e-6), desde = X => i => T.q[i] - ce(X) + 0.5, hasta = X => i => ce(X) - 0.5 - T.q[i];
+      B.forEach((c, k) => F.push(...region([k ? desde(L + 10 * k) : sobre(L), hasta(L + 10 * (k + 1))], sol(c, A[k]))));
     }
     // rellenos posteriores al terreno: en gris, sin cálculo de agua (en todos los modos)
     const g = G(); for (let i = 0; i < T.n; i++) g[i] = T.rell[i] ? 1 : -1;
