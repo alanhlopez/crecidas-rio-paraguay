@@ -38,8 +38,11 @@ def copiar_web():
     from pipeline.control_mapa import ARCH as TERRENO, verificar
     ctl = verificar()   # el terreno del mapa solo se publica si es el aprobado y da agua con el río alto
     if not ctl['ok']: print('mapa: AVISO no se publica el terreno nuevo, queda el anterior: ' + '; '.join(ctl['motivos']), file=sys.stderr)
+    if not ctl.get('terrenos_web_ok', True): print('mapa: AVISO terrenos de la página: ' + '; '.join(ctl['terrenos_web_motivos']), file=sys.stderr)   # no frena: la cadena no los toca
+    from pipeline.control_mapa import WEB_TERRENOS
     for f in sorted(set(cfg.values())):
         if f == TERRENO and not ctl['ok']: continue
+        if f in WEB_TERRENOS: continue   # terrenos del mapa fijos en web/data (23/12/2026): no se generan ni copian; los vigila control_mapa
         src, dst = PROC / f, WEB_DATA / f
         if not src.exists():
             if f in OPCIONALES:   # de un paso no bloqueante: queda publicado el anterior

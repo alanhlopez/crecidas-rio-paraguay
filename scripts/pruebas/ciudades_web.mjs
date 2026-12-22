@@ -14,11 +14,14 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 let tabs; for (let i = 0; i < 60; i++) { try { tabs = await (await fetch('http://127.0.0.1:9333/json')).json(); break; } catch { await sleep(250); } }
 const ws = new WebSocket(tabs.find(t => t.type === 'page').webSocketDebuggerUrl); await new Promise(r => ws.onopen = r);
 let id = 0; const pend = {}, errs = [];
+const consola = [];   // toda la consola, para guardarla si la prueba falla
 ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id && pend[m.id]) { pend[m.id](m.result || m.error); delete pend[m.id]; }
-  if (m.method === 'Runtime.exceptionThrown') errs.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text); };
+  if (m.method === 'Runtime.exceptionThrown') { const t = m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text; errs.push(t); consola.push('[excepción] ' + t); }
+  if (m.method === 'Runtime.consoleAPICalled') consola.push(`[${m.params.type}] ` + m.params.args.map(a => a.value ?? a.description ?? '').join(' '));
+  if (m.method === 'Log.entryAdded') consola.push(`[${m.params.entry.level}] ${m.params.entry.text}${m.params.entry.url ? ' (' + m.params.entry.url + ')' : ''}`); };
 const send = (method, params = {}) => new Promise(r => { pend[++id] = r; ws.send(JSON.stringify({id, method, params})); });
 const ev = async x => (await send('Runtime.evaluate', {expression: x, returnByValue: true, awaitPromise: true})).result?.value;
-await send('Runtime.enable'); await send('Network.setCacheDisabled', {cacheDisabled: true});
+await send('Runtime.enable'); await send('Log.enable'); await send('Network.setCacheDisabled', {cacheDisabled: true});
 await send('Emulation.setDeviceMetricsOverride', {width: W, height: 900, deviceScaleFactor: 1, mobile: movil});
 if (movil) await send('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoints: 1});
 const base = url.split('?')[0].replace(/#.*$/, '');
@@ -68,6 +71,15 @@ for (const k of ['concepcion', 'alberdi', 'pilar', 'vallemi', 'concepcion']) {
   console.log(`${NOMBRE[k].padEnd(11)} nivel ${mTile && mTile[1]} · emitida ${mEmi && mEmi[2]} · plazos ${pl.join('/')} (elegido ${sel}) · gráfico ${v.etiqueta}`);
 }
 if (errs.length) fallas.push('errores de JavaScript: ' + errs.join(' | '));
+if (fallas.length) {
+  console.log('FALLA:\n  ' + fallas.join('\n  '));
+  // registro de la falla: captura de la página completa, consola y lista de fallas, con fecha y hora (FALLAS_DIR lo pone probar_web.sh)
+  try { const fs = await import('fs'), d = process.env.FALLAS_DIR; if (d) { fs.mkdirSync(d, {recursive: true});
+      const st = new Date().toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15), base = `${d}/${st}Z_${W}px`;   // hora UTC
+      const shot = await send('Page.captureScreenshot', {format: 'png', captureBeyondViewport: true});
+      if (shot && shot.data) fs.writeFileSync(base + '.png', Buffer.from(shot.data, 'base64'));
+      fs.writeFileSync(base + '.txt', `URL: ${url}\nAncho: ${W}px\n\nFallas:\n  ${fallas.join('\n  ')}\n\nConsola:\n${consola.join('\n') || '(vacía)'}\n`);
+      console.log('Registro de la falla: ' + base + '.png / .txt'); } } catch (e) { console.log('No se pudo guardar el registro de la falla: ' + e.message); }
+  ws.close(); process.exit(1); }
 ws.close();
-if (fallas.length) { console.log('FALLA:\n  ' + fallas.join('\n  ')); process.exit(1); }
 console.log(`OK (${W}px): cada ciudad muestra su propio nivel, su emisión, sus plazos y su gráfico.`); process.exit(0);
