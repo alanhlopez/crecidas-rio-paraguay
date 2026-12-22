@@ -1,6 +1,8 @@
 // mapa.js — mapa interactivo de zonas bajas de Asunción: MapLibre + mosaicos vectoriales de OpenFreeMap (datos de OpenStreetMap).
-// La capa de agua se calcula en el navegador con el terreno (FABDEM, derivado de Copernicus GLO-30, celdas de ~30 m) y se dibuja SIN suavizar:
-// cada celda es un cuadrado (remuestreo "nearest"). MapLibre se carga recién cuando la sección del mapa se acerca a la pantalla.
+// La capa de agua se calcula en el navegador con el terreno (FABDEM, derivado de Copernicus GLO-30, celdas de ~30 m) y se dibuja como
+// POLÍGONOS: contornos del relieve (d3.contours, interpolación lineal entre celdas) suavizados (Chaikin) y simplificados. Es solo
+// presentación: el dato y las celdas son los mismos (km², consulta de un punto y conexión con el río se calculan por celda); el borde
+// suavizado no gana precisión. MapLibre se carga recién cuando la sección del mapa se acerca a la pantalla.
 // Conexión con el río: una celda baja cuenta como "bajo el agua" solo si se llega a ella desde el cauce pasando por celdas
 // también por debajo del nivel (vecinas en cruz). Las demás se dibujan rayadas: "zona baja sin conexión directa con el río".
 (function(){
@@ -8,9 +10,8 @@
   const sec = document.getElementById('mapa'); if (!sec) return;
   const Q = new URLSearchParams(location.search);
   const ZMAX = Math.min(18, Math.max(12, +Q.get('zmax') || 16));   // ?zmax=17 solo para comparar capturas
-  const ESTILO = 'https://tiles.openfreemap.org/styles/positron';
+  const ESTILO = 'https://tiles.openfreemap.org/styles/liberty';   // calles en color (OpenFreeMap; no se usa tile.openstreetmap.org)
   const PUERTO = [-57.64137, -25.27590];   // cero de la regla principal (CEMIT-UNA, DMH y FIUNA, 28/9/2024)
-  const R = 3;                              // píxeles del lienzo por celda (permite el rayado)
   const COL = {agua:[43,108,176], c1:[192,57,43], c2:[230,126,34], c3:[241,196,15], c4:[247,231,161], rell:[128,128,128]};
   const VERS = 'vendor/maplibre-gl.4.7.1';
 
@@ -111,7 +112,8 @@
     if (map && map.getLayer('radar')) map.setLayoutProperty('radar', 'visibility', window.__radar ? 'visible' : 'none'); });
   const opIn = document.getElementById('mapa-op');
   const opacidad = () => opIn ? 1 - (+opIn.value) / 100 : 0.65;
-  if (opIn) opIn.addEventListener('input', () => { if (map && map.getLayer('agua')) map.setPaintProperty('agua', 'raster-opacity', opacidad()); });
+  const opExpr = () => ['*', ['get', 'a'], opacidad()];
+  if (opIn) opIn.addEventListener('input', () => { if (map && map.getLayer('agua')) for (const id of ['agua', 'agua-ray']) map.setPaintProperty(id, 'fill-opacity', opExpr()); });
 
   for (const [n, k] of [['lp-0','hoy'],['lp-50','p50'],['lp-75','p75'],['lp-90','p90']]) dash.draw(n, el => { const p = proyNiveles(); el.classList.remove('dash-skeleton'); el.textContent = p ? f2(p[k]) + ' m' : '—'; });
   dash.draw('hist-chips', el => {
@@ -147,60 +149,83 @@
     el.textContent = `Con el río en ${f2(v)} m${m === 'nivel' ? '' : ' (último dato)'}, quedarían bajo el agua según el terreno, sin contar el cauce permanente: ${fkm(a*T.km2)} km² del lado de Asunción y ${fkm(c*T.km2)} km² del lado del Chaco${T.radio ? ' (incluye Clorinda, Argentina)' : ''}${T.radio ? `, hasta ${T.radio} km del puerto` : ''}. Zonas bajas sin conexión directa con el río (rayadas): ${fkm(ais*T.km2)} km².`;
   });
 
-  // ---------- capa de agua (lienzo) ----------
-  let cv = null, map = null, listo = false, vista = null;
-  const pintar = () => {
-    if (!terreno() || !cv) return false;
-    const {nx, ny, n} = T, NX = nx*R, NY = ny*R;
-    if (cv.width !== NX) { cv.width = NX; cv.height = NY; }
-    const ctx = cv.getContext('2d'), im = ctx.createImageData(NX, NY), d = new Uint32Array(im.data.buffer);
-    const px = (c, a) => (a << 24) | (c[2] << 16) | (c[1] << 8) | c[0];     // little-endian RGBA
-    // relleno: lleno, o rayado (diagonales continuas: un píxel de cada R a color pleno, el resto muy claro)
-    const put = (i, c, a, ray) => { const x0 = (i % nx) * R, y0 = ((i / nx) | 0) * R, lleno = px(c, a), raya = px(c, 235), claro = px(c, 45);
-      for (let dy = 0; dy < R; dy++) { const fila = (y0 + dy) * NX; for (let dx = 0; dx < R; dx++) d[fila + x0 + dx] = !ray ? lleno : ((x0 + dx + y0 + dy) % R === 0 ? raya : claro); } };
-    const modo = window.__mapModo;
-    // los rellenos se pintan primero en gris y put() ya no los toca
-    const put0 = put;
-    for (let i = 0; i < n; i++) if (T.rell[i]) put0(i, COL.rell, 170, false);
-    const putA = (i, c, a, ray) => { if (!T.rell[i]) put0(i, c, a, ray); };
+  // ---------- capa de agua (polígonos) ----------
+  // Nivel de conexión de cada celda (en decímetros sobre 50 m, como el terreno): el nivel más bajo del río con el que el agua llega a
+  // la celda desde el cauce pasando por vecinas en cruz. conectado(lim)[i] equivale a lc[i] <= lim: mismo criterio, calculado una vez.
+  const nivelConexion = () => { if (T.lc) return T.lc;
+    const {n, nx, q, cauce} = T, lc = new Uint16Array(n).fill(65535), B = Array.from({length: 256}, () => []);
+    for (let i = 0; i < n; i++) if (cauce[i]) { lc[i] = q[i]; B[q[i]].push(i); }
+    for (let b = 0; b < 256; b++) { const L = B[b]; while (L.length) { const i = L.pop(); if (lc[i] !== b) continue; const x = i % nx;
+      const vis = j => { const v = Math.max(b, q[j]); if (v < lc[j]) { lc[j] = v; B[v].push(j); } };
+      if (x > 0) vis(i - 1); if (x < nx - 1) vis(i + 1); if (i >= nx) vis(i - nx); if (i < n - nx) vis(i + nx); } }
+    return (T.lc = lc); };
+  const aq = m => (T.cero + m - 50) * 10;          // nivel en el puerto (m) → decímetros sobre 50 m (unidad del terreno)
+  // Contorno de la región donde g > 0 (g por celda; -1e3 = excluida), como polígonos en lon/lat, suavizados y simplificados
+  const G = () => (T.g = T.g || new Float32Array(T.n));
+  const dp = (r, tol) => { if (r.length < 4) return r; const k = new Uint8Array(r.length); k[0] = k[r.length - 1] = 1; const st = [[0, r.length - 1]];
+    while (st.length) { const [a, b] = st.pop(); const [x1, y1] = r[a], [x2, y2] = r[b], dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy); let md = -1, mi = -1;
+      for (let t = a + 1; t < b; t++) { const d = L ? Math.abs(dy * r[t][0] - dx * r[t][1] + x2 * y1 - y2 * x1) / L : Math.hypot(r[t][0] - x1, r[t][1] - y1); if (d > md) { md = d; mi = t; } }
+      if (md > tol) { k[mi] = 1; st.push([a, mi], [mi, b]); } }
+    return r.filter((_, t) => k[t]); };
+  const anillo = r => {   // simplifica (0,3 celdas), suaviza (Chaikin, 2 pasadas) y pasa a lon/lat
+    let p = dp(r, 0.3); if (p.length < 4) p = r;
+    for (let it = 0; it < 2; it++) { const o = []; for (let t = 0; t < p.length - 1; t++) { const [x0, y0] = p[t], [x1, y1] = p[t + 1]; o.push([.75 * x0 + .25 * x1, .75 * y0 + .25 * y1], [.25 * x0 + .75 * x1, .25 * y0 + .75 * y1]); } o.push(o[0]); p = o; }
+    const kx = (T.E - T.W) / T.nx, ky = (T.N - T.S) / T.ny; return p.map(([x, y]) => [T.W + x * kx, T.N - y * ky]); };
+  const contorno = g => d3.contours().size([T.nx, T.ny]).thresholds([0])(g)[0].coordinates.map(pol => pol.map(anillo));
+  const feat = (g, props) => { const c = contorno(g); return c.length ? [{type: 'Feature', properties: props, geometry: {type: 'MultiPolygon', coordinates: c}}] : []; };
+  const lineas = (g, props) => contorno(g).flatMap(pol => pol.map(r => ({type: 'Feature', properties: props, geometry: {type: 'LineString', coordinates: r}})));
+  const hex = c => '#' + c.map(v => v.toString(16).padStart(2, '0')).join('');
+  // región: celdas no excluidas que cumplen todas las condiciones c(i) > 0 (g = mínimo de las condiciones: borde interpolado)
+  const region = (conds, props) => { const g = G(), {n, cauce, rell, fuera, q} = T;
+    for (let i = 0; i < n; i++) { if (cauce[i] || rell[i] || fuera[i] || q[i] >= 255) { g[i] = -1e3; continue; } let m = Infinity; for (const c of conds) { const v = c(i); if (v < m) m = v; } g[i] = m; }
+    return feat(g, props); };
+  const sol = (c, a) => ({col: hex(c), a: a / 255}), ray = (c, a) => ({col: hex(c), a: a / 255, pat: 'ray-' + c.join('-')});
+  // condiciones (en decímetros; +0,5 para que "≤ nivel" quede adentro, igual que antes con celdas enteras)
+  const bajo = L => i => L + 0.5 - T.q[i], sobre = L => i => T.q[i] - L - 0.5, con = L => i => L + 0.5 - T.lc[i], sin = L => i => T.lc[i] - L - 0.5;
+  const construir = () => {
+    if (!terreno()) return null; nivelConexion(); const F = [], modo = window.__mapModo;
     if (window.__relieve) {   // altura sobre el cero del puerto, en franjas ligadas a los niveles de la página
-      const cortes = [4.5, 5.5, 8, 9, 12], C = [COL.agua, COL.c1, COL.c2, COL.c3, COL.c4], A = [170, 170, 160, 150, 140];
-      for (let i = 0; i < n; i++) { if (T.cauce[i] || T.q[i] >= 255) continue; const r = H(i) - T.cero;
-        const k = cortes.findIndex(c => r <= c); if (k >= 0) putA(i, C[k], A[k], false); }
+      const cortes = [4.5, 5.5, 8, 9, 12].map(aq), C = [COL.agua, COL.c1, COL.c2, COL.c3, COL.c4], A = [170, 170, 160, 150, 140];
+      cortes.forEach((c, k) => F.push(...region(k ? [sobre(cortes[k - 1]), bajo(c)] : [bajo(c)], sol(C[k], A[k]))));
     } else if (modo === 'proy') {
-      const p = proyNiveles(); if (!p) return false;
-      const Ls = [p.hoy, Math.max(p.p50, p.hoy), Math.max(p.p75, p.p50, p.hoy), Math.max(p.p90, p.p75, p.p50, p.hoy)].map(v => T.cero + v);
-      const C = [COL.agua, COL.c1, COL.c2, COL.c3], A = [200, 200, 190, 180], M = Ls.map(conectado);
-      for (let i = 0; i < n; i++) { const h = H(i);
-        for (let k = 0; k < 4; k++) if (h <= Ls[k]) { putA(i, C[k], A[k], !M[k][i]); break; } }
+      const p = proyNiveles(); if (!p) return null;
+      const Ls = [p.hoy, Math.max(p.p50, p.hoy), Math.max(p.p75, p.p50, p.hoy), Math.max(p.p90, p.p75, p.p50, p.hoy)].map(aq), C = [COL.agua, COL.c1, COL.c2, COL.c3], A = [200, 200, 190, 180];
+      Ls.forEach((L, k) => { const base = k ? [sobre(Ls[k - 1]), bajo(L)] : [bajo(L)];
+        F.push(...region([...base, con(L)], sol(C[k], A[k])), ...region([...base, sin(L)], ray(C[k], A[k]))); });
     } else if (modo === 'hist') {
-      const p = proyNiveles(), HN = histNiveles() || [], L0 = p ? T.cero + p.hoy : null, M0 = L0 != null ? conectado(L0) : null;
-      const sel = HN.find(h => h.k === window.__histSel), cSel = sel ? resolverColor(colorMapa(sel.k)) : null;
-      const Ls = sel ? T.cero + sel.nivel : null, Ms = sel ? conectado(Ls) : null;
-      for (let i = 0; i < n; i++) { const h = H(i);
-        if (L0 != null && h <= L0) putA(i, COL.agua, 200, !M0[i]);
-        else if (sel && h <= Ls) putA(i, cSel, 120, !Ms[i]); }
+      const p = proyNiveles(), HN = histNiveles() || [], L0 = p ? aq(p.hoy) : null;
+      if (L0 != null) F.push(...region([bajo(L0), con(L0)], sol(COL.agua, 200)), ...region([bajo(L0), sin(L0)], ray(COL.agua, 200)));
+      const sel = HN.find(h => h.k === window.__histSel);
+      if (sel) { const Ls = aq(sel.nivel), c = resolverColor(colorMapa(sel.k)), base = L0 != null ? [sobre(L0), bajo(Ls)] : [bajo(Ls)];
+        F.push(...region([...base, con(Ls)], sol(c, 120)), ...region([...base, sin(Ls)], ray(c, 120))); }
       // borde de la zona conectada de cada crecida (de la más alta a la más baja, para que las bajas queden encima)
-      for (const f of HN.slice().sort((a, b) => b.nivel - a.nivel)) {
-        const M = conectado(T.cero + f.nivel), c = resolverColor(colorMapa(f.k));
-        for (let y = 1; y < ny-1; y++) for (let x = 1; x < nx-1; x++) { const i = y*nx + x;
-          if (M[i] && !T.cauce[i] && (!M[i-1] || !M[i+1] || !M[i-nx] || !M[i+nx])) putA(i, c, 255, false); }
-      }
+      for (const f of HN.slice().sort((a, b) => b.nivel - a.nivel)) { const L = aq(f.nivel), g = G();
+        for (let i = 0; i < T.n; i++) g[i] = T.rell[i] || T.fuera[i] ? -1e3 : L + 0.5 - T.lc[i];
+        F.push(...lineas(g, {col: colorMapa(f.k).startsWith('#') ? colorMapa(f.k) : hex(resolverColor(colorMapa(f.k))), a: 1})); }
     } else {
-      const v = mapLevel(); if (v == null) return false;
-      const lim = T.cero + v, M = conectado(lim), B = [COL.c1, COL.c2, COL.c3, COL.c4], A = [190, 175, 160, 140];
-      for (let i = 0; i < n; i++) { const r = H(i) - lim;
-        if (r <= 0) putA(i, COL.agua, 200, !M[i]);
-        else if (r < 4) { const k = Math.floor(r); putA(i, B[k], A[k], false); } }
+      const v = mapLevel(); if (v == null) return null;
+      const L = aq(v), B = [COL.c1, COL.c2, COL.c3, COL.c4], A = [190, 175, 160, 140];
+      F.push(...region([bajo(L), con(L)], sol(COL.agua, 200)), ...region([bajo(L), sin(L)], ray(COL.agua, 200)));
+      B.forEach((c, k) => F.push(...region([sobre(L + 10 * k), bajo(L + 10 * (k + 1))], sol(c, A[k]))));
     }
-    ctx.putImageData(im, 0, 0);
-    return true;
+    // rellenos posteriores al terreno: en gris, sin cálculo de agua (en todos los modos)
+    const g = G(); for (let i = 0; i < T.n; i++) g[i] = T.rell[i] ? 1 : -1;
+    F.push(...feat(g, sol(COL.rell, 170)));
+    return {type: 'FeatureCollection', features: F};
   };
-  const actualizar = () => {
+  // rayado (zona baja sin conexión directa con el río): un patrón por color, diagonales finas sobre un tono claro
+  const patron = (id, c) => { if (!map || map.hasImage(id)) return; const k = 8, cv = document.createElement('canvas'); cv.width = cv.height = k;
+    const x = cv.getContext('2d'); x.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},.18)`; x.fillRect(0, 0, k, k);
+    x.strokeStyle = `rgba(${c[0]},${c[1]},${c[2]},.95)`; x.lineWidth = 1.6; x.beginPath(); x.moveTo(-1, k + 1); x.lineTo(k + 1, -1); x.moveTo(-1, 1); x.lineTo(1, -1); x.moveTo(k - 1, k + 1); x.lineTo(k + 1, k - 1); x.stroke();
+    map.addImage(id, {width: k, height: k, data: x.getImageData(0, 0, k, k).data}, {pixelRatio: 1}); };
+  let map = null, listo = false, vista = null;
+  let pendiente = false;   // al arrastrar el nivel llegan muchos eventos: se calcula una vez por cuadro de pantalla
+  const actualizar = () => { if (pendiente) return; pendiente = true; requestAnimationFrame(() => { pendiente = false; actualizarYa(); }); };
+  const actualizarYa = () => {
     agregarRadar();
-    if (!pintar() || !listo) return;
-    const s = map.getSource('agua'); if (!s) return;
-    s.play(); map.once('render', () => s.pause()); map.triggerRepaint();
+    if (!listo) return; const fc = construir(); if (!fc) return;
+    for (const f of fc.features) if (f.properties.pat) patron(f.properties.pat, f.properties.pat.slice(4).split('-').map(Number));
+    const s = map.getSource('agua'); if (s) s.setData(fc);
   };
 
   // agua observada por radar (Sentinel-1, 12/12/2026): se dibuja una vez, cuando están el mapa y el archivo
@@ -281,11 +306,21 @@
       // nombres en castellano cuando existen; si no, el nombre local (el estilo usa el inglés primero)
       for (const l of map.getStyle().layers) if (l.type === 'symbol' && map.getLayoutProperty(l.id, 'text-field'))
         map.setLayoutProperty(l.id, 'text-field', ['coalesce', ['get', 'name:es'], ['get', 'name']]);
-      cv = cv || document.createElement('canvas'); pintar();
-      map.addSource('agua', {type: 'canvas', canvas: cv, animate: false, coordinates: [[T.W, T.N], [T.E, T.N], [T.E, T.S], [T.W, T.S]]});
+      // agua del mapa base en un gris azulado apagado, para que no se confunda con el agua calculada (azul #2b6cb0)
+      for (const l of map.getStyle().layers) {
+        if (l.id === 'water') map.setPaintProperty(l.id, 'fill-color', '#d3dde6');
+        else if (/^waterway/.test(l.id) && l.type === 'line') map.setPaintProperty(l.id, 'line-color', '#c3d0db');
+        else if (/^(water_name|waterway_line_label)/.test(l.id)) map.setPaintProperty(l.id, 'text-color', '#5b6b7c');
+        else if (/shield/.test(l.id)) map.setLayoutProperty(l.id, 'visibility', 'none'); }   // placas de ruta: salen vacías y tapan nombres de calles
+      map.addSource('agua', {type: 'geojson', data: {type: 'FeatureCollection', features: []}, tolerance: 0.3});
       const primerTexto = (map.getStyle().layers.find(l => l.type === 'symbol') || {}).id;
-      map.addLayer({id: 'agua', type: 'raster', source: 'agua',
-        paint: {'raster-resampling': 'nearest', 'raster-opacity': opacidad(), 'raster-fade-duration': 0}}, primerTexto);
+      const pol = ['==', ['geometry-type'], 'Polygon'];
+      map.addLayer({id: 'agua', type: 'fill', source: 'agua', filter: ['all', pol, ['!', ['has', 'pat']]],
+        paint: {'fill-color': ['get', 'col'], 'fill-opacity': opExpr(), 'fill-antialias': true}}, primerTexto);
+      map.addLayer({id: 'agua-ray', type: 'fill', source: 'agua', filter: ['all', pol, ['has', 'pat']],
+        paint: {'fill-pattern': ['get', 'pat'], 'fill-opacity': opExpr()}}, primerTexto);
+      map.addLayer({id: 'agua-borde', type: 'line', source: 'agua', filter: ['==', ['geometry-type'], 'LineString'],
+        paint: {'line-color': ['get', 'col'], 'line-width': 2}}, primerTexto);
       listo = true; actualizar();
       agregarRadar();
       // límite del área calculada: afuera no hay dato (no quiere decir que no se inunde)

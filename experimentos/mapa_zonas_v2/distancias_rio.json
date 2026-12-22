@@ -1,0 +1,42 @@
+{
+ "Villa Hayes": {
+  "km_rio": 25.2,
+  "km_a_la_orilla": 0.7
+ },
+ "Limpio": {
+  "km_rio": 20.2,
+  "km_a_la_orilla": 3.1
+ },
+ "Mariano Roque Alonso": {
+  "km_rio": 14.0,
+  "km_a_la_orilla": 2.6
+ },
+ "Luque": {
+  "km_rio": 10.4,
+  "km_a_la_orilla": 9.8
+ },
+ "San Lorenzo": {
+  "km_rio": -20.4,
+  "km_a_la_orilla": 10.4
+ },
+ "Lambaré": {
+  "km_rio": -14.2,
+  "km_a_la_orilla": 3.8
+ },
+ "Villa Elisa": {
+  "km_rio": -17.1,
+  "km_a_la_orilla": 3.0
+ },
+ "Ñemby": {
+  "km_rio": -23.6,
+  "km_a_la_orilla": 4.8
+ },
+ "San Antonio": {
+  "km_rio": -24.7,
+  "km_a_la_orilla": 1.9
+ },
+ "Villeta": {
+  "km_rio": -31.8,
+  "km_a_la_orilla": 0.8
+ }
+}
