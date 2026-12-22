@@ -1,10 +1,25 @@
 {
- "fecha_utc": "2026-12-22T11:26:54Z",
+ "fecha_utc": "2026-12-22T13:09:28Z",
  "ok": true,
  "motivos": [],
  "sha_aprobado": "376a3c9e13eb6b50ba8cee6634bac1e38b74ff9c54b3da35625bf9987c549abf",
  "sha_processed": "376a3c9e13eb6b50ba8cee6634bac1e38b74ff9c54b3da35625bf9987c549abf",
  "sha_web_antes": "376a3c9e13eb6b50ba8cee6634bac1e38b74ff9c54b3da35625bf9987c549abf",
  "web_era_el_aprobado": true,
- "km2_asuncion_a_5_5_m": 13.35
+ "km2_asuncion_a_5_5_m": 13.35,
+ "terrenos_web_ok": true,
+ "terrenos_web_motivos": [],
+ "terrenos_web": {
+  "terreno_inicial.json": {
+   "sha": "964e4a6dfec0010ab3b04357836f1ba261383eee19ba14b4d9e70eb27cdd0c98",
+   "aprobado": "964e4a6dfec0010ab3b04357836f1ba261383eee19ba14b4d9e70eb27cdd0c98",
+   "ok": true
+  },
+  "terreno_ampliado.json": {
+   "sha": "7791a5dc2d59b06507a364136d69447b9a0531c6c51185b95db3341d9bff25c4",
+   "aprobado": "7791a5dc2d59b06507a364136d69447b9a0531c6c51185b95db3341d9bff25c4",
+   "ok": true
+  }
+ },
+ "km2_inicial_a_5_5_m": 13.35
 }
