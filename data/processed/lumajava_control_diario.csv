@@ -56,6 +56,7 @@ ayolas,2026-12-17,6.51,6.51,0.0,DMH 2000086261
 ayolas,2026-12-18,6.54,6.54,0.0,DMH 2000086261
 ayolas,2026-12-19,6.52,6.52,0.0,DMH 2000086261
 ayolas,2026-12-20,6.49,6.49,0.0,DMH 2000086261
+ayolas,2026-12-22,6.38,6.38,0.0,DMH 2000086261
 cerrito,2026-11-12,5.55,5.55,0.0,"DMH (archivo parana/DMH_Cerrito.csv, no se actualiza a diario)"
 cerrito,2026-11-13,5.49,5.49,0.0,"DMH (archivo parana/DMH_Cerrito.csv, no se actualiza a diario)"
 cerrito,2026-11-14,5.36,5.36,0.0,"DMH (archivo parana/DMH_Cerrito.csv, no se actualiza a diario)"
@@ -175,6 +176,7 @@ paso-de-patria,2026-12-17,7.5,7.5,0.0,DMH 2000086258
 paso-de-patria,2026-12-18,7.9,7.9,0.0,DMH 2000086258
 paso-de-patria,2026-12-19,8.2,8.2,0.0,DMH 2000086258
 paso-de-patria,2026-12-20,8.5,8.5,0.0,DMH 2000086258
+paso-de-patria,2026-12-22,8.7,8.7,0.0,DMH 2000086258
 caceres,2026-11-12,0.98,1.031,-5.1,ANA 66070004
 caceres,2026-11-14,1.31,1.348,-3.8,ANA 66070004
 caceres,2026-11-15,1.39,1.41,-2.0,ANA 66070004
@@ -292,6 +294,7 @@ bahia-negra,2026-12-17,4.3,4.3,0.0,DMH 2000086033
 bahia-negra,2026-12-18,4.32,4.32,0.0,DMH 2000086033
 bahia-negra,2026-12-19,4.35,4.35,0.0,DMH 2000086033
 bahia-negra,2026-12-20,4.4,4.4,0.0,DMH 2000086033
+bahia-negra,2026-12-22,4.5,4.5,0.0,DMH 2000086033
 fuerte-olimpo,2026-11-12,2.85,2.85,0.0,DMH 2000086010
 fuerte-olimpo,2026-11-13,2.84,2.84,0.0,DMH 2000086010
 fuerte-olimpo,2026-11-14,2.8,2.8,0.0,DMH 2000086010
@@ -326,6 +329,7 @@ fuerte-olimpo,2026-12-17,6.43,6.43,0.0,DMH 2000086010
 fuerte-olimpo,2026-12-18,6.52,6.52,0.0,DMH 2000086010
 fuerte-olimpo,2026-12-19,6.6,6.6,0.0,DMH 2000086010
 fuerte-olimpo,2026-12-20,6.72,6.72,0.0,DMH 2000086010
+fuerte-olimpo,2026-12-22,6.77,6.77,0.0,DMH 2000086010
 isla-margarita,2026-11-12,2.18,2.18,0.0,"DMH (archivo estaciones/DMH_Isla_Margarita.csv, no se actualiza a diario)"
 isla-margarita,2026-11-13,2.18,2.18,0.0,"DMH (archivo estaciones/DMH_Isla_Margarita.csv, no se actualiza a diario)"
 isla-margarita,2026-11-14,2.13,2.13,0.0,"DMH (archivo estaciones/DMH_Isla_Margarita.csv, no se actualiza a diario)"
@@ -385,6 +389,7 @@ vallemi,2026-12-17,7.35,7.35,0.0,DMH 2000086088
 vallemi,2026-12-18,7.34,7.54,-20.0,DMH 2000086088
 vallemi,2026-12-19,7.7,7.7,0.0,DMH 2000086088
 vallemi,2026-12-20,7.81,7.81,0.0,DMH 2000086088
+vallemi,2026-12-22,7.84,7.84,0.0,DMH 2000086088
 concepcion,2026-11-12,1.68,1.68,0.0,DMH 2000086134
 concepcion,2026-11-13,1.66,1.66,0.0,DMH 2000086134
 concepcion,2026-11-14,1.66,1.66,0.0,DMH 2000086134
@@ -419,6 +424,7 @@ concepcion,2026-12-17,8.29,8.29,0.0,DMH 2000086134
 concepcion,2026-12-18,8.47,8.47,0.0,DMH 2000086134
 concepcion,2026-12-19,8.68,8.68,0.0,DMH 2000086134
 concepcion,2026-12-20,9.04,9.04,0.0,DMH 2000086134
+concepcion,2026-12-22,9.5,9.5,0.0,DMH 2000086134
 rosario,2026-11-12,1.9,1.9,0.0,"DMH (archivo estaciones/DMH_Rosario.csv, no se actualiza a diario)"
 rosario,2026-11-13,1.88,1.88,0.0,"DMH (archivo estaciones/DMH_Rosario.csv, no se actualiza a diario)"
 rosario,2026-11-14,1.85,1.85,0.0,"DMH (archivo estaciones/DMH_Rosario.csv, no se actualiza a diario)"
@@ -480,6 +486,7 @@ asuncion,2026-12-17,7.5,7.5,0.0,DMH 2000086218
 asuncion,2026-12-18,7.7,7.7,0.0,DMH 2000086218
 asuncion,2026-12-19,8.07,8.07,0.0,DMH 2000086218
 asuncion,2026-12-20,8.26,8.26,0.0,DMH 2000086218
+asuncion,2026-12-22,8.68,8.68,0.0,DMH 2000086218
 ita-enramada,2026-11-12,2.51,2.51,0.0,"DMH (archivo parana/DMH_Ita_Enramada.csv, no se actualiza a diario)"
 ita-enramada,2026-11-13,2.42,2.42,0.0,"DMH (archivo parana/DMH_Ita_Enramada.csv, no se actualiza a diario)"
 ita-enramada,2026-11-14,2.37,2.37,0.0,"DMH (archivo parana/DMH_Ita_Enramada.csv, no se actualiza a diario)"
@@ -567,6 +574,7 @@ alberdi,2026-12-17,8.01,8.01,0.0,DMH 2000086254
 alberdi,2026-12-18,8.25,8.25,0.0,DMH 2000086254
 alberdi,2026-12-19,8.6,8.6,0.0,DMH 2000086254
 alberdi,2026-12-20,8.83,8.83,0.0,DMH 2000086254
+alberdi,2026-12-22,9.34,9.34,0.0,DMH 2000086254
 pilar,2026-11-12,6.1,6.1,0.0,DMH 2000086255
 pilar,2026-11-13,6.06,6.06,0.0,DMH 2000086255
 pilar,2026-11-14,5.99,5.99,0.0,DMH 2000086255
@@ -600,6 +608,7 @@ pilar,2026-12-17,7.58,7.58,0.0,DMH 2000086255
 pilar,2026-12-18,7.75,7.75,0.0,DMH 2000086255
 pilar,2026-12-19,8.04,8.04,0.0,DMH 2000086255
 pilar,2026-12-20,8.28,8.28,0.0,DMH 2000086255
+pilar,2026-12-22,8.65,8.65,0.0,DMH 2000086255
 humaita,2026-11-12,5.95,5.95,0.0,DMH 2000086252
 humaita,2026-11-13,5.94,5.94,0.0,DMH 2000086252
 humaita,2026-11-14,5.94,5.94,0.0,DMH 2000086252
@@ -633,6 +642,7 @@ humaita,2026-12-17,6.93,6.93,0.0,DMH 2000086252
 humaita,2026-12-18,7.1,7.1,0.0,DMH 2000086252
 humaita,2026-12-19,7.25,7.25,0.0,DMH 2000086252
 humaita,2026-12-20,7.55,7.55,0.0,DMH 2000086252
+humaita,2026-12-22,8.15,8.15,0.0,DMH 2000086252
 yguazu,2026-11-12,25.0,25.0,0.0,INA (Prefectura) serie 9
 yguazu,2026-11-13,23.7,23.7,0.0,INA (Prefectura) serie 9
 yguazu,2026-11-14,23.3,23.3,0.0,INA (Prefectura) serie 9
