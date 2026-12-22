@@ -112,7 +112,7 @@
     if (map && map.getLayer('radar')) map.setLayoutProperty('radar', 'visibility', window.__radar ? 'visible' : 'none'); });
   const opIn = document.getElementById('mapa-op');
   const opacidad = () => opIn ? 1 - (+opIn.value) / 100 : 0.65;
-  const opExpr = () => ['*', ['get', 'a'], opacidad()];
+  const opExpr = () => ['case', ['has', 'fija'], ['get', 'a'], ['*', ['get', 'a'], opacidad()]];
   if (opIn) opIn.addEventListener('input', () => { if (map && map.getLayer('agua')) for (const id of ['agua', 'agua-ray']) map.setPaintProperty(id, 'fill-opacity', opExpr()); });
 
   for (const [n, k] of [['lp-0','hoy'],['lp-50','p50'],['lp-75','p75'],['lp-90','p90']]) dash.draw(n, el => { const p = proyNiveles(); el.classList.remove('dash-skeleton'); el.textContent = p ? f2(p[k]) + ' m' : '—'; });
@@ -160,16 +160,21 @@
       if (x > 0) vis(i - 1); if (x < nx - 1) vis(i + 1); if (i >= nx) vis(i - nx); if (i < n - nx) vis(i + nx); } }
     return (T.lc = lc); };
   const aq = m => (T.cero + m - 50) * 10;          // nivel en el puerto (m) → decímetros sobre 50 m (unidad del terreno)
-  // Contorno de la región donde g > 0 (g por celda; -1e3 = excluida), como polígonos en lon/lat, suavizados y simplificados
+  // Contorno de la región donde g > 0 (g por celda: +1 adentro, −1 afuera o excluida, igual que cualquier celda de afuera, así el
+  // borde queda a mitad de camino también junto al cauce y los rellenos), como polígonos en lon/lat, suavizados y simplificados.
+  // Se contornea la PERTENENCIA de cada celda (+1 adentro, −1 afuera), no el valor: el borde pasa a mitad de camino entre centros de
+  // celda y el suavizado lo mueve menos de esa distancia, así el polígono nunca contradice la consulta de un punto (que es por celda).
   const G = () => (T.g = T.g || new Float32Array(T.n));
-  const dp = (r, tol) => { if (r.length < 4) return r; const k = new Uint8Array(r.length); k[0] = k[r.length - 1] = 1; const st = [[0, r.length - 1]];
-    while (st.length) { const [a, b] = st.pop(); const [x1, y1] = r[a], [x2, y2] = r[b], dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy); let md = -1, mi = -1;
-      for (let t = a + 1; t < b; t++) { const d = L ? Math.abs(dy * r[t][0] - dx * r[t][1] + x2 * y1 - y2 * x1) / L : Math.hypot(r[t][0] - x1, r[t][1] - y1); if (d > md) { md = d; mi = t; } }
-      if (md > tol) { k[mi] = 1; st.push([a, mi], [mi, b]); } }
-    return r.filter((_, t) => k[t]); };
-  const anillo = r => {   // simplifica (0,3 celdas), suaviza (Chaikin, 2 pasadas) y pasa a lon/lat
-    let p = dp(r, 0.3); if (p.length < 4) p = r;
-    for (let it = 0; it < 2; it++) { const o = []; for (let t = 0; t < p.length - 1; t++) { const [x0, y0] = p[t], [x1, y1] = p[t + 1]; o.push([.75 * x0 + .25 * x1, .75 * y0 + .25 * y1], [.25 * x0 + .75 * x1, .25 * y0 + .75 * y1]); } o.push(o[0]); p = o; }
+  // Suaviza con Chaikin acotado: en cada pasada el recorte de cada esquina es como mucho 0,15 celda. El borde crudo pasa a ≥ 0,354
+  // celda de cualquier centro (contorno de pertenencia) y 2 × 0,15 < 0,354, así que ninguna celda cambia de lado: el polígono coincide
+  // con la consulta en todas las celdas (verificado con un barrido exacto, 22/12/2026). NO se simplifica antes: aun quitando solo
+  // puntos colineales, la simplificación cambiaba ~1.100 celdas del borde (puntas y cuellos de una celda). MapLibre simplifica al dibujar.
+  const anillo = r => {
+    let p = r;
+    for (let it = 0; it < 2; it++) { const o = [];
+      for (let t = 0; t < p.length - 1; t++) { const [x0, y0] = p[t], [x1, y1] = p[t + 1], c = Math.min(0.25, 0.15 / (Math.hypot(x1 - x0, y1 - y0) || 1));
+        o.push([x0 + c * (x1 - x0), y0 + c * (y1 - y0)], [x1 - c * (x1 - x0), y1 - c * (y1 - y0)]); }
+      o.push(o[0]); p = o; }
     const kx = (T.E - T.W) / T.nx, ky = (T.N - T.S) / T.ny; return p.map(([x, y]) => [T.W + x * kx, T.N - y * ky]); };
   const contorno = g => d3.contours().size([T.nx, T.ny]).thresholds([0])(g)[0].coordinates.map(pol => pol.map(anillo));
   const feat = (g, props) => { const c = contorno(g); return c.length ? [{type: 'Feature', properties: props, geometry: {type: 'MultiPolygon', coordinates: c}}] : []; };
@@ -177,13 +182,18 @@
   const hex = c => '#' + c.map(v => v.toString(16).padStart(2, '0')).join('');
   // región: celdas no excluidas que cumplen todas las condiciones c(i) > 0 (g = mínimo de las condiciones: borde interpolado)
   const region = (conds, props) => { const g = G(), {n, cauce, rell, fuera, q} = T;
-    for (let i = 0; i < n; i++) { if (cauce[i] || rell[i] || fuera[i] || q[i] >= 255) { g[i] = -1e3; continue; } let m = Infinity; for (const c of conds) { const v = c(i); if (v < m) m = v; } g[i] = m; }
+    for (let i = 0; i < n; i++) { if (cauce[i] || rell[i] || fuera[i] || q[i] >= 255) { g[i] = -1; continue; } let m = Infinity; for (const c of conds) { const v = c(i); if (v < m) m = v; } g[i] = m > 0 ? 1 : -1; }
     return feat(g, props); };
   const sol = (c, a) => ({col: hex(c), a: a / 255}), ray = (c, a) => ({col: hex(c), a: a / 255, pat: 'ray-' + c.join('-')});
   // condiciones (en decímetros; +0,5 para que "≤ nivel" quede adentro, igual que antes con celdas enteras)
-  const bajo = L => i => L + 0.5 - T.q[i], sobre = L => i => T.q[i] - L - 0.5, con = L => i => L + 0.5 - T.lc[i], sin = L => i => T.lc[i] - L - 0.5;
+  // condiciones (en decímetros, alturas enteras): "≤ nivel" es q ≤ piso(nivel), igual que la consulta y los km²
+  const fl = L => Math.floor(L + 1e-6);
+  const bajo = L => i => fl(L) + 0.5 - T.q[i], sobre = L => i => T.q[i] - fl(L) - 0.5, con = L => i => fl(L) + 0.5 - T.lc[i], sin = L => i => T.lc[i] - fl(L) - 0.5;
   const construir = () => {
     if (!terreno()) return null; nivelConexion(); const F = [], modo = window.__mapModo;
+    // cauce permanente (la consulta dice "Cauce del río o laguna"): en el tono del agua del mapa base, opacidad fija, debajo de todo;
+    // así no queda un hueco blanco donde el mapa base ya muestra tierra (rellenos posteriores, parques sobre el cauce)
+    { const g = G(); for (let i = 0; i < T.n; i++) g[i] = T.cauce[i] && !T.rell[i] && !T.fuera[i] ? 1 : -1; F.push(...feat(g, {col: '#d3dde6', a: 1, fija: 1})); }
     if (window.__relieve) {   // altura sobre el cero del puerto, en franjas ligadas a los niveles de la página
       const cortes = [4.5, 5.5, 8, 9, 12].map(aq), C = [COL.agua, COL.c1, COL.c2, COL.c3, COL.c4], A = [170, 170, 160, 150, 140];
       cortes.forEach((c, k) => F.push(...region(k ? [sobre(cortes[k - 1]), bajo(c)] : [bajo(c)], sol(C[k], A[k]))));
@@ -200,7 +210,7 @@
         F.push(...region([...base, con(Ls)], sol(c, 120)), ...region([...base, sin(Ls)], ray(c, 120))); }
       // borde de la zona conectada de cada crecida (de la más alta a la más baja, para que las bajas queden encima)
       for (const f of HN.slice().sort((a, b) => b.nivel - a.nivel)) { const L = aq(f.nivel), g = G();
-        for (let i = 0; i < T.n; i++) g[i] = T.rell[i] || T.fuera[i] ? -1e3 : L + 0.5 - T.lc[i];
+        for (let i = 0; i < T.n; i++) g[i] = !T.rell[i] && !T.fuera[i] && T.lc[i] <= Math.floor(L + 1e-6) ? 1 : -1;
         F.push(...lineas(g, {col: colorMapa(f.k).startsWith('#') ? colorMapa(f.k) : hex(resolverColor(colorMapa(f.k))), a: 1})); }
     } else {
       const v = mapLevel(); if (v == null) return null;
