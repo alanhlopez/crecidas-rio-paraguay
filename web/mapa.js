@@ -36,7 +36,13 @@
       const dx = (+t.data.este - W0) / nx, dy = (N0 - +t.data.sur) / ny;
       for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) { const i = y*nx + x, la = N0 - (y + .5) * dy, lo = W0 + (x + .5) * dx;
         if (Math.hypot((la - lat0) * 111.32, (lo - lon0) * kx) > radio) { fuera[i] = 1; q[i] = 255; cauce[i] = 0; } } }
-    T = {src: t.data.alturas_b64.length, q, nx, ny, n, cauce, asu, rell, fuera, radio, centro: t.data.centro_radio, cero: +t.data.cero_hidrometrico_msnm,
+    // zonas de confianza (terreno ampliado, experimentos/mapa_zonas_v2/zonas_confianza.py): 0 hasta 5 km del puerto por el río,
+    // 1 de 5 a 15 km (calculado, pero el nivel real puede ser distinto y no está medido), 2 más lejos o tierra adentro (solo relieve)
+    const zona = new Uint8Array(n); let bb = {x0: 0, y0: 0, x1: nx, y1: ny};
+    if (t.data.zona_b64) { const p = dec(t.data.zona_b64); let x0 = nx, y0 = ny, x1 = 0, y1 = 0;
+      for (let i = 0; i < n; i++) { const z = (p[i >> 2] >> ((i & 3) * 2)) & 3; zona[i] = z; if (z < 2) { const x = i % nx, y = (i / nx) | 0; if (x < x0) x0 = x; if (x >= x1) x1 = x + 1; if (y < y0) y0 = y; if (y >= y1) y1 = y + 1; } }
+      bb = {x0: Math.max(0, x0 - 2), y0: Math.max(0, y0 - 2), x1: Math.min(nx, x1 + 2), y1: Math.min(ny, y1 + 2)}; }
+    T = {src: t.data.alturas_b64.length, q, nx, ny, n, cauce, asu, rell, fuera, radio, zona, bb, zonas: !!t.data.zona_b64, centro: t.data.centro_radio, cero: +t.data.cero_hidrometrico_msnm,
          W: +t.data.oeste, E: +t.data.este, N: +t.data.norte, S: +t.data.sur, km2: (+t.data.celda_m2 || 861) / 1e6, cache: new Map()};
     return T;
   };
@@ -144,8 +150,9 @@
     const v = m === 'nivel' ? mapLevel() : (p ? p.hoy : null);
     if (v == null) { el.textContent = ''; return; }
     const lim = T.cero + v, con = conectado(lim), qlim = (lim - 50) * 10 + 1e-6;
-    let a = 0, c = 0, ais = 0;
-    for (let i = 0; i < T.n; i++) { if (T.cauce[i] || T.rell[i] || T.q[i] > qlim) continue; if (!con[i]) ais++; else if (T.asu[i]) a++; else c++; }
+    let a = 0, c = 0, ais = 0, fr = 0;
+    for (let i = 0; i < T.n; i++) { if (T.cauce[i] || T.rell[i] || T.q[i] > qlim || T.zona[i] === 2) continue; if (T.zona[i] === 1) { if (con[i]) fr++; continue; } if (!con[i]) ais++; else if (T.asu[i]) a++; else c++; }
+    if (T.zonas) { el.textContent = `Con el río en ${f2(v)} m${m === 'nivel' ? '' : ' (último dato)'}, hasta 5 km del puerto por el río quedarían bajo el agua según el terreno, sin contar el cauce permanente: ${fkm(a*T.km2)} km² del lado de Asunción y ${fkm(c*T.km2)} km² del lado del Chaco (incluye territorio argentino). Zonas bajas sin conexión directa con el río (rayadas): ${fkm(ais*T.km2)} km². En la franja de 5 a 15 km, ${fkm(fr*T.km2)} km² más, calculados con el nivel del puerto: ahí el nivel real puede ser distinto y no está medido.`; return; }
     el.textContent = `Con el río en ${f2(v)} m${m === 'nivel' ? '' : ' (último dato)'}, quedarían bajo el agua según el terreno, sin contar el cauce permanente: ${fkm(a*T.km2)} km² del lado de Asunción y ${fkm(c*T.km2)} km² del lado del Chaco${T.radio ? ' (incluye Clorinda, Argentina)' : ''}${T.radio ? `, hasta ${T.radio} km del puerto` : ''}. Zonas bajas sin conexión directa con el río (rayadas): ${fkm(ais*T.km2)} km².`;
   });
 
@@ -176,14 +183,18 @@
         o.push([x0 + c * (x1 - x0), y0 + c * (y1 - y0)], [x1 - c * (x1 - x0), y1 - c * (y1 - y0)]); }
       o.push(o[0]); p = o; }
     const kx = (T.E - T.W) / T.nx, ky = (T.N - T.S) / T.ny; return p.map(([x, y]) => [T.W + x * kx, T.N - y * ky]); };
-  const contorno = g => d3.contours().size([T.nx, T.ny]).thresholds([0])(g)[0].coordinates.map(pol => pol.map(anillo));
-  const feat = (g, props) => { const c = contorno(g); return c.length ? [{type: 'Feature', properties: props, geometry: {type: 'MultiPolygon', coordinates: c}}] : []; };
-  const lineas = (g, props) => contorno(g).flatMap(pol => pol.map(r => ({type: 'Feature', properties: props, geometry: {type: 'LineString', coordinates: r}})));
+  // contorno solo dentro de un rectángulo (por defecto, el de las zonas calculadas): afuera no hay agua calculada y así es más rápido
+  const contorno = (g, bb = T.bb) => { const w = bb.x1 - bb.x0, h = bb.y1 - bb.y0; let sub = g;
+    if (w !== T.nx || h !== T.ny) { sub = (T.sub && T.sub.length === w * h) ? T.sub : (T.sub = new Float32Array(w * h)); for (let y = 0; y < h; y++) sub.set(g.subarray((y + bb.y0) * T.nx + bb.x0, (y + bb.y0) * T.nx + bb.x1), y * w); }
+    return d3.contours().size([w, h]).thresholds([0])(sub)[0].coordinates.map(pol => pol.map(r => anillo(bb.x0 || bb.y0 ? r.map(([x, y]) => [x + bb.x0, y + bb.y0]) : r))); };
+  const TODO = () => ({x0: 0, y0: 0, x1: T.nx, y1: T.ny});
+  const feat = (g, props, bb) => { const c = contorno(g, bb); return c.length ? [{type: 'Feature', properties: props, geometry: {type: 'MultiPolygon', coordinates: c}}] : []; };
+  const lineas = (g, props, bb) => contorno(g, bb).flatMap(pol => pol.map(r => ({type: 'Feature', properties: props, geometry: {type: 'LineString', coordinates: r}})));
   const hex = c => '#' + c.map(v => v.toString(16).padStart(2, '0')).join('');
   // región: celdas no excluidas que cumplen todas las condiciones c(i) > 0 (g = mínimo de las condiciones: borde interpolado)
-  const region = (conds, props) => { const g = G(), {n, cauce, rell, fuera, q} = T;
-    for (let i = 0; i < n; i++) { if (cauce[i] || rell[i] || fuera[i] || q[i] >= 255) { g[i] = -1; continue; } let m = Infinity; for (const c of conds) { const v = c(i); if (v < m) m = v; } g[i] = m > 0 ? 1 : -1; }
-    return feat(g, props); };
+  const region = (conds, props, todo) => { const g = G(), {n, cauce, rell, fuera, q, zona} = T;
+    for (let i = 0; i < n; i++) { if (cauce[i] || rell[i] || fuera[i] || q[i] >= 255 || (!todo && zona[i] === 2)) { g[i] = -1; continue; } let m = Infinity; for (const c of conds) { const v = c(i); if (v < m) m = v; } g[i] = m > 0 ? 1 : -1; }
+    return feat(g, props, todo ? TODO() : undefined); };
   const sol = (c, a) => ({col: hex(c), a: a / 255}), ray = (c, a) => ({col: hex(c), a: a / 255, pat: 'ray-' + c.join('-')});
   // condiciones (en decímetros; +0,5 para que "≤ nivel" quede adentro, igual que antes con celdas enteras)
   // condiciones (en decímetros, alturas enteras): "≤ nivel" es q ≤ piso(nivel), igual que la consulta y los km²
@@ -193,10 +204,11 @@
     if (!terreno()) return null; nivelConexion(); const F = [], modo = window.__mapModo;
     // cauce permanente (la consulta dice "Cauce del río o laguna"): en el tono del agua del mapa base, opacidad fija, debajo de todo;
     // así no queda un hueco blanco donde el mapa base ya muestra tierra (rellenos posteriores, parques sobre el cauce)
-    { const g = G(); for (let i = 0; i < T.n; i++) g[i] = T.cauce[i] && !T.rell[i] && !T.fuera[i] ? 1 : -1; F.push(...feat(g, {col: '#d3dde6', a: 1, fija: 1})); }
+    if (!T.fCauce) { const g = G(); for (let i = 0; i < T.n; i++) g[i] = T.cauce[i] && !T.rell[i] && !T.fuera[i] ? 1 : -1; T.fCauce = feat(g, {col: '#d3dde6', a: 1, fija: 1}, TODO()); }
+    F.push(...T.fCauce);
     if (window.__relieve) {   // altura sobre el cero del puerto, en franjas ligadas a los niveles de la página
       const cortes = [4.5, 5.5, 8, 9, 12].map(aq), C = [COL.agua, COL.c1, COL.c2, COL.c3, COL.c4], A = [170, 170, 160, 150, 140];
-      cortes.forEach((c, k) => F.push(...region(k ? [sobre(cortes[k - 1]), bajo(c)] : [bajo(c)], sol(C[k], A[k]))));
+      cortes.forEach((c, k) => F.push(...region(k ? [sobre(cortes[k - 1]), bajo(c)] : [bajo(c)], sol(C[k], A[k]), true)));   // el relieve, en toda el área
     } else if (modo === 'proy') {
       const p = proyNiveles(); if (!p) return null;
       const Ls = [p.hoy, Math.max(p.p50, p.hoy), Math.max(p.p75, p.p50, p.hoy), Math.max(p.p90, p.p75, p.p50, p.hoy)].map(aq), C = [COL.agua, COL.c1, COL.c2, COL.c3], A = [200, 200, 190, 180];
@@ -210,7 +222,7 @@
         F.push(...region([...base, con(Ls)], sol(c, 120)), ...region([...base, sin(Ls)], ray(c, 120))); }
       // borde de la zona conectada de cada crecida (de la más alta a la más baja, para que las bajas queden encima)
       for (const f of HN.slice().sort((a, b) => b.nivel - a.nivel)) { const L = aq(f.nivel), g = G();
-        for (let i = 0; i < T.n; i++) g[i] = !T.rell[i] && !T.fuera[i] && T.lc[i] <= Math.floor(L + 1e-6) ? 1 : -1;
+        for (let i = 0; i < T.n; i++) g[i] = !T.rell[i] && !T.fuera[i] && T.zona[i] < 2 && T.lc[i] <= Math.floor(L + 1e-6) ? 1 : -1;
         F.push(...lineas(g, {col: colorMapa(f.k).startsWith('#') ? colorMapa(f.k) : hex(resolverColor(colorMapa(f.k))), a: 1})); }
     } else {
       const v = mapLevel(); if (v == null) return null;
@@ -225,6 +237,12 @@
     // rellenos posteriores al terreno: en gris, sin cálculo de agua (en todos los modos)
     const g = G(); for (let i = 0; i < T.n; i++) g[i] = T.rell[i] ? 1 : -1;
     F.push(...feat(g, sol(COL.rell, 170)));
+    // franja de 5 a 15 km: un velo claro encima (los colores se ven más claros) y los límites de 5 y 15 km en rayas
+    if (T.zonas) { if (!T.fZonas) { const g2 = G(), Z = [];
+        for (let i = 0; i < T.n; i++) g2[i] = T.zona[i] === 1 ? 1 : -1; Z.push(...feat(g2, {col: '#ffffff', a: 0.45, fija: 1, velo: 1}));
+        for (const k of [0, 1]) { for (let i = 0; i < T.n; i++) g2[i] = T.zona[i] <= k ? 1 : -1; Z.push(...lineas(g2, {zb: k ? 15 : 5})); }
+        T.fZonas = Z; }
+      F.push(...T.fZonas); }
     return {type: 'FeatureCollection', features: F};
   };
   // rayado (zona baja sin conexión directa con el río): un patrón por color, diagonales finas sobre un tono claro
@@ -265,6 +283,7 @@
     const i = y*T.nx + x, q = T.q[i], h = H(i), rel = h - T.cero;
     const div = document.createElement('div'), linea = (t, b) => { const p = document.createElement(b ? 'b' : 'p'); p.textContent = t; div.append(p); };
     if (T.fuera[i]) { linea('Fuera del área calculada', true); linea(`Más de ${T.radio} km del puerto: lejos del puerto el río tiene otra altura y el cálculo con el nivel del puerto no sirve.`); return div; }
+    if (T.zona[i] === 2) { linea('Fuera del área calculada: solo relieve', true); linea(`Unos ${f2(rel)} m sobre el cero del puerto (${f2(h)} m s.n.m.). Está a más de 15 km del puerto por el río, o tierra adentro: acá el nivel del puerto no vale y no se calcula el agua.`); return div; }
     if (T.rell[i]) { linea('Relleno posterior al terreno (2011–2012): sin datos', true); linea('Esta zona se rellenó (avenidas costaneras, bahía) después de las tomas del modelo de terreno; el modelo no tiene su altura actual, así que no se calcula el agua acá.'); return div; }
     if (T.cauce[i]) { linea('Cauce del río o laguna', true); linea('En el modelo de terreno la superficie del agua está aplanada: no hay altura del suelo para este punto.'); return div; }
     if (q >= 255) { linea('Terreno alto', true); linea('Más de 21 m sobre el cero del puerto (más de 75,5 m s.n.m.).'); return div; }
@@ -275,6 +294,7 @@
         if (r > 0) linea(`Con el río en ${f2(v)} m, este punto queda ${f2(r)} m por encima del agua según el terreno.`);
         else linea(`Con el río en ${f2(v)} m, quedaría ${f2(-r)} m por debajo del nivel del agua según el terreno` + (conectado(T.cero + v)[i] ? '.' : ', pero sin conexión directa con el río (zona baja rayada).')); }
     } else linea(`Según el terreno, el agua llegaría acá con el río en unos ${f2(rel)} m en el puerto.`);
+    if (T.zona[i] === 1) linea('Calculado con el nivel del puerto; acá el nivel real puede ser distinto y no está medido.');
     return div;
   };
 
@@ -290,7 +310,7 @@
     if (!terreno()) return;                      // se reintenta cuando llegue el terreno (update)
     if (map) return;
     try {
-      map = new maplibregl.Map({container: el, style: ESTILO, bounds: [[T.W, T.S], [T.E, T.N]], fitBoundsOptions: {padding: 8},
+      map = new maplibregl.Map({container: el, style: ESTILO, bounds: T.zonas ? [[-57.70, -25.37], [-57.54, -25.22]] : [[T.W, T.S], [T.E, T.N]], fitBoundsOptions: {padding: 8},
         maxBounds: [[T.W - 0.15, T.S - 0.15], [T.E + 0.15, T.N + 0.15]], minZoom: 10, maxZoom: ZMAX,
         cooperativeGestures: true, attributionControl: false, dragRotate: false, pitchWithRotate: false, touchPitch: false, locale: {
           'CooperativeGesturesHandler.WindowsHelpText': 'Usá Ctrl + rueda del mouse para acercar o alejar el mapa',
@@ -333,7 +353,9 @@
         paint: {'fill-color': ['get', 'col'], 'fill-opacity': opExpr(), 'fill-antialias': true}}, primerTexto);
       map.addLayer({id: 'agua-ray', type: 'fill', source: 'agua', filter: ['all', pol, ['has', 'pat']],
         paint: {'fill-pattern': ['get', 'pat'], 'fill-opacity': opExpr()}}, primerTexto);
-      map.addLayer({id: 'agua-borde', type: 'line', source: 'agua', filter: ['==', ['geometry-type'], 'LineString'],
+      map.addLayer({id: 'zona-borde', type: 'line', source: 'agua', filter: ['all', ['==', ['geometry-type'], 'LineString'], ['has', 'zb']],
+        paint: {'line-color': '#3d4b59', 'line-width': 1.4, 'line-dasharray': [3, 2]}}, primerTexto);
+      map.addLayer({id: 'agua-borde', type: 'line', source: 'agua', filter: ['all', ['==', ['geometry-type'], 'LineString'], ['!', ['has', 'zb']]],
         paint: {'line-color': ['get', 'col'], 'line-width': 2}}, primerTexto);
       listo = true; actualizar();
       agregarRadar();
@@ -341,8 +363,8 @@
       const borde = T.radio ? d3.range(0, 361, 3).map(a => { const r = a * Math.PI / 180, [lo, la] = T.centro;
           return [lo + T.radio / (111.32 * Math.cos(la * Math.PI / 180)) * Math.cos(r), la + T.radio / 111.32 * Math.sin(r)]; })
         : [[T.W, T.N], [T.E, T.N], [T.E, T.S], [T.W, T.S], [T.W, T.N]];
-      map.addSource('area', {type: 'geojson', data: {type: 'Feature', properties: {}, geometry: {type: 'LineString', coordinates: borde}}});
-      map.addLayer({id: 'area', type: 'line', source: 'area', paint: {'line-color': '#5f5d57', 'line-width': 1.2, 'line-dasharray': [3, 2]}});
+      if (!T.zonas) map.addSource('area', {type: 'geojson', data: {type: 'Feature', properties: {}, geometry: {type: 'LineString', coordinates: borde}}});
+      if (!T.zonas) map.addLayer({id: 'area', type: 'line', source: 'area', paint: {'line-color': '#5f5d57', 'line-width': 1.2, 'line-dasharray': [3, 2]}});
       // hidrómetro como capa del mapa (así los nombres de la ciudad se acomodan y no quedan tapados)
       map.addSource('puerto', {type: 'geojson', data: {type: 'Feature', properties: {t: 'Puerto (hidrómetro)'}, geometry: {type: 'Point', coordinates: PUERTO}}});
       map.addLayer({id: 'puerto-p', type: 'circle', source: 'puerto', paint: {'circle-radius': 4.5, 'circle-color': '#0b3a6e', 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5}});
