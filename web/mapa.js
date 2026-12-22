@@ -180,13 +180,13 @@
   // Se contornea la PERTENENCIA de cada celda (+1 adentro, −1 afuera), no el valor: el borde pasa a mitad de camino entre centros de
   // celda y el suavizado lo mueve menos de esa distancia, así el polígono nunca contradice la consulta de un punto (que es por celda).
   const G = () => (T.g = T.g || new Float32Array(T.n));
-  // Suaviza con Chaikin acotado: en cada pasada el recorte de cada esquina es como mucho 0,15 celda. El borde crudo pasa a ≥ 0,354
-  // celda de cualquier centro (contorno de pertenencia) y 2 × 0,15 < 0,354, así que ninguna celda cambia de lado: el polígono coincide
+  // Suaviza con Chaikin acotado, una sola pasada: el recorte de cada esquina es como mucho 0,15 celda. El borde crudo pasa a ≥ 0,354
+  // celda de cualquier centro (contorno de pertenencia) y 0,15 < 0,354, así que ninguna celda cambia de lado: el polígono coincide
   // con la consulta en todas las celdas (verificado con un barrido exacto, 22/12/2026). NO se simplifica antes: aun quitando solo
   // puntos colineales, la simplificación cambiaba ~1.100 celdas del borde (puntas y cuellos de una celda). MapLibre simplifica al dibujar.
   const anillo = r => {
     let p = r;
-    for (let it = 0; it < 2; it++) { const o = [];
+    for (let it = 0; it < 1; it++) { const o = [];   // una pasada (23/12): la mitad de vértices y de memoria en el worker de MapLibre
       for (let t = 0; t < p.length - 1; t++) { const [x0, y0] = p[t], [x1, y1] = p[t + 1], c = Math.min(0.25, 0.15 / (Math.hypot(x1 - x0, y1 - y0) || 1));
         o.push([x0 + c * (x1 - x0), y0 + c * (y1 - y0)], [x1 - c * (x1 - x0), y1 - c * (y1 - y0)]); }
       o.push(o[0]); p = o; }
@@ -395,7 +395,9 @@
       const b = map.getBounds(), d = 0.003, fuera = b.getWest() < T.W - d || b.getEast() > T.E + d || b.getSouth() < T.S - d || b.getNorth() > T.N + d;
       if (!fuera && (map.__z0 == null || map.getZoom() > map.__z0 - 0.3)) return;   // si la vista ya sale del recorte, no espera nada más
       map.__bajando = true; const t0 = performance.now();
-      try { const r = await fetch('data/' + T.amp.archivo); window.__terrAmp = await r.json(); window.__terrAmpMs = Math.round(performance.now() - t0); T = null; actualizar(); for (const n of ['mapa-km2']) dash.draw(n); }
+      try { const r = await fetch('data/' + T.amp.archivo); window.__terrAmp = await r.json(); window.__terrAmpMs = Math.round(performance.now() - t0); T = null;
+        // el recorte inicial ya no se usa: se sueltan sus textos codificados (el ampliado trae las mismas celdas)
+        { const ti = dash.data('terreno'); if (ti && ti.data) for (const k of ['alturas_b64', 'clases_b64', 'relleno_b64', 'zona_b64', 'desnivel_b64']) delete ti.data[k]; } actualizar(); for (const n of ['mapa-km2']) dash.draw(n); }
       catch (e) { map.__bajando = false; } });
     map.on('click', e => { const c = consulta(e.lngLat); if (c) new maplibregl.Popup({maxWidth: '270px', className: 'mpop'}).setLngLat(e.lngLat).setDOMContent(c).addTo(map); });
     window.__mapa = map;
