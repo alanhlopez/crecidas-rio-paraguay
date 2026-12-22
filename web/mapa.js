@@ -197,7 +197,13 @@
     return d3.contours().size([w, h]).thresholds([0])(sub)[0].coordinates.map(pol => pol.map(r => anillo(bb.x0 || bb.y0 ? r.map(([x, y]) => [x + bb.x0, y + bb.y0]) : r))); };
   const TODO = () => ({x0: 0, y0: 0, x1: T.nx, y1: T.ny});
   const feat = (g, props, bb) => { const c = contorno(g, bb); return c.length ? [{type: 'Feature', properties: props, geometry: {type: 'MultiPolygon', coordinates: c}}] : []; };
-  const lineas = (g, props, bb) => contorno(g, bb).flatMap(pol => pol.map(r => ({type: 'Feature', properties: props, geometry: {type: 'LineString', coordinates: r}})));
+  // líneas de contorno sin los tramos que caen sobre el borde del área cargada (no son un límite real, es donde termina el archivo)
+  const lineas = (g, props, bb) => { const tx = 3 * (T.E - T.W) / T.nx, ty = 3 * (T.N - T.S) / T.ny, out = [];
+    const marco = ([lo, la]) => lo < T.W + tx || lo > T.E - tx || la < T.S + ty || la > T.N - ty;
+    for (const pol of contorno(g, bb)) for (const r of pol) { let tramo = [];
+      for (const p of r) { if (marco(p)) { if (tramo.length > 1) out.push(tramo); tramo = []; } else tramo.push(p); }
+      if (tramo.length > 1) out.push(tramo); }
+    return out.map(c => ({type: 'Feature', properties: props, geometry: {type: 'LineString', coordinates: c}})); };
   const hex = c => '#' + c.map(v => v.toString(16).padStart(2, '0')).join('');
   // región: celdas no excluidas que cumplen todas las condiciones c(i) > 0 (g = mínimo de las condiciones: borde interpolado)
   const region = (conds, props, todo) => { const g = G(), {n, cauce, rell, fuera, q, zona} = T;
@@ -380,13 +386,14 @@
     });
     map.on('error', e => { if (!el.dataset.avisado && e && e.error && /style|tiles|Failed to fetch/i.test(String(e.error.message || ''))) { el.dataset.avisado = '1'; aviso(el.parentElement, 'No se pudo cargar el mapa de calles (OpenFreeMap). La capa de agua puede verse sin calles de fondo.'); } });
     // área ampliada: se baja recién cuando el mapa muestra algo fuera del recorte inicial
-    map.once('idle', () => { map.__z0 = map.getZoom(); });
+    if (T.amp) { const zw = map.cameraForBounds([[T.W, (T.S + T.N) / 2], [T.E, (T.S + T.N) / 2]]).zoom, zh = map.cameraForBounds([[(T.W + T.E) / 2, T.S], [(T.W + T.E) / 2, T.N]]).zoom;
+      map.jumpTo({center: [(T.W + T.E) / 2, (T.S + T.N) / 2], zoom: Math.max(zw, zh) + 0.05}); }
+    map.__z0 = map.getZoom();
     map.on('moveend', async () => { if (!T || !T.amp || window.__terrAmp || map.__bajando) return;
-      // se baja cuando el usuario se aleja (un tercio de nivel de zoom menos que al entrar) o lleva el centro fuera del recorte (1 km de margen):
-      // en una pantalla ancha el encuadre inicial ya asoma más allá del recorte, y eso solo no alcanza
-      if (map.__z0 == null) return;
-      const c = map.getCenter(), mg = 0.01, fuera = c.lng < T.W + mg || c.lng > T.E - mg || c.lat < T.S + mg || c.lat > T.N - mg;
-      if (!fuera && map.getZoom() > map.__z0 - 0.3) return;
+      // se baja cuando la vista muestra algo fuera del recorte (más de ~300 m) o el usuario se aleja: el encuadre inicial entra completo
+      // en el recorte, así que al entrar no se baja
+      const b = map.getBounds(), d = 0.003, fuera = b.getWest() < T.W - d || b.getEast() > T.E + d || b.getSouth() < T.S - d || b.getNorth() > T.N + d;
+      if (!fuera && (map.__z0 == null || map.getZoom() > map.__z0 - 0.3)) return;   // si la vista ya sale del recorte, no espera nada más
       map.__bajando = true; const t0 = performance.now();
       try { const r = await fetch('data/' + T.amp.archivo); window.__terrAmp = await r.json(); window.__terrAmpMs = Math.round(performance.now() - t0); T = null; actualizar(); for (const n of ['mapa-km2']) dash.draw(n); }
       catch (e) { map.__bajando = false; } });
