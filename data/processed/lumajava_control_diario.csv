@@ -673,6 +673,7 @@ yguazu,2026-12-17,29.6,29.7,-10.0,INA (Prefectura) serie 9
 yguazu,2026-12-18,31.2,31.4,-20.0,INA (Prefectura) serie 9
 yguazu,2026-12-19,31.2,31.7,-50.0,INA (Prefectura) serie 9
 yguazu,2026-12-20,31.7,32.8,-110.0,INA (Prefectura) serie 9
+yguazu,2026-12-22,33.0,33.1,-10.0,INA (Prefectura) serie 9
 ituzaingo,2026-11-12,3.45,3.45,0.0,INA (Prefectura) serie 15
 ituzaingo,2026-11-13,3.25,3.25,0.0,INA (Prefectura) serie 15
 ituzaingo,2026-11-14,2.99,2.99,0.0,INA (Prefectura) serie 15
@@ -706,6 +707,7 @@ ituzaingo,2026-12-17,4.95,4.95,0.0,INA (Prefectura) serie 15
 ituzaingo,2026-12-18,4.95,4.95,0.0,INA (Prefectura) serie 15
 ituzaingo,2026-12-19,4.95,4.96,-1.0,INA (Prefectura) serie 15
 ituzaingo,2026-12-20,4.96,4.94,2.0,INA (Prefectura) serie 15
+ituzaingo,2026-12-22,4.8,4.5,30.0,INA (Prefectura) serie 15
 ita-ibate,2026-11-12,5.62,5.62,0.0,INA (Prefectura) serie 16
 ita-ibate,2026-11-13,5.62,5.62,0.0,INA (Prefectura) serie 16
 ita-ibate,2026-11-14,5.44,5.44,0.0,INA (Prefectura) serie 16
@@ -739,6 +741,7 @@ ita-ibate,2026-12-17,6.74,6.74,0.0,INA (Prefectura) serie 16
 ita-ibate,2026-12-18,7.0,7.02,-2.0,INA (Prefectura) serie 16
 ita-ibate,2026-12-19,7.0,7.26,-26.0,INA (Prefectura) serie 16
 ita-ibate,2026-12-20,7.26,7.26,0.0,INA (Prefectura) serie 16
+ita-ibate,2026-12-22,7.28,7.28,0.0,INA (Prefectura) serie 16
 itati,2026-11-12,7.16,7.16,0.0,INA (Prefectura) serie 17
 itati,2026-11-13,7.06,7.06,0.0,INA (Prefectura) serie 17
 itati,2026-11-14,7.0,6.99,1.0,INA (Prefectura) serie 17
@@ -771,6 +774,7 @@ itati,2026-12-17,7.84,7.9,-6.0,INA (Prefectura) serie 17
 itati,2026-12-18,8.38,8.4,-2.0,INA (Prefectura) serie 17
 itati,2026-12-19,8.38,8.8,-42.0,INA (Prefectura) serie 17
 itati,2026-12-20,8.8,8.91,-11.0,INA (Prefectura) serie 17
+itati,2026-12-22,8.98,8.98,0.0,INA (Prefectura) serie 17
 paso-de-la-patria,2026-11-12,6.97,6.97,0.0,INA (Prefectura) serie 18
 paso-de-la-patria,2026-11-13,6.9,6.89,1.0,INA (Prefectura) serie 18
 paso-de-la-patria,2026-11-14,6.82,6.8,2.0,INA (Prefectura) serie 18
@@ -804,6 +808,7 @@ paso-de-la-patria,2026-12-17,7.51,7.55,-4.0,INA (Prefectura) serie 18
 paso-de-la-patria,2026-12-18,7.88,7.94,-6.0,INA (Prefectura) serie 18
 paso-de-la-patria,2026-12-19,7.88,8.27,-39.0,INA (Prefectura) serie 18
 paso-de-la-patria,2026-12-20,8.27,8.49,-22.0,INA (Prefectura) serie 18
+paso-de-la-patria,2026-12-22,8.63,8.63,0.0,INA (Prefectura) serie 18
 corrientes,2026-11-12,6.8,6.79,1.0,INA (Prefectura) serie 19
 corrientes,2026-11-13,6.73,6.73,0.0,INA (Prefectura) serie 19
 corrientes,2026-11-14,6.68,6.67,1.0,INA (Prefectura) serie 19
@@ -836,6 +841,7 @@ corrientes,2026-12-17,7.14,7.2,-6.0,INA (Prefectura) serie 19
 corrientes,2026-12-18,7.39,7.51,-12.0,INA (Prefectura) serie 19
 corrientes,2026-12-19,7.39,7.8,-41.0,INA (Prefectura) serie 19
 corrientes,2026-12-20,7.78,7.95,-17.0,INA (Prefectura) serie 19
+corrientes,2026-12-22,8.06,8.08,-2.0,INA (Prefectura) serie 19
 posadas,2026-11-12,10.14,10.14,0.0,INA (Prefectura) serie 14
 posadas,2026-11-13,10.1,10.1,0.0,INA (Prefectura) serie 14
 posadas,2026-11-14,10.13,10.13,0.0,INA (Prefectura) serie 14
@@ -868,3 +874,4 @@ posadas,2026-12-17,10.0,10.0,0.0,INA (Prefectura) serie 14
 posadas,2026-12-18,9.8,9.8,0.0,INA (Prefectura) serie 14
 posadas,2026-12-19,9.8,9.74,6.0,INA (Prefectura) serie 14
 posadas,2026-12-20,9.74,9.76,-2.0,INA (Prefectura) serie 14
+posadas,2026-12-22,9.89,9.89,0.0,INA (Prefectura) serie 14
