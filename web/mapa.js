@@ -94,10 +94,13 @@
   // con el área ampliada cargada cada nivel tarda más (~1 s en un celular modesto): al arrastrar se actualiza el número enseguida
   // y el mapa recién cuando el control queda quieto 200 ms
   let espera = null;
-  const setLevel = v => { window.__mapLvl = Math.round(v*100)/100;
+  const MAXN = 12;   // máximo del control (23/12: ningún pronóstico, nuestro ni oficial, pasa de ~12 m)
+  const setLevel = v => { window.__mapLvl = Math.min(MAXN, Math.max(0, Math.round(v*100)/100));
     if (!window.__terrAmp) { redibujar(); return; }
     for (const n of ['niv-txt', 'niv-txt-v']) dash.draw(n); clearTimeout(espera); espera = setTimeout(redibujar, 200); };
-  document.querySelectorAll('#mapa-ctrl .mbtn').forEach(b => b.addEventListener('click', () => {
+  // botones de 1 cm (el arrastre va de a 5 cm): suben o bajan desde el nivel que se ve
+  document.querySelectorAll('#mapa-ctrl .mbtn[data-paso]').forEach(b => b.addEventListener('click', () => { const v = mapLevel(); if (v != null) setLevel(v + +b.dataset.paso); }));
+  document.querySelectorAll('#mapa-ctrl .mbtn[data-nivel]').forEach(b => b.addEventListener('click', () => {
     if (b.dataset.nivel === 'hoy') { window.__mapLvl = null; redibujar(); } else setLevel(+b.dataset.nivel);
   }));
   const rng = document.getElementById('niv-rio');

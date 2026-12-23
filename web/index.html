@@ -68,6 +68,7 @@ body{margin:0;background:#faf9f6}
 .rp .niv-vert b{font-size:13px;white-space:nowrap}
 .rp .niv-v-k{font-size:10px;color:var(--color-fg-muted);writing-mode:vertical-lr;transform:rotate(180deg)}
 .rp .niv-vert[hidden]{display:none}
+.rp .niv-paso{display:inline-flex;align-items:center;gap:6px}.rp .niv-paso .mbtn{min-width:36px;min-height:36px;padding:0 10px;font-size:18px;line-height:1}
 .rp .radar-badge{position:absolute;left:20px;top:20px;z-index:3;background:#7c3aed;color:#fff;font-size:12px;font-weight:600;padding:4px 9px;border-radius:99px;box-shadow:var(--cds-shadow-popover)}
 .rp .radar-badge[hidden]{display:none}
 .rp .radar-ley{margin-top:6px}
@@ -346,8 +347,8 @@ body{margin:0;background:#faf9f6}
   </div>
   <div class="ctrl mapa-ctrl" id="mapa-ctrl">
     <label for="niv-rio">Nivel del río en el puerto:</label>
-    <input type="range" id="niv-rio" min="0" max="10" step="0.1" aria-label="Nivel del río en el puerto de Asunción, en metros">
-    <b class="num" data-draw="niv-txt">—</b>
+    <input type="range" id="niv-rio" min="0" max="12" step="0.05" aria-label="Nivel del río en el puerto de Asunción, en metros">
+    <span class="niv-paso"><button type="button" class="mbtn niv-menos" data-paso="-0.01" aria-label="Bajar 1 cm">−</button><b class="num" data-draw="niv-txt">—</b><button type="button" class="mbtn niv-mas" data-paso="0.01" aria-label="Subir 1 cm">+</button></span>
     <button type="button" class="mbtn" data-nivel="hoy">Último dato</button>
     <button type="button" class="mbtn" data-nivel="5.5">Crítico (5,5 m)</button>
     <button type="button" class="mbtn" data-nivel="8">Evacuación (8 m)</button>
@@ -364,7 +365,7 @@ body{margin:0;background:#faf9f6}
   </div>
   <div class="card mapa-card">
     <div class="mapa-gl" id="mapa-asuncion" data-draw="mapa" data-source="terreno actual proy tray radar_s1" role="region"></div>
-    <div class="niv-vert" id="niv-vert" aria-hidden="false"><b class="num" data-draw="niv-txt-v">—</b><input type="range" id="niv-rio-v" min="0" max="10" step="0.05" aria-label="Nivel del río en el puerto de Asunción, en metros (control vertical)"><span class="niv-v-k">nivel del río</span></div>
+    <div class="niv-vert" id="niv-vert" aria-hidden="false"><b class="num" data-draw="niv-txt-v">—</b><input type="range" id="niv-rio-v" min="0" max="12" step="0.05" aria-label="Nivel del río en el puerto de Asunción, en metros (control vertical)"><span class="niv-v-k">nivel del río</span></div>
     <div class="radar-badge" id="radar-badge" hidden>Radar Sentinel-1 · 12/12/2026, 06:20 · río en 6,38 m</div>
     <p class="mapa-fuente">Terreno: FABDEM (Hawker et al., Universidad de Bristol / Fathom), derivado de Copernicus GLO-30, licencia CC BY-NC-SA 4.0. El mapa de zonas bajas se publica bajo la misma licencia. Calles: OpenFreeMap, © OpenMapTiles, © colaboradores de OpenStreetMap.</p>
     <p class="mapa-km2" id="mapa-zonas-nota"><i class="sw" style="display:inline-block;width:18px;height:0;border-top:2px dashed #3d4b59;vertical-align:middle;margin-right:6px"></i>Línea de rayas: límite del cálculo (25 km del puerto por el río y 5 km del cauce); más allá, solo relieve. El nivel se estima con la pendiente del río (cotas de los ceros, FIUNA 1996); lejos del puerto no está medido.</p>
@@ -518,7 +519,7 @@ body{margin:0;background:#faf9f6}
 <script src="registro.js?v=2026121602"></script>
 <script src="estado.js?v=2026121602"></script>
 <script src="lluvia.js?v=2026121801"></script>
-<script src="mapa.js?v=2026122401"></script>
+<script src="mapa.js?v=2026122501"></script>
 <script src="ciudades.js?v=2026122104"></script>
 <script src="ciudades_proy.js?v=2026122104"></script>
 <script src="menu.js?v=2026121301"></script>
