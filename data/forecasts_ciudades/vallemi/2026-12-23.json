@@ -1,0 +1,34 @@
+{
+ "ciudad": "vallemi",
+ "nombre": "Vallemí",
+ "datos_hasta": "2026-12-23",
+ "nivel_al_emitir_m": 7.84,
+ "situacion": "subida",
+ "proyeccion": [
+  {
+   "dia": 3,
+   "fecha": "2026-12-26",
+   "prediccion": 7.71,
+   "p05": 7.44,
+   "p20": 7.6,
+   "p80": 7.89,
+   "p95": 8.16
+  }
+ ],
+ "atrasos": {
+  "bugres": 1,
+  "caceres": 1,
+  "pconceicao": 1,
+  "sjeronimo": 1,
+  "ladario": 1,
+  "coxim": 1,
+  "miranda": 1,
+  "pesperanca": 1,
+  "pmurtinho": 1,
+  "fuerte_olimpo": 0
+ },
+ "excluidas": {},
+ "aviso_entradas": null,
+ "experimental": true,
+ "publicado": true
+}
