@@ -95,14 +95,10 @@
       svg.append('text').attr('class', 'halo').attr('x', x(u.t) - 6).attr('y', y(u.v) - 8).attr('text-anchor', 'end').style('fill', '#7c3aed').style('font-weight', 600).text('DMH, ' + dmc(B.emision));
     }
     // pronóstico oficial vigente (21/12, DMH/DINAC): un punto con fecha y, si lo trae, su rango; si el plazo no llega a esa fecha, marca en el borde
-    if (O) { const tm = new Date(O.fecha + 'T00:00:00Z'), dentro = tm <= t1v, px = dentro ? x(tm) : W - m.r, py = y(O.nivel_m);
-      if (dentro && O.rango_m) { svg.append('line').attr('x1', px).attr('x2', px).attr('y1', y(O.rango_m[0])).attr('y2', y(O.rango_m[1])).style('stroke', '#7c3aed').attr('stroke-width', 1.5);
-        for (const v of O.rango_m) svg.append('line').attr('x1', px - 4).attr('x2', px + 4).attr('y1', y(v)).attr('y2', y(v)).style('stroke', '#7c3aed').attr('stroke-width', 1.5); }
-      if (dentro) svg.append('circle').attr('cx', px).attr('cy', py).attr('r', 5).style('fill', '#7c3aed').style('stroke', 'var(--color-panel)').attr('stroke-width', 1.5);
-      else svg.append('path').attr('d', `M${px - 8},${py - 6} L${px},${py} L${px - 8},${py + 6}`).style('fill', 'none').style('stroke', '#7c3aed').attr('stroke-width', 2);
-      const techo = Math.max(O.nivel_m, ...(dentro && O.rango_m ? O.rango_m : []), d3.max(fut, d => d.p95));   // etiqueta arriba de la franja del modelo: no pisa la proyección
-      svg.append('text').attr('class', 'halo').attr('x', px - 9).attr('y', Math.min(py, y(techo)) - 9).attr('text-anchor', 'end').style('fill', '#7c3aed').style('font-weight', 600)
-        .text((chico ? O.etiqueta + ': ' : `${O.etiqueta} (${dmc(O.emision)}): `) + f2(O.nivel_m) + ' m el ' + dmc(O.fecha) + (dentro ? '' : ' →')); }
+    // desde el 23/12: franja del pico (oficial.js); antes, punto con fecha
+    if (O) { const r = window.RP_ofiDibujar(svg, O, x, y, W - m.r), techo = Math.max(O.nivel_m, ...(O.rango_m || []), d3.max(fut, d => d.p95));   // etiqueta arriba de la franja del modelo: no pisa la proyección
+      svg.append('text').attr('class', 'halo').attr('x', r.x - (O.pico_desde ? 2 : 9)).attr('y', Math.min(r.y, y(techo)) - 9).attr('text-anchor', 'end').style('fill', '#7c3aed').style('font-weight', 600)
+        .text(window.RP_ofiEtiqueta(O, chico, r.fuera)); }
     const c0 = dash.colors[0];
     svg.append('path').attr('d', d3.area().x(d => x(d.t)).y0(d => y(d.p05)).y1(d => y(d.p95))(fut)).style('fill', c0).attr('opacity', 0.18);
     svg.append('path').attr('d', d3.area().x(d => x(d.t)).y0(d => y(d.p20)).y1(d => y(d.p80))(fut)).style('fill', c0).attr('opacity', 0.4);
@@ -129,7 +125,7 @@
   dash.draw('cp-foro', el => {
     const A = actual(), Cd = C(); const c = A && Cd ? Cd.ciudades[A.k] : null;
     const B = c ? dmhB(A.k) : null, O = c ? ofi(A.k) : null, t = [];
-    if (c && A.e && O) t.push(`Pronóstico hidrológico oficial del ${dmc(O.emision)} (DMH/DINAC): ${f2(O.nivel_m)} m al ${dmc(O.fecha)}` + (O.rango_m ? ` (rango ${f2(O.rango_m[0])}–${f2(O.rango_m[1])} m)` : '') + (O.nota ? `; ${O.nota}` : '') + '. Es una referencia oficial aparte.');
+    if (c && A.e && O) t.push(`${O.titulo || 'Pronóstico oficial'}: ` + window.RP_ofiValores(O, c.nombre) + ' Es una referencia oficial aparte.');
     if (c && A.e && c.iv_foro.superado) t.push(`El IV Foro (10–11/12) preveía un máximo de ${f2(c.iv_foro.min_m)}–${f2(c.iv_foro.max_m)} m; el río ya lo superó.`);
     else if (c && A.e && O && O.nivel_m > c.iv_foro.max_m && !(B && B.maximo > c.iv_foro.max_m)) t.push(`El IV Foro (10–11/12) preveía un máximo de ${f2(c.iv_foro.min_m)}–${f2(c.iv_foro.max_m)} m; el pronóstico oficial del ${dmc(O.emision)} ya prevé más.`);
     else if (c && A.e && B && B.maximo > c.iv_foro.max_m) t.push(`El IV Foro (10–11/12) preveía un máximo de ${f2(c.iv_foro.min_m)}–${f2(c.iv_foro.max_m)} m; la DMH ya prevé más en su boletín del ${dmc(B.emision)} (${f2(B.maximo)} m el ${dmc(B.fecha_maximo)}).`);
@@ -146,7 +142,7 @@
       it({height: '10px', background: c0, opacity: '.4'}, `Rango central (${deCada10(cov.central_pct)} veces a ${hz} días, en ${SIT[A.e.situacion]})`),
       it({height: '10px', background: c0, opacity: '.18'}, `Rango amplio (${deCada10(cov.amplio_pct)} veces a ${hz} días, en ${SIT[A.e.situacion]})`),
       ...(dmhB(A.k) ? [it({background: '#7c3aed'}, `DMH, ${dmc(dmhB(A.k).emision)}: pronóstico diario y rango al día 7`)] : []),
-      ...(ofi(A.k) ? [it({background: '#7c3aed', borderRadius: '50%', width: '10px', height: '10px'}, `Pronóstico oficial (${ofi(A.k).etiqueta}, ${dmc(ofi(A.k).emision)}): punto con fecha` + (ofi(A.k).rango_m ? ' y rango' : ''))] : []),
+      ...(ofi(A.k) ? [ofi(A.k).pico_desde ? it({background: '#7c3aed', opacity: '.45', height: '10px'}, window.RP_ofiLeyenda(ofi(A.k))) : it({background: '#7c3aed', borderRadius: '50%', width: '10px', height: '10px'}, window.RP_ofiLeyenda(ofi(A.k)))] : []),
       ...(sinFranja(c, dmhB(A.k), ofi(A.k)) ? [] : [it({background: 'transparent', border: '1px dashed #7c3aed', opacity: '.6'}, `IV Foro, 10–11/12: máximo ${f2(c.iv_foro.min_m)}–${f2(c.iv_foro.max_m)} m (dic–feb, sin fecha)`)]),
       ...(c.mesa_m != null && !ofi(A.k) ? [it({backgroundImage: 'repeating-linear-gradient(90deg,#7c3aed 0 2px,transparent 2px 5px)'}, `Mesa Técnica (16/12): hasta ${f2(c.mesa_m)} m (sin fecha)`)] : []),
       it({background: 'var(--cds-chart-reference)'}, 'Umbrales de la DMH: ' + NOMU.map(([p]) => `${p} ${U[p] == null ? 'sin dato' : f2(U[p])}`).join(', ') + ' m'));

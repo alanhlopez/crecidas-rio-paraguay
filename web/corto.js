@@ -179,7 +179,7 @@
     const r = refOficial(), q = refMesa(); if (!r && !q) return;
     const lk = (href, t) => Object.assign(document.createElement('a'), {href, target: '_blank', rel: 'noopener', textContent: t});
     el.append(Object.assign(document.createElement('b'), {textContent: 'Perspectivas oficiales, aparte de nuestro modelo (no salen de él ni se mezclan con él). '}));
-    if (q && q.nuevo) el.append(...window.RP_ofiNodos(q, `${f2(q.nivel_m)} m en Asunción al ${dm(q.fecha)}` + (q.rango_m ? ` (rango ${f2(q.rango_m[0])}–${f2(q.rango_m[1])} m)` : '') + (q.nota ? `; ${q.nota}` : '') + '.'));
+    if (q && q.nuevo) el.append(...window.RP_ofiNodos(q, window.RP_ofiValores(q, 'Asunción')));
     else if (q) el.append(Object.assign(document.createElement('b'), {textContent: 'Mesa Técnica Hidroclimática (16/12): '}),
       `${f2(q.nivel_m)} m en Asunción hacia el ${dm(q.fecha)}, "${q.cita}"; la proyección la presentaron técnicos de la Facultad de Ingeniería (`, lk(q.url, 'RCC'), ', ', lk(q.url_2, 'ADN Digital'), '). ');
     const B = dmhAsu();
@@ -191,7 +191,8 @@
     else if (r) el.append(Object.assign(document.createElement('b'), {textContent: 'IV Foro Hidroclimático (DMH, 10–11/12): '}),
       `máximo entre ${f2(r.maximo_min_m)} y ${f2(r.maximo_max_m)} m entre diciembre y febrero, sin fecha de pico, tomando 2015 como año parecido (`, lk(r.url, 'informe final, tabla 1'), ').');
   });
-  dash.draw('corto-ley-mesa', el => { const q = refMesa(); el.hidden = !q; if (q) el.lastChild.textContent = (q.nuevo ? `Pronóstico oficial (${q.etiqueta}, ${dm(q.publicado)})` : `Mesa Técnica Hidroclimática (${dm(q.publicado)})`) + ': punto con fecha' + (q.rango_m ? ' y rango' : ''); });
+  dash.draw('corto-ley-mesa', el => { const q = refMesa(); el.hidden = !q; if (q) el.lastChild.textContent = (q.nuevo ? window.RP_ofiLeyenda(q) : `Mesa Técnica Hidroclimática (${dm(q.publicado)}): punto con fecha`);
+    if (q) Object.assign(el.firstChild.style, q.pico_desde ? {borderRadius: '2px', opacity: '.45'} : {borderRadius: '50%', opacity: ''}); });
   dash.draw('corto-ley-foro', el => { el.hidden = foroSuperado() || dmhPreveMas(); });
   dash.draw('corto-ley-dmh', el => { const B = dmhAsu(); el.hidden = !B || window.__vista === '8-12'; if (B) el.lastChild.textContent = `DMH, ${dm(B.emision)}: pronóstico diario y rango al día 7`; });
   dash.draw('corto-ley-obs', el => { el.textContent = window.__vista === '8-12' ? 'Nivel registrado (DMH), también después de emitida la proyección' : 'Nivel registrado (DMH) hasta el día de emisión'; });
@@ -271,14 +272,11 @@
         .text(W < 560 ? 'IV Foro: 7,80–8,20' : 'IV Foro, 10–11/12: máximo 7,80–8,20 m (dic–feb)');
     }
     const rm = refMesa();
-    if (rm) {   // Mesa Técnica (vigente: 21/12 con la DMH; si no, 16/12): un punto con fecha; si el plazo elegido no llega a esa fecha, una marca en el borde derecho
-      const tm = new Date(rm.fecha + 'T00:00:00Z'), dentro = tm <= x.domain()[1], px = dentro ? x(tm) : W - m.r, py = y(rm.nivel_m);
-      const nm = rm.nuevo ? rm.etiqueta : 'Mesa Técnica', txt = (W < 560 ? nm + ': ' : nm + ' (' + dm(rm.publicado) + '): ') + f2(rm.nivel_m) + ' m el ' + dm(rm.fecha) + (dentro ? '' : ' →');
-      if (dentro && rm.rango_m) { svg.append('line').attr('x1', px).attr('x2', px).attr('y1', y(rm.rango_m[0])).attr('y2', y(rm.rango_m[1])).style('stroke', '#7c3aed').attr('stroke-width', 1.5);
-        for (const v of rm.rango_m) svg.append('line').attr('x1', px - 4).attr('x2', px + 4).attr('y1', y(v)).attr('y2', y(v)).style('stroke', '#7c3aed').attr('stroke-width', 1.5); }
-      if (dentro) svg.append('circle').attr('cx', px).attr('cy', py).attr('r', 5).style('fill', '#7c3aed').style('stroke', 'var(--color-panel)').attr('stroke-width', 1.5);
-      else svg.append('path').attr('d', `M${px - 8},${py - 6} L${px},${py} L${px - 8},${py + 6}`).style('fill', 'none').style('stroke', '#7c3aed').attr('stroke-width', 2);
-      svg.append('text').attr('class', 'halo obst').attr('x', px - 9).attr('y', W < 560 ? py + 24 : py - 9).attr('text-anchor', 'end').style('fill', '#7c3aed').style('font-weight', 600).text(txt);   // en el celular, debajo del punto (arriba choca con "emitida")
+    if (rm) {   // pronóstico oficial vigente (oficial.js: desde el 23/12 franja del pico; antes, punto con fecha) o, si no hay, Mesa Técnica del 16/12
+      const o = rm.nuevo ? rm : Object.assign({}, rm, {etiqueta: 'Mesa Técnica', emision: rm.publicado, rango_m: null, pico_desde: null});
+      const r = window.RP_ofiDibujar(svg, o, x, y, W - m.r), txt = window.RP_ofiEtiqueta(o, W < 560, r.fuera);
+      if (o.pico_desde) svg.append('text').attr('class', 'halo obst').attr('x', r.x - 2).attr('y', r.y - 8).attr('text-anchor', 'end').style('fill', '#7c3aed').style('font-weight', 600).text(txt);
+      else svg.append('text').attr('class', 'halo obst').attr('x', r.x - 9).attr('y', W < 560 ? y(o.nivel_m) + 24 : y(o.nivel_m) - 9).attr('text-anchor', 'end').style('fill', '#7c3aed').style('font-weight', 600).text(txt);   // en el celular, debajo del punto (arriba choca con "emitida")
     }
     const B = !cfg.seguimiento ? dmhAsu() : null;   // DMH: pronóstico diario (violeta) y rango al día 7, solo en la última proyección
     if (B) { const tf = x.domain()[1], Bv = B.serie.filter(d => d.t <= tf), r7 = B.serie[7] && B.serie[7].t <= tf ? B.serie[7] : null;

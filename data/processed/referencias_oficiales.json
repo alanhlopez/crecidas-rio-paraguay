@@ -95,5 +95,67 @@
     "url": null
    }
   ]
+ },
+ {
+  "id": "oficial_2026_12_23",
+  "tipo": "pronostico",
+  "forma": "pico",
+  "etiqueta": "Oficial",
+  "fuente": "Tabla \"Río Paraguay: picos previstos por localidad\", mostrada en la conferencia de prensa de la Presidencia de la República del 23/12/2026 (transmitida por ABC TV). Fuente provisoria: transcripción de la imagen de TV; no se encontró publicada por escrito (búsqueda del 23/12).",
+  "url": null,
+  "emision": "2026-12-23",
+  "pico_desde": "2026-12-26",
+  "fecha": "2027-01-05",
+  "reemplaza": [
+   "dmh_oficial_2026_12_21"
+  ],
+  "puertos": {
+   "asuncion": {
+    "nombre": "Asunción",
+    "nivel_m": 9.5,
+    "rango_m": [
+     9.2,
+     9.6
+    ],
+    "nota": null
+   },
+   "concepcion": {
+    "nombre": "Concepción",
+    "nivel_m": 9.8,
+    "rango_m": [
+     9.7,
+     10.0
+    ],
+    "nota": null
+   },
+   "alberdi": {
+    "nombre": "Alberdi",
+    "nivel_m": 10.6,
+    "rango_m": [
+     10.5,
+     11.0
+    ],
+    "nota": null
+   },
+   "pilar": {
+    "nombre": "Pilar",
+    "nivel_m": null,
+    "rango_m": null,
+    "nota": "en la imagen de la tabla del 23/12 la fila de Pilar está tapada y no se ve el nombre: no se carga"
+   }
+  },
+  "tambien_en_la_tabla": {
+   "nota": "La tabla trae también Rosario y Villeta; no se muestran en la página (valores no cargados)."
+  },
+  "texto": null,
+  "titulo": "Pronóstico oficial del 23/12 («Río Paraguay: picos previstos por localidad»)",
+  "presentacion": "mostrado en la conferencia de prensa de la Presidencia de la República:",
+  "fuentes": [
+   {
+    "nombre": "tabla mostrada en conferencia de prensa, 23/12 (ABC TV)",
+    "url": null
+   }
+  ],
+  "provisoria": true
  }
 ]
