@@ -156,14 +156,17 @@
   // superficie: sin el cauce permanente, separada por lado, y aparte las zonas bajas sin conexión
   const fkm = v => v < 10 ? v.toLocaleString('es-PY', {maximumFractionDigits: 1, minimumFractionDigits: 1}) : Math.round(v).toLocaleString('es-PY');
   dash.draw('mapa-km2', el => {
-    if (!terreno()) { el.textContent = ''; return; }
+    const ley = document.getElementById('mapa-corte-ley');
+    if (!terreno()) { el.textContent = ''; if (ley) ley.hidden = true; return; }
+    const ct = cortes(nivelTope()); if (ley) ley.hidden = !ct.F.length;
     const m = window.__mapModo, p = proyNiveles();
     const v = m === 'nivel' ? mapLevel() : (p ? p.hoy : null);
     if (v == null) { el.textContent = ''; return; }
     const lim = T.cero + v, con = conectado(lim), L = Math.floor((lim - 50) * 100 + 1e-6);
     let a = 0, c = 0, ais = 0;
     for (let i = 0; i < T.n; i++) { if (!T.enIni[i] || T.cauce[i] || T.rell[i] || T.qe[i] > L || T.zona[i] === 2) continue; if (!con[i]) ais++; else if (T.asu[i]) a++; else c++; }
-    el.textContent = `Con el río en ${f2(v)} m${m === 'nivel' ? '' : ' (último dato)'}, en el recorte inicial del mapa quedarían bajo el agua según el terreno, sin contar el cauce permanente: ${fkm(a*T.km2)} km² del lado de Asunción y ${fkm(c*T.km2)} km² del lado del Chaco${T.zonas ? ' (incluye territorio argentino)' : ''}. Zonas bajas sin conexión directa con el río (rayadas): ${fkm(ais*T.km2)} km².` + (T.pend ? ' El nivel se estima con la pendiente del río (cotas de los ceros, FIUNA 1996); lejos del puerto no está medido.' : '');
+    el.textContent = `Con el río en ${f2(v)} m${m === 'nivel' ? '' : ' (último dato)'}, en el recorte inicial del mapa quedarían bajo el agua según el terreno, sin contar el cauce permanente: ${fkm(a*T.km2)} km² del lado de Asunción y ${fkm(c*T.km2)} km² del lado del Chaco${T.zonas ? ' (incluye territorio argentino)' : ''}. Zonas bajas sin conexión directa con el río (rayadas): ${fkm(ais*T.km2)} km².` + (T.pend ? ' El nivel se estima con la pendiente del río (cotas de los ceros, FIUNA 1996); lejos del puerto no está medido.' : '')
+      + (ct.chaco ? ' Del lado del Chaco, el agua calculada llega al límite del mapa: más allá puede haber más zona inundada.' : '');
   });
 
   // ---------- capa de agua (polígonos) ----------
@@ -218,6 +221,32 @@
   const fl = L => Math.floor(L + 1e-6);
   const bajo = L => i => fl(L) + 0.5 - T.qe[i], sobre = L => i => T.qe[i] - fl(L) - 0.5, con = L => i => fl(L) + 0.5 - T.lc[i], sin = L => i => T.lc[i] - fl(L) - 0.5;
   const bajoQ = L => i => fl(L) + 0.5 - T.q[i], sobreQ = L => i => T.q[i] - fl(L) - 0.5;   // relieve: altura cruda sobre el cero del puerto
+  // Tramos del límite del cálculo donde el agua llega a los dos lados (23/12/2026): una celda de adentro (zona 0) con agua conectada y
+  // una vecina en cruz de afuera también con agua conectada (la conexión se calcula en todo el archivo). Ahí termina el cálculo, no
+  // necesariamente el agua. Mismo criterio que experimentos/mapa_zonas_v2/agua_contra_limite.py; sin el cauce permanente.
+  const aguaC = (i, L) => !T.cauce[i] && !T.rell[i] && !T.fuera[i] && T.q[i] < 255 && T.qe[i] <= L && T.lc[i] <= L;
+  const celdaCorte = (i, L) => { if (!aguaC(i, L)) return false; const x = i % T.nx, d = T.zona[i] === 0;
+    for (const j of [x > 0 ? i - 1 : -1, x < T.nx - 1 ? i + 1 : -1, i - T.nx, i + T.nx]) if (j >= 0 && j < T.n && (T.zona[j] === 0) !== d && aguaC(j, L)) return true;
+    return false; };
+  // nivel más alto que dibuja el modo actual (cm sobre 50 m), o null (relieve, sin datos)
+  const nivelTope = () => { if (window.__relieve) return null; const m = window.__mapModo, p = proyNiveles();
+    if (m === 'proy') return p ? aq(Math.max(p.p90, p.p75, p.p50, p.hoy)) : null;
+    if (m === 'hist') { const sel = (histNiveles() || []).find(h => h.k === window.__histSel), v = [p && p.hoy, sel && sel.nivel].filter(x => x != null); return v.length ? aq(Math.max(...v)) : null; }
+    const v = mapLevel(); return v == null ? null : aq(v); };
+  // recorre la línea del límite y se queda con los tramos cuyos puntos tocan una celda de corte (de las 4 que rodean el punto)
+  const cortes = L => { if (!T.zonas || L == null) return {F: [], chaco: false}; nivelConexion(); const Lf = fl(L);
+    if (T.corte && T.corte.L === Lf) return T.corte;
+    if (!T.fZonas) { const g2 = G(); for (let i = 0; i < T.n; i++) g2[i] = T.zona[i] === 0 ? 1 : -1; T.fZonas = lineas(g2, {zb: 1}, TODO()); }
+    const kx = (T.E - T.W) / T.nx, ky = (T.N - T.S) / T.ny, F = []; let chaco = false;
+    const punto = ([lo, la]) => { const gx = Math.floor((lo - T.W) / kx - 0.5), gy = Math.floor((T.N - la) / ky - 0.5); let r = -1;
+      for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const x = gx + dx, y = gy + dy; if (x < 0 || y < 0 || x >= T.nx || y >= T.ny) continue;
+        const i = y * T.nx + x; if (celdaCorte(i, Lf)) { r = i; if (!T.asu[i]) return i; } }
+      return r; };
+    for (const f of T.fZonas) { let tramo = [], ch = false;
+      const cerrar = () => { if (tramo.length > 1) { F.push({type: 'Feature', properties: {zc: 1}, geometry: {type: 'LineString', coordinates: tramo}}); if (ch) chaco = true; } tramo = []; ch = false; };
+      for (const p of f.geometry.coordinates) { const i = punto(p); if (i < 0) { cerrar(); continue; } tramo.push(p); if (!T.asu[i]) ch = true; }
+      cerrar(); }
+    return (T.corte = {L: Lf, F, chaco}); };
   const construir = () => {
     if (!terreno()) return null; nivelConexion(); const F = [], modo = window.__mapModo;
     // cauce permanente (la consulta dice "Cauce del río o laguna"): en el tono del agua del mapa base, opacidad fija, debajo de todo;
@@ -254,7 +283,7 @@
     F.push(...feat(g, sol(COL.rell, 170)));
     // límite del cálculo (25 km del puerto por el río y 5 km del cauce), en rayas
     if (T.zonas) { if (!T.fZonas) { const g2 = G(); for (let i = 0; i < T.n; i++) g2[i] = T.zona[i] === 0 ? 1 : -1; T.fZonas = lineas(g2, {zb: 1}, TODO()); }
-      F.push(...T.fZonas); }
+      F.push(...T.fZonas, ...cortes(nivelTope()).F); }
     return {type: 'FeatureCollection', features: F};
   };
   // rayado (zona baja sin conexión directa con el río): un patrón por color, diagonales finas sobre un tono claro
@@ -369,8 +398,11 @@
         paint: {'fill-pattern': ['get', 'pat'], 'fill-opacity': opExpr()}}, primerTexto);
       map.addLayer({id: 'zona-borde', type: 'line', source: 'agua', filter: ['all', ['==', ['geometry-type'], 'LineString'], ['has', 'zb']],
         paint: {'line-color': '#3d4b59', 'line-width': 1.4, 'line-dasharray': [3, 2]}}, primerTexto);
-      map.addLayer({id: 'agua-borde', type: 'line', source: 'agua', filter: ['all', ['==', ['geometry-type'], 'LineString'], ['!', ['has', 'zb']]],
+      map.addLayer({id: 'agua-borde', type: 'line', source: 'agua', filter: ['all', ['==', ['geometry-type'], 'LineString'], ['!', ['has', 'zb']], ['!', ['has', 'zc']]],
         paint: {'line-color': ['get', 'col'], 'line-width': 2}}, primerTexto);
+      // límite donde el agua llega a los dos lados: azul oscuro, encima de las rayas
+      map.addLayer({id: 'zona-corte', type: 'line', source: 'agua', filter: ['all', ['==', ['geometry-type'], 'LineString'], ['has', 'zc']],
+        layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {'line-color': '#12417a', 'line-width': 3.5}}, primerTexto);
       listo = true; actualizar();
       agregarRadar();
       // límite del área calculada: afuera no hay dato (no quiere decir que no se inunde)
