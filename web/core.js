@@ -110,6 +110,22 @@ dash.calc('nino_stats', {
   dash.draw('th-cr', el => { el.textContent = f2(TH.cr); });
   for (const n of ['hoy-nivel','t-nivel']) dash.draw(n, el => setTxt(el,'actual','nivel_m',f2));
   dash.draw('t-sube', el => setTxt(el,'actual','subida_10d_m',v=>(v>0?'+':'')+f2(v)));
+  // Lugar del nivel de hoy entre los picos de las crecidas terminadas desde 1904 (crecidas.csv): se muestra solo si 1 o 2 crecidas
+  // llegaron más alto (el récord lo cubre aviso_record.js). Compara picos de crecida, no días: en 1983 hubo 18 días sobre 8,82 m.
+  dash.draw('t-rank', el => {
+    const a = dash.data('actual'), c = dash.data('crecidas');
+    const R = c.status === 'ok' ? (Array.isArray(c.data) ? c.data : (c.data && c.data.rows) || []) : [];
+    if (a.status !== 'ok' || !a.data || !a.data.length || a.data[0].nivel_m == null || !R.length) { el.hidden = true; return; }
+    const v = +a.data[0].nivel_m, T = R.filter(r => r.estado === 'terminada' && r.pico_m != null && r.pico_m !== '');
+    const mas = T.filter(r => +r.pico_m > v).sort((x, y) => y.pico_m - x.pico_m), igual = T.filter(r => +r.pico_m === v);
+    const abajo = T.filter(r => +r.pico_m < v).sort((x, y) => y.pico_m - x.pico_m)[0];
+    if (!mas.length || mas.length > 2) { el.hidden = true; return; }
+    const an = r => String(r.fecha_pico).slice(0, 4), fe = r => { const [y, m, d] = String(r.fecha_pico).slice(0, 10).split('-'); return `${+d}/${+m}/${y}`; };
+    el.textContent = (mas.length === 1 ? `Desde 1904, solo en la crecida de ${an(mas[0])} el río estuvo más alto (récord de ${f2(+mas[0].pico_m)} m, el ${fe(mas[0])}).`
+        : `Desde 1904, solo en las crecidas de ${an(mas[0])} y ${an(mas[1])} el río estuvo más alto.`)
+      + (igual.length ? ` Igual al pico de ${igual.map(an).join(' y ')}.` : '') + (abajo ? ` Ya supera el pico de ${an(abajo)} (${f2(+abajo.pico_m)} m).` : '');
+    el.hidden = false;
+  });
   dash.draw('hoy-sube10', el => setTxt(el,'actual','subida_10d_abs_m',v=>f2(+v)));
   dash.draw('hoy-verbo', el => setTxt(el,'actual','subida_10d_m',v=>v<0?'bajó':'subió'));
   dash.draw('t-base', el => setTxt(el,'actual','nivel_60d_antes_m',f2));

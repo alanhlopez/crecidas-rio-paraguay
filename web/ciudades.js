@@ -34,6 +34,12 @@
   const fila = (k, v, nota) => { const d = document.createElement('div'); d.className = 'card tile';
     const a = document.createElement('div'); a.className = 'k'; a.textContent = k; const b = document.createElement('div'); b.className = 'v'; b.textContent = v; d.append(a, b);
     if (nota) { const n = document.createElement('div'); n.className = 'k'; n.textContent = nota; d.append(n); } return d; };
+  // "Categoría que prevé la DMH": se oculta cuando el boletín tiene más de 7 días (su pronóstico diario llega a 7) o cuando el nivel
+  // medido ya superó el máximo previsto (23/12/2026: el boletín del 17/12 preveía menos de lo que ya marcaban las cuatro ciudades)
+  const prevVigente = c => { if (!c.boletin_emision) return true;
+    const hoy = new Intl.DateTimeFormat('en-CA', {timeZone: 'America/Asuncion'}).format(new Date());
+    if ((Date.parse(hoy) - Date.parse(c.boletin_emision)) / 864e5 > 7) return false;
+    return !(c.prevista_maximo_m != null && c.nivel_m > c.prevista_maximo_m); };
   dash.draw('ciudad-tiles', el => {
     const c = ciudad(); if (!c) { el.textContent = dash.data('ciudades').status === 'loading' ? '' : dash.ERROR_CARGA; return; }
     const cd = c.cambio_diario_cm;
@@ -41,7 +47,7 @@
       fila('Cambio en el día', cd == null ? '—' : (cd > 0 ? '+' : '') + cd + ' cm'),
       fila('Categoría con el nivel de hoy', c.categoria || 'sin dato', c.categoria ? `Umbrales P85 / P90 / P95 / P99: ${NOMU.map(([p]) => u2(c.umbrales[p])).join(' / ')} m`
         : 'Falta un umbral en el boletín de la DMH para decidirla; no se estima.'),
-      fila('Categoría que prevé la DMH', c.categoria_prevista || 'sin dato', c.categoria_prevista ? `Boletín del ${dmc(c.boletin_emision)}: máximo ${f2(c.prevista_maximo_m)} m el ${dmc(c.prevista_fecha_maximo)}` : 'Sin boletín de pronóstico vigente.'));
+      ...(prevVigente(c) ? [fila('Categoría que prevé la DMH', c.categoria_prevista || 'sin dato', c.categoria_prevista ? `Boletín del ${dmc(c.boletin_emision)}: máximo ${f2(c.prevista_maximo_m)} m el ${dmc(c.prevista_fecha_maximo)}` : 'Sin boletín de pronóstico vigente.')] : []));
   });
   dash.draw('ciudad-cat', el => {
     const D = datos(); if (!D) { el.textContent = ''; return; }

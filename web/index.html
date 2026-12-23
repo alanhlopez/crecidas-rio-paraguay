@@ -177,8 +177,9 @@ body{margin:0;background:#faf9f6}
   <p class="lead" id="resumen" data-read lang="es">Según el último dato publicado por la DMH, el del <span class="dash-skeleton" data-draw="hoy-fecha">—</span>, el río marca <span class="num dash-skeleton" data-draw="hoy-nivel" data-source="actual" data-field="nivel_m" data-row="0">—</span> m: <span data-draw="hoy-verbo" data-source="actual">—</span> <span class="num dash-skeleton" data-draw="hoy-sube10" data-source="actual" data-field="subida_10d_abs_m" data-row="0">—</span> m en 10 días<span data-afirma="crecida-en-curso"> y pasó la alerta amarilla (<span data-draw="th-am">—</span> m) el <span data-draw="hoy-cruce" data-source="estado">—</span></span>. <span class="dash-skeleton" data-draw="hoy-falta" data-source="actual" data-field="falta_critico_m" data-row="0">—</span></p>
 
   <p class="aviso-record" id="aviso-record" data-draw="aviso-record" data-source="corto_hoy ref_oficial" hidden></p>
+  <p class="sub" id="catastrofe" style="border-left:3px solid var(--color-border-line);padding-left:8px">El 23/12 el Poder Ejecutivo declaró catástrofe climática en todo el territorio nacional por 120 días y dispuso el empleo de las Fuerzas Armadas en cooperación con la Defensa Civil (<a href="https://decretos.presidencia.gov.py/api/norma/download/6b2bd2052b349e64bdeffec6" target="_blank" rel="noopener">Decreto N.º 7387</a>; <a href="https://www.abc.com.py/politica/2026/12/23/gobierno-declara-catastrofe-climatica-por-temporal-y-crecida-del-rio-paraguay/" target="_blank" rel="noopener">ABC, 23/12</a>).</p>
   <div class="tiles" id="tiles">
-    <div class="card tile"><div class="k">Nivel hoy (Puerto de Asunción)</div><div class="v"><span class="dash-skeleton" data-draw="t-nivel" data-source="actual" data-field="nivel_m" data-row="0">—</span> m</div></div>
+    <div class="card tile"><div class="k">Nivel hoy (Puerto de Asunción)</div><div class="v"><span class="dash-skeleton" data-draw="t-nivel" data-source="actual" data-field="nivel_m" data-row="0">—</span> m</div><div class="k t-rank" data-draw="t-rank" data-source="actual crecidas" hidden></div></div>
     <div class="card tile"><div class="k">Subida en los últimos 10 días</div><div class="v"><span class="dash-skeleton" data-draw="t-sube" data-source="actual" data-field="subida_10d_m" data-row="0">—</span> m</div></div>
     <div class="card tile"><div class="k">Nivel 60 días antes del cruce</div><div class="v"><span class="dash-skeleton" data-draw="t-base" data-source="actual" data-field="nivel_60d_antes_m" data-row="0">—</span> m</div></div>
     <div class="card tile"><div class="k">Crecidas sobre 4,5 m desde 1904</div><div class="v"><span class="dash-skeleton" data-draw="t-n" data-source="resumen_crecidas" data-field="n_crecidas" data-row="0">—</span> <span class="v-nota">(incluida la actual)</span></div></div>
@@ -511,7 +512,7 @@ body{margin:0;background:#faf9f6}
 </div>
 
 <script src="dash-shim.js?v=2026121602"></script>
-<script src="core.js?v=2026121801"></script>
+<script src="core.js?v=2026122301"></script>
 <script src="charts.js?v=2026121401"></script>
 <script src="epoca.js?v=2026121808"></script>
 <script src="delta.js?v=2026121302"></script>
@@ -523,7 +524,7 @@ body{margin:0;background:#faf9f6}
 <script src="estado.js?v=2026121602"></script>
 <script src="lluvia.js?v=2026121801"></script>
 <script src="mapa.js?v=2026122502"></script>
-<script src="ciudades.js?v=2026122301"></script>
+<script src="ciudades.js?v=2026122302"></script>
 <script src="ciudades_proy.js?v=2026122301"></script>
 <script src="menu.js?v=2026121301"></script>
 </body>

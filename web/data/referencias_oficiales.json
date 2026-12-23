@@ -145,7 +145,27 @@
    }
   },
   "tambien_en_la_tabla": {
-   "nota": "La tabla trae también Rosario y Villeta; no se muestran en la página (valores no cargados)."
+   "nota": "Solo para el registro: no se muestran en la página.",
+   "rosario": {
+    "nombre": "Rosario",
+    "nivel_hoy_m": 9.06,
+    "pico_bajo_m": 9.4,
+    "pico_mas_probable_m": 9.7,
+    "pico_alto_m": 9.9,
+    "record_m": 8.03,
+    "record_anio": 1983,
+    "record_superado": true
+   },
+   "villeta": {
+    "nombre": "Villeta",
+    "nivel_hoy_m": 8.67,
+    "pico_bajo_m": 9.0,
+    "pico_mas_probable_m": 9.2,
+    "pico_alto_m": 9.4,
+    "record_m": 8.94,
+    "record_anio": 1983,
+    "record_superado": false
+   }
   },
   "texto": null,
   "titulo": "Pronóstico oficial del 23/12 («Río Paraguay: picos previstos por localidad»)",
@@ -156,6 +176,20 @@
     "url": null
    }
   ],
-  "provisoria": true
+  "provisoria": true,
+  "records_segun_la_tabla": {
+   "concepcion": [
+    8.66,
+    1992
+   ],
+   "asuncion": [
+    9.01,
+    1983
+   ],
+   "alberdi": [
+    10.73,
+    1983
+   ]
+  }
  }
 ]
