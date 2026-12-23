@@ -14,7 +14,7 @@ ita-piru,PY,Paraná,41,0,0,0,40,41,0,"DMH (archivo parana/DMH_Ita_Piru.csv, no s
 paso-de-patria,PY,Paraná,30,2,0,4,29,30,0,DMH 2000086258,33.0,0.0,0.0,0.0,0.0,False
 caceres,BR,Paraguay,30,5,2,11,29,30,0,ANA 66070004,27.0,-1.8,-20.0,14.9,15.0,False
 ladario,BR,Paraguay,30,4,0,11,29,30,0,ANA 66825000,30.0,0.25,-6.0,3.5,12.0,False
-murtinho,BR,Paraguay,30,5,1,11,29,30,0,ANA 67100000,28.0,-1.4,-51.5,6.8,20.0,False
+murtinho,BR,Paraguay,30,5,1,11,29,30,0,ANA 67100000,29.0,-1.1,-51.5,6.8,21.0,False
 bahia-negra,PY,Paraguay,30,2,0,4,29,30,0,DMH 2000086033,33.0,0.0,0.0,0.0,0.0,False
 fuerte-olimpo,PY,Paraguay,30,0,0,0,29,30,0,DMH 2000086010,35.0,0.0,0.0,0.0,0.0,False
 isla-margarita,PY,Paraguay,41,0,0,0,40,41,0,"DMH (archivo estaciones/DMH_Isla_Margarita.csv, no se actualiza a diario)",27.0,0.0,0.0,0.0,0.0,False
