@@ -3,47 +3,47 @@
  "observada": {
   "fuente": "MERGE (CPTEC/INPE)",
   "url": "https://ftp.cptec.inpe.br/modelos/tempo/MERGE/GPM/DAILY/",
-  "hasta": "2026-12-22",
+  "hasta": "2026-12-23",
   "base": "1998–2020",
   "subcuencas": {
    "incremental": {
-    "mm_7d": 83.4,
-    "normal_7d": 20.8,
-    "percentil_7d": 96,
+    "mm_7d": 74.1,
+    "normal_7d": 21.8,
+    "percentil_7d": 100,
     "anios_base_7d": 23,
-    "mm_14d": 316.7,
-    "normal_14d": 47.6,
+    "mm_14d": 253.1,
+    "normal_14d": 48.4,
     "percentil_14d": 100,
     "anios_base_14d": 23
    },
    "incremental_este": {
-    "mm_7d": 141.2,
-    "normal_7d": 22.8,
+    "mm_7d": 126.4,
+    "normal_7d": 20.8,
     "percentil_7d": 100,
     "anios_base_7d": 23,
-    "mm_14d": 411.3,
-    "normal_14d": 62.7,
+    "mm_14d": 376.6,
+    "normal_14d": 61.5,
     "percentil_14d": 100,
     "anios_base_14d": 23
    },
    "incremental_oeste": {
-    "mm_7d": 45.9,
-    "normal_7d": 17.5,
-    "percentil_7d": 87,
+    "mm_7d": 40.2,
+    "normal_7d": 14.8,
+    "percentil_7d": 83,
     "anios_base_7d": 23,
-    "mm_14d": 255.3,
-    "normal_14d": 45.8,
+    "mm_14d": 172.9,
+    "normal_14d": 45.1,
     "percentil_14d": 100,
     "anios_base_14d": 23
    },
    "alta": {
-    "mm_7d": 27.0,
-    "normal_7d": 17.3,
-    "percentil_7d": 74,
+    "mm_7d": 11.4,
+    "normal_7d": 16.9,
+    "percentil_7d": 17,
     "anios_base_7d": 23,
-    "mm_14d": 64.4,
-    "normal_14d": 57.5,
-    "percentil_14d": 61,
+    "mm_14d": 55.6,
+    "normal_14d": 58.2,
+    "percentil_14d": 48,
     "anios_base_14d": 23
    }
   }
