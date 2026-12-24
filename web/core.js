@@ -53,7 +53,24 @@ window.RP = (function(){
   const dm = (s)=>{const [y,m,d]=s.split('-');return (+d)+'/'+(+m);};
   // fila de tabla con el aviso de datos que no se pudieron leer (ocupa n columnas)
   const filaError = n => { const tr = document.createElement('tr'), td = document.createElement('td'); td.colSpan = n; td.className = 'err'; td.textContent = window.dash.ERROR_CARGA; tr.append(td); return tr; };
-  return {loc,TH,f2,f1,f0,fdate,fdateLong,mesAnio,dm,NOW,HL,hlColor,COLORES,GRANDES,MAX_ELEGIDAS,leerLink,guardarLink,chips,filaError};
+  // "¿Cuánto sube por día?": frase del último día. R = [{f:'AAAA-MM-DD', d: cm o null}] en orden de fecha (días sin dato en null).
+  // Compara solo contra días con dato del mismo R: "el menor aumento desde el X" = X es el último día anterior con un aumento
+  // igual o menor (los del medio fueron todos mayores). Si X es el día con dato anterior, no se dice nada más.
+  const ultimoDia = (R) => {
+    const v = R.filter(r => r.d !== null && r.d !== undefined); const u = R[R.length - 1];
+    if (!u || u.d === null || u.d === undefined) return u ? `Del último día (${dm(u.f)}) falta el dato.` : '';
+    const ant = v.slice(0, -1), prev = ant[ant.length - 1], d = u.d, n = v.length;
+    if (d === 0) return `El último día el río no cambió.`;
+    let t = `El último día ${d > 0 ? 'subió' : 'bajó'} ${Math.abs(d)} cm`;
+    if (!prev) return t + '.';
+    const desde = (cond, que) => { const j = [...ant].reverse().find(cond);
+      if (j === prev) return ''; return j ? `, ${que} desde el ${dm(j.f)}` : `, ${que} de los ${n} días con dato del gráfico`; };
+    if (d < 0) { if (prev.d < 0) return t + '.'; const j = [...ant].reverse().find(r => r.d < 0);
+      return t + (j ? `, la primera bajada desde el ${dm(j.f)}.` : `, la primera bajada de los ${n} días con dato del gráfico.`); }
+    if (d === prev.d) return t + ', igual que el día anterior.';
+    return t + (d < prev.d ? desde(r => r.d <= d, 'el menor aumento') : desde(r => r.d >= d, 'el mayor aumento')) + '.';
+  };
+  return {loc,TH,f2,f1,f0,fdate,fdateLong,mesAnio,dm,ultimoDia,NOW,HL,hlColor,COLORES,GRANDES,MAX_ELEGIDAS,leerLink,guardarLink,chips,filaError};
 })();
 
 dash.calc('actual', {

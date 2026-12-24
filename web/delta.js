@@ -36,7 +36,7 @@
     if (!ant || ant.m === null) t += '; de la semana anterior faltan datos.';
     else if ((ant.m >= 0) === (ult.m >= 0)) t += `; la semana anterior, ${cm(ant.m)}.`;
     else t += `; la semana anterior había ${ant.m >= 0 ? 'subido' : 'bajado'} ${cm(ant.m)}.`;
-    el.textContent = t;
+    el.textContent = t + ' ' + window.RP.ultimoDia(v.map(d => ({f: d.f, d: d.d})));
   });
 
   // Una línea por crecida elegida con su pico (si queda fuera del eje, se dice)

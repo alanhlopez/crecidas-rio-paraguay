@@ -98,7 +98,8 @@
     const c = ciudad(); if (!c) { el.textContent = ''; return; }
     const t = (v) => v == null ? '—' : (v >= 0 ? 'subió ' : 'bajó ') + f1(Math.abs(v)) + ' cm por día';
     el.textContent = c.media7_cm == null ? `Faltan días con dato para el promedio de la última semana (al ${dmc(c.fecha)}).`
-      : `En los últimos 7 días (al ${dmc(c.fecha)}) ${t(c.media7_cm)} en promedio; la semana anterior, ${c.media7_anterior_cm == null ? 'sin dato completo' : t(c.media7_anterior_cm).replace(' por día', '')}.`;
+      : `En los últimos 7 días (al ${dmc(c.fecha)}) ${t(c.media7_cm)} en promedio; la semana anterior, ${c.media7_anterior_cm == null ? 'sin dato completo' : t(c.media7_anterior_cm).replace(' por día', '')}.`
+      + (c.cambio && c.cambio.length ? ' ' + window.RP.ultimoDia(c.cambio.map(d => ({f: d.fecha, d: d.cm}))) : '');
   });
   // Igual que "¿Cuánto sube por día?" de Asunción (delta.js): barras azules si subió y grises si bajó, línea del promedio de 7 días,
   // línea del 0 y el mismo cuadro al pasar el cursor o tocar. Los días sin dato quedan en blanco.
