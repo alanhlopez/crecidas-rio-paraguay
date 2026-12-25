@@ -1,0 +1,53 @@
+{
+ "ciudad": "concepcion",
+ "nombre": "Concepción",
+ "datos_hasta": "2026-12-25",
+ "nivel_al_emitir_m": 9.7,
+ "situacion": "subida",
+ "proyeccion": [
+  {
+   "dia": 3,
+   "fecha": "2026-12-28",
+   "prediccion": 9.57,
+   "p05": 9.32,
+   "p20": 9.47,
+   "p80": 9.68,
+   "p95": 9.9
+  },
+  {
+   "dia": 7,
+   "fecha": "2027-01-01",
+   "prediccion": 9.33,
+   "p05": 8.78,
+   "p20": 9.08,
+   "p80": 9.67,
+   "p95": 10.18
+  },
+  {
+   "dia": 15,
+   "fecha": "2027-01-09",
+   "prediccion": 8.92,
+   "p05": 7.82,
+   "p20": 8.47,
+   "p80": 9.51,
+   "p95": 11.31
+  }
+ ],
+ "atrasos": {
+  "bugres": 1,
+  "caceres": 1,
+  "pconceicao": 1,
+  "sjeronimo": 1,
+  "ladario": 1,
+  "coxim": 1,
+  "miranda": 1,
+  "pesperanca": 1,
+  "pmurtinho": 1,
+  "fuerte_olimpo": 0,
+  "vallemi": 0
+ },
+ "excluidas": {},
+ "aviso_entradas": null,
+ "experimental": true,
+ "publicado": true
+}
