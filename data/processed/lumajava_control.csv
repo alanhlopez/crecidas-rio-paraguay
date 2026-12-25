@@ -9,7 +9,7 @@ ayolas,PY,Paraná,30,0,0,0,29,30,0,DMH 2000086261,37.0,0.0,0.0,0.0,0.0,False
 coratei,PY,Paraná,43,0,0,0,42,43,0,,,,,,,
 panchito-lopez,PY,Paraná,43,0,1,2,42,43,0,,,,,,,
 cerrito,PY,Paraná,43,1,0,2,42,43,0,"DMH (archivo parana/DMH_Cerrito.csv, no se actualiza a diario)",26.0,0.0,0.0,0.0,0.0,False
-ita-cora,PY,Paraná,30,0,0,0,29,30,0,DMH 2000086288,36.0,0.0,0.0,0.0,0.0,False
+ita-cora,PY,Paraná,30,0,0,0,29,30,0,DMH 2000086288,37.0,0.0,0.0,0.0,0.0,False
 ita-piru,PY,Paraná,43,0,0,0,42,43,0,"DMH (archivo parana/DMH_Ita_Piru.csv, no se actualiza a diario)",27.0,0.0,0.0,27.0,1.0,False
 paso-de-patria,PY,Paraná,30,2,0,4,29,30,0,DMH 2000086258,35.0,0.0,0.0,0.0,0.0,False
 caceres,BR,Paraguay,30,5,2,11,29,30,0,ANA 66070004,30.0,-1.8,-20.0,14.9,17.0,False
