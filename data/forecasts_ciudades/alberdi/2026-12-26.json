@@ -1,0 +1,47 @@
+{
+ "ciudad": "alberdi",
+ "nombre": "Alberdi",
+ "datos_hasta": "2026-12-26",
+ "nivel_al_emitir_m": 10.14,
+ "situacion": "subida",
+ "proyeccion": [
+  {
+   "dia": 3,
+   "fecha": "2026-12-29",
+   "prediccion": 10.54,
+   "p05": 10.36,
+   "p20": 10.45,
+   "p80": 10.64,
+   "p95": 10.81
+  },
+  {
+   "dia": 7,
+   "fecha": "2027-01-02",
+   "prediccion": 11.24,
+   "p05": 10.78,
+   "p20": 11.0,
+   "p80": 11.49,
+   "p95": 11.81
+  }
+ ],
+ "atrasos": {
+  "bugres": 1,
+  "caceres": 1,
+  "pconceicao": 1,
+  "sjeronimo": 1,
+  "ladario": 1,
+  "coxim": 1,
+  "miranda": 1,
+  "pesperanca": 1,
+  "pmurtinho": 1,
+  "fuerte_olimpo": 0,
+  "vallemi": 0,
+  "concepcion": 0,
+  "asuncion": 0,
+  "corrientes": 2
+ },
+ "excluidas": {},
+ "aviso_entradas": null,
+ "experimental": true,
+ "publicado": true
+}

@@ -1,9 +1,9 @@
 id,ok,detalle
-epoca-hoy,True,"2026-12-25: 9.01 m, puesto 1 de 123, máximo de la base 7.8 m en 2015; frase: el río está en 9,01 m. Es el nivel más alto para esta fecha desde 1904; el máximo anterior era 7,80 m, en 2015."
+epoca-hoy,True,"2026-12-26: 9.09 m, puesto 1 de 123, máximo de la base 7.82 m en 2015; frase: el río está en 9,09 m. Es el nivel más alto para esta fecha desde 1904; el máximo anterior era 7,82 m, en 2015."
 crecida-en-curso,True,crecidas en curso: 1
 crecida-actual-2026,True,"core.js y charts.js usan la etiqueta ""2026 (actual)"""
-critico-alcanzado,True,pico de la crecida en curso: 9.01 m
-record-1983,True,máximo de la serie: 9.01 m el 1983-05-29
+critico-alcanzado,True,pico de la crecida en curso: 9.09 m
+record-1983,False,máximo de la serie: 9.09 m el 2026-12-26
 cuenca-sur,True,"percentil Miranda 100, Porto Murtinho 100 (alto: ≥75)"
 cuenca-concepcion,True,percentil Concepción 100 (la frase dice: por encima de todos los años)
 cuenca-norte,True,"percentiles cabecera norte 66010000: 18, 66070004: 33, 66120000: 16, 66600000: 38 (la frase dice: las cuatro por debajo de la mitad de los años, < 50)"

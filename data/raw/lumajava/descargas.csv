@@ -216,3 +216,4 @@ fecha_descarga,pagina,resultado
 2026-12-25,pozo-hondo,HTTP 200
 2026-12-25,villa-florida,HTTP 200
 2026-12-25,bermejo-gral-mansilla,HTTP 200
+2026-12-26,portada,error: ConnectTimeout
