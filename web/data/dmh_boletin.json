@@ -1,29 +1,29 @@
 {
- "documento": "Boletin_Pronostico_RioParaguay_20261217-1.pdf",
- "url": "https://www.meteorologia.gov.py/wp-content/uploads/2026/12/Boletin_Pronostico_RioParaguay_20261217-1.pdf",
- "emision": "2026-12-17",
- "hasta": "2026-12-24",
+ "documento": "Boletin_Pronostico_RioParaguay_20261228.pdf",
+ "url": "https://www.meteorologia.gov.py/wp-content/uploads/2026/12/Boletin_Pronostico_RioParaguay_20261228.pdf",
+ "emision": "2026-12-28",
+ "hasta": "2027-01-04",
  "nota": "los productos no incorporan los incrementos de nivel por eventos de precipitaciones extremas ni el efecto de remanso en el tramo sur.",
  "puertos": {
   "Bahía Negra": {
-   "nivel_actual_m": 4.3,
-   "pronostico_7d_m": 4.5,
+   "nivel_actual_m": 4.85,
+   "pronostico_7d_m": 5.0,
    "rango_7d_m": [
-    4.36,
-    4.65
+    4.85,
+    5.16
    ],
-   "cambio_7d_m": 0.2,
-   "maximo_m": 4.5,
-   "fecha_maximo": "2026-12-24",
-   "categoria_prevista": "Vigilancia",
+   "cambio_7d_m": 0.15,
+   "maximo_m": 5.0,
+   "fecha_maximo": "2027-01-04",
+   "categoria_prevista": "Alerta",
    "diario": [
-    4.34,
-    4.38,
-    4.41,
-    4.44,
-    4.46,
-    4.48,
-    4.5
+    4.88,
+    4.91,
+    4.93,
+    4.96,
+    4.97,
+    4.99,
+    5.0
    ],
    "umbrales": {
     "P85": 4.35,
@@ -34,24 +34,24 @@
    "nombre": "Bahía Negra"
   },
   "Fuerte Olimpo": {
-   "nivel_actual_m": 6.43,
-   "pronostico_7d_m": 6.68,
+   "nivel_actual_m": 6.71,
+   "pronostico_7d_m": 6.71,
    "rango_7d_m": [
-    6.43,
-    6.93
+    6.41,
+    7.0
    ],
-   "cambio_7d_m": 0.25,
-   "maximo_m": 6.68,
-   "fecha_maximo": "2026-12-24",
+   "cambio_7d_m": -0.0,
+   "maximo_m": 6.71,
+   "fecha_maximo": "2026-12-28",
    "categoria_prevista": "Alerta",
    "diario": [
-    6.49,
-    6.54,
-    6.59,
-    6.62,
-    6.65,
-    6.67,
-    6.68
+    6.7,
+    6.7,
+    6.7,
+    6.7,
+    6.7,
+    6.7,
+    6.71
    ],
    "umbrales": {
     "P85": 6.05,
@@ -62,111 +62,111 @@
    "nombre": "Fuerte Olimpo"
   },
   "vallemi": {
-   "nivel_actual_m": 7.35,
-   "pronostico_7d_m": 7.57,
+   "nivel_actual_m": 7.4,
+   "pronostico_7d_m": 7.09,
    "rango_7d_m": [
-    7.19,
-    7.96
+    6.6,
+    7.58
    ],
-   "cambio_7d_m": 0.22,
-   "maximo_m": 7.62,
-   "fecha_maximo": "2026-12-21",
+   "cambio_7d_m": -0.31,
+   "maximo_m": 7.4,
+   "fecha_maximo": "2026-12-28",
    "categoria_prevista": "Desastre",
    "diario": [
-    7.47,
-    7.57,
-    7.61,
-    7.62,
-    7.61,
-    7.59,
-    7.57
+    7.3,
+    7.21,
+    7.13,
+    7.1,
+    7.08,
+    7.08,
+    7.09
    ],
    "umbrales": {
     "P85": null,
-    "P90": 5.27,
-    "P95": 5.64,
+    "P90": null,
+    "P95": null,
     "P99": 6.13
    },
    "nombre": "Vallemí"
   },
   "concepcion": {
-   "nivel_actual_m": 8.29,
-   "pronostico_7d_m": 8.97,
+   "nivel_actual_m": 9.54,
+   "pronostico_7d_m": 8.88,
    "rango_7d_m": [
-    8.57,
-    9.38
+    8.39,
+    9.36
    ],
-   "cambio_7d_m": 0.68,
-   "maximo_m": 8.97,
-   "fecha_maximo": "2026-12-24",
+   "cambio_7d_m": -0.66,
+   "maximo_m": 9.54,
+   "fecha_maximo": "2026-12-28",
    "categoria_prevista": "Desastre",
    "diario": [
-    8.48,
-    8.64,
-    8.79,
-    8.89,
-    8.93,
-    8.96,
-    8.97
+    9.42,
+    9.28,
+    9.17,
+    9.08,
+    8.99,
+    8.91,
+    8.88
    ],
    "umbrales": {
     "P85": null,
-    "P90": 5.54,
-    "P95": 6.09,
+    "P90": null,
+    "P95": null,
     "P99": 6.87
    },
    "nombre": "Concepción"
   },
   "Puerto Rosario": {
-   "nivel_actual_m": 8.22,
-   "pronostico_7d_m": 9.28,
+   "nivel_actual_m": 9.24,
+   "pronostico_7d_m": 8.99,
    "rango_7d_m": [
-    8.89,
-    9.66
+    8.61,
+    9.38
    ],
-   "cambio_7d_m": 1.06,
-   "maximo_m": 9.28,
-   "fecha_maximo": "2026-12-24",
+   "cambio_7d_m": -0.25,
+   "maximo_m": 9.24,
+   "fecha_maximo": "2026-12-28",
    "categoria_prevista": "Desastre",
    "diario": [
-    8.42,
-    8.62,
-    8.8,
-    8.96,
+    9.24,
+    9.22,
+    9.18,
+    9.13,
     9.09,
-    9.21,
-    9.28
+    9.04,
+    8.99
    ],
    "umbrales": {
-    "P85": 5.41,
-    "P90": 5.75,
-    "P95": 6.33,
+    "P85": null,
+    "P90": null,
+    "P95": null,
     "P99": 6.97
    },
    "nombre": "Puerto Rosario"
   },
   "asuncion": {
-   "nivel_actual_m": 7.5,
-   "pronostico_7d_m": 8.75,
+   "nivel_actual_m": 9.23,
+   "pronostico_7d_m": 9.48,
    "rango_7d_m": [
-    8.39,
-    9.12
+    9.1,
+    9.86
    ],
-   "cambio_7d_m": 1.25,
-   "maximo_m": 8.75,
-   "fecha_maximo": "2026-12-24",
+   "cambio_7d_m": 0.25,
+   "maximo_m": 9.48,
+   "fecha_maximo": "2027-01-04",
    "categoria_prevista": "Desastre",
    "diario": [
-    7.72,
-    7.94,
-    8.13,
-    8.31,
-    8.48,
-    8.63,
-    8.75
+    9.28,
+    9.33,
+    9.37,
+    9.4,
+    9.43,
+    9.46,
+    9.48
    ],
    "umbrales": {
-    "P85": 5.46,
+    "P85": null,
     "P90": 5.93,
     "P95": 6.62,
     "P99": 7.49
@@ -174,24 +174,24 @@
    "nombre": "Asunción"
   },
   "Villeta": {
-   "nivel_actual_m": 7.5,
-   "pronostico_7d_m": 8.74,
+   "nivel_actual_m": 9.19,
+   "pronostico_7d_m": 9.52,
    "rango_7d_m": [
-    8.4,
-    9.08
+    9.15,
+    9.9
    ],
-   "cambio_7d_m": 1.24,
-   "maximo_m": 8.74,
-   "fecha_maximo": "2026-12-24",
+   "cambio_7d_m": 0.33,
+   "maximo_m": 9.52,
+   "fecha_maximo": "2027-01-04",
    "categoria_prevista": "Desastre",
    "diario": [
-    7.71,
-    7.91,
-    8.11,
-    8.28,
-    8.45,
-    8.61,
-    8.74
+    9.26,
+    9.32,
+    9.37,
+    9.41,
+    9.45,
+    9.49,
+    9.52
    ],
    "umbrales": {
     "P85": 5.75,
@@ -202,24 +202,24 @@
    "nombre": "Villeta"
   },
   "alberdi": {
-   "nivel_actual_m": 8.01,
-   "pronostico_7d_m": 9.23,
+   "nivel_actual_m": 10.55,
+   "pronostico_7d_m": 11.16,
    "rango_7d_m": [
-    8.94,
-    9.53
+    10.82,
+    11.51
    ],
-   "cambio_7d_m": 1.22,
-   "maximo_m": 9.23,
-   "fecha_maximo": "2026-12-24",
-   "categoria_prevista": "Crítico",
+   "cambio_7d_m": 0.61,
+   "maximo_m": 11.16,
+   "fecha_maximo": "2027-01-04",
+   "categoria_prevista": "Desastre",
    "diario": [
-    8.22,
-    8.43,
-    8.62,
-    8.79,
-    8.96,
-    9.11,
-    9.23
+    10.69,
+    10.81,
+    10.92,
+    11.0,
+    11.07,
+    11.13,
+    11.16
    ],
    "umbrales": {
     "P85": 7.35,
@@ -230,24 +230,24 @@
    "nombre": "Alberdi"
   },
   "pilar": {
-   "nivel_actual_m": 7.58,
-   "pronostico_7d_m": 8.59,
+   "nivel_actual_m": 9.49,
+   "pronostico_7d_m": 10.0,
    "rango_7d_m": [
-    8.25,
-    8.93
+    9.65,
+    10.34
    ],
-   "cambio_7d_m": 1.01,
-   "maximo_m": 8.59,
-   "fecha_maximo": "2026-12-24",
-   "categoria_prevista": "Crítico",
+   "cambio_7d_m": 0.51,
+   "maximo_m": 10.0,
+   "fecha_maximo": "2027-01-04",
+   "categoria_prevista": "Desastre",
    "diario": [
-    7.74,
-    7.91,
-    8.07,
-    8.22,
-    8.36,
-    8.48,
-    8.59
+    9.61,
+    9.7,
+    9.79,
+    9.87,
+    9.92,
+    9.96,
+    10.0
    ],
    "umbrales": {
     "P85": 6.97,
