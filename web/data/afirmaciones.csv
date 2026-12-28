@@ -6,5 +6,5 @@ critico-alcanzado,True,pico de la crecida en curso: 9.17 m
 record-1983,False,máximo de la serie: 9.17 m el 2026-12-27
 cuenca-sur,True,"percentil Miranda 100, Porto Murtinho 100 (alto: ≥75)"
 cuenca-concepcion,True,percentil Concepción 100 (la frase dice: por encima de todos los años)
-cuenca-norte,True,"percentiles cabecera norte 66010000: 15, 66070004: 30, 66120000: 16, 66600000: 42 (la frase dice: las cuatro por debajo de la mitad de los años, < 50)"
+cuenca-norte,True,"percentiles cabecera norte 66010000: 10, 66070004: 28, 66120000: 14, 66600000: 42 (la frase dice: las cuatro por debajo de la mitad de los años, < 50)"
 cuenca-parana,True,percentil Corrientes 100 (alto: ≥75)
