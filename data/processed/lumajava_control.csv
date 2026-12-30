@@ -12,9 +12,9 @@ cerrito,PY,Paraná,48,1,0,2,47,48,0,"DMH (archivo parana/DMH_Cerrito.csv, no se 
 ita-cora,PY,Paraná,30,0,0,0,29,30,0,DMH 2000086288,40.0,0.0,0.0,0.0,0.0,False
 ita-piru,PY,Paraná,48,0,0,0,47,48,0,"DMH (archivo parana/DMH_Ita_Piru.csv, no se actualiza a diario)",27.0,0.0,0.0,27.0,1.0,False
 paso-de-patria,PY,Paraná,30,2,0,4,29,30,0,DMH 2000086258,38.0,0.0,0.0,0.0,0.0,False
-caceres,BR,Paraguay,30,5,2,11,29,30,0,ANA 66070004,32.0,-1.5,-20.0,14.9,18.0,False
-ladario,BR,Paraguay,30,4,0,11,29,30,0,ANA 66825000,35.0,0.7,-6.0,4.9,16.0,False
-murtinho,BR,Paraguay,30,5,1,11,29,30,0,ANA 67100000,33.0,-0.8,-51.5,13.4,25.0,False
+caceres,BR,Paraguay,30,5,2,11,29,30,0,ANA 66070004,33.0,-1.2,-20.0,16.5,19.0,False
+ladario,BR,Paraguay,30,4,0,11,29,30,0,ANA 66825000,36.0,0.75,-6.0,4.9,17.0,False
+murtinho,BR,Paraguay,30,5,1,11,29,30,0,ANA 67100000,34.0,-0.55,-51.5,14.5,26.0,False
 bahia-negra,PY,Paraguay,30,2,0,4,29,30,0,DMH 2000086033,38.0,0.0,0.0,0.0,0.0,False
 fuerte-olimpo,PY,Paraguay,30,0,0,0,29,30,0,DMH 2000086010,40.0,0.0,0.0,0.0,0.0,False
 isla-margarita,PY,Paraguay,48,0,0,0,47,48,0,"DMH (archivo estaciones/DMH_Isla_Margarita.csv, no se actualiza a diario)",27.0,0.0,0.0,0.0,0.0,False
