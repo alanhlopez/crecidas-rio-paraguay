@@ -1,6 +1,6 @@
 codigo,estacion,rio,zona,orden,ultimo_dato,nivel_hoy_m,promedio_14d_m,mediana_historica_m,p10_m,p90_m,percentil,anios,cambio_14d_m,escala_nota
-66010000,Barra do Bugres,Paraguay,Cabecera norte (Mato Grosso),1,2026-12-30,0.79,0.83,1.92,0.87,3.62,8,60,-0.18,
-66070004,Cáceres,Paraguay,Cabecera norte (Mato Grosso),2,2026-12-30,2.13,2.47,3.11,1.75,4.16,23,61,-0.01,
+66010000,Barra do Bugres,Paraguay,Cabecera norte (Mato Grosso),1,2026-12-30,0.8,0.83,1.92,0.87,3.62,8,60,-0.18,
+66070004,Cáceres,Paraguay,Cabecera norte (Mato Grosso),2,2026-12-30,2.13,2.47,3.11,1.75,4.16,23,61,-0.02,
 66120000,Porto Conceição,Paraguay,Cabecera norte (Mato Grosso),3,2026-12-30,3.25,3.22,3.81,3.16,4.17,12,49,0.06,
 66600000,São Jerônimo,Piquiri,Cabecera norte (Mato Grosso),4,2026-12-30,2.59,2.59,2.76,2.23,3.45,42,55,0.15,
 66870000,Coxim,Taquari,Afluentes del sur (Mato Grosso do Sul),5,2026-12-30,4.04,4.17,3.52,2.09,4.12,90,58,-0.06,
@@ -9,7 +9,7 @@ codigo,estacion,rio,zona,orden,ultimo_dato,nivel_hoy_m,promedio_14d_m,mediana_hi
 66960008,Porto Esperança,Paraguay,Pantanal,8,2026-12-30,1.63,1.68,1.24,-0.26,2.32,65,63,-0.03,
 67005000,Bahía Negra,Paraguay,Río Paraguay en Paraguay,9,2026-12-30,4.97,4.62,,,,,,0.73,"desde 2021 marca ~1,7–2 m más que antes para el mismo nivel en Porto Esperança"
 67024000,Fuerte Olimpo,Paraguay,Río Paraguay en Paraguay,10,2026-12-30,6.56,6.67,2.85,2.38,4.52,100,16,0.22,
-67100000,Porto Murtinho,Paraguay,Río Paraguay en Paraguay,11,2026-12-30,6.79,7.12,2.96,1.69,4.41,100,87,0.01,
+67100000,Porto Murtinho,Paraguay,Río Paraguay en Paraguay,11,2026-12-30,6.79,7.12,2.96,1.69,4.41,100,87,0.0,
 67120000,Vallemí,Paraguay,Río Paraguay en Paraguay,12,2026-12-30,7.15,7.62,1.93,1.32,3.88,100,16,0.01,
 67400000,Concepción,Paraguay,Río Paraguay en Paraguay,13,2026-12-30,9.26,9.27,1.77,1.2,3.76,100,31,1.16,
 2000086218,Asunción (DMH),Paraguay,Asunción y aguas abajo,14,2026-12-30,9.33,8.68,2.19,0.64,4.66,100,122,2.03,
