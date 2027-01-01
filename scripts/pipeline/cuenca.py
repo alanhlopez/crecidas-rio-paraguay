@@ -42,7 +42,9 @@ def load(fn):
 est, ser = [], []
 def stats(s, name, code, rio, zona, orden):
     last = s.dropna().index.max(); w0, w1 = last - pd.Timedelta(days=13), last; now = s[w0:w1].mean()
-    hist = pd.Series({y: s[w0.replace(year=y):w1.replace(year=y)].mean() for y in range(1900, last.year)}).dropna()
+    # misma ventana de 14 días corrida k años (no replace(year=): si la ventana cruza el 1/1 queda al revés; error del 1/1/2027)
+    corr = lambda k: (w0 - pd.DateOffset(years=k), w1 - pd.DateOffset(years=k))
+    hist = pd.Series({last.year - k: s[slice(*corr(k))].mean() for k in range(1, last.year - 1900 + 1)}).dropna()
     prev = s.get(last - pd.Timedelta(days=14), np.nan)
     est.append(dict(codigo=code, estacion=name, rio=rio, zona=zona, orden=orden, ultimo_dato=last.strftime('%Y-%m-%d'),
         nivel_hoy_m=round(s[last]/100, 2), promedio_14d_m=round(now/100, 2), mediana_historica_m=round(hist.median()/100, 2),
@@ -50,7 +52,8 @@ def stats(s, name, code, rio, zona, orden):
         anios=len(hist), cambio_14d_m=None if np.isnan(prev) else round((s[last]-prev)/100, 2), escala_nota=ESCALA_NO_COMPARABLE.get(code, '')))
     if code in ESCALA_NO_COMPARABLE:
         est[-1].update(mediana_historica_m=None, p10_m=None, p90_m=None, percentil=None, anios=None)
-    h = s[s.index.year < last.year]; clim = h.groupby(h.index.dayofyear).quantile([.1, .5, .9]).unstack()
+    # franja: solo días de hace más de un año (con s.index.year < last.year, al pasar a enero entraba la crecida en curso)
+    h = s[s.index <= last - pd.DateOffset(years=1)]; clim = h.groupby(h.index.dayofyear).quantile([.1, .5, .9]).unstack()
     for t in pd.date_range(last - pd.Timedelta(days=149), last):
         k = min(t.dayofyear, 365)
         if k not in clim.index: continue
