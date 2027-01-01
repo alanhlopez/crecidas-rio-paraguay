@@ -1,12 +1,12 @@
 {
  "rows": [
   {
-   "actualizado_utc": "2027-01-01T03:57:00Z",
+   "actualizado_utc": "2027-01-01T21:24:51Z",
    "actualizado_texto": "1 de enero de 2027",
-   "dmh_asuncion_hasta": "2026-12-31",
+   "dmh_asuncion_hasta": "2027-01-01",
    "ana_hasta": "2026-12-31",
    "primer_anio": 1904,
-   "ultimo_anio": 2026,
+   "ultimo_anio": 2027,
    "dias_sin_dato": 34,
    "cruce_alerta_crecida_actual": "2026-12-03"
   }
