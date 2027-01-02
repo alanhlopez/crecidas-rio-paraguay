@@ -731,3 +731,6 @@ consultado_utc,cuenca,estacion,fecha,nivel_m,variacion_cm,texto_original
 2027-01-02T00:47:51Z,RIO TEBICUARY,Villa Florida - Río Tebicuary,2027-01-02,5.33,-3.0,Villa Florida - Río Tebicuary | 02-01-2027 | 5.33 m | -3 cm
 2027-01-02T02:43:50Z,RIO PARAGUAY,Río Jejuí - Liberación - Dpto. San Pedro,2027-01-01,0.96,-1.0,Río Jejuí - Liberación - Dpto. San Pedro | 01-01-2027 | 0.96 m | -1 cm
 2027-01-02T02:43:50Z,RIO TEBICUARY,Yuty - Río Tebicuary,2027-01-02,4.01,-7.0,Yuty - Río Tebicuary | 02-01-2027 | 4.01 m | -7 cm
+2027-01-02T07:50:13Z,RIO PARAGUAY,Río Jejuí - Liberación - Dpto. San Pedro,2027-01-01,0.96,0.0,Río Jejuí - Liberación - Dpto. San Pedro | 01-01-2027 | 0.96 m | 0 cm
+2027-01-02T07:50:13Z,RIO PARAGUAY,Alberdi,2027-01-02,11.11,5.0,Alberdi | 02-01-2027 | 11.11 m | 5 cm
+2027-01-02T07:50:13Z,RIO TEBICUARY,Yuty - Río Tebicuary,2027-01-02,4.0,-8.0,Yuty - Río Tebicuary | 02-01-2027 | 4.00 m | -8 cm
