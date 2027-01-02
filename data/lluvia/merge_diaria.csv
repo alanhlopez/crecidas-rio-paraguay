@@ -42363,3 +42363,7 @@ fecha,subcuenca,mm
 2026-12-31,incremental,31.59
 2026-12-31,incremental_este,14.73
 2026-12-31,incremental_oeste,42.53
+2027-01-01,alta,4.05
+2027-01-01,incremental,0.58
+2027-01-01,incremental_este,1.33
+2027-01-01,incremental_oeste,0.10
