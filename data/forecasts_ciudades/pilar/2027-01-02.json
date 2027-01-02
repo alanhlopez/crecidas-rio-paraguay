@@ -1,0 +1,59 @@
+{
+ "ciudad": "pilar",
+ "nombre": "Pilar",
+ "datos_hasta": "2027-01-02",
+ "nivel_al_emitir_m": 9.98,
+ "situacion": "subida",
+ "proyeccion": [
+  {
+   "dia": 3,
+   "fecha": "2027-01-05",
+   "prediccion": 10.13,
+   "p05": 9.94,
+   "p20": 10.05,
+   "p80": 10.22,
+   "p95": 10.37
+  },
+  {
+   "dia": 7,
+   "fecha": "2027-01-09",
+   "prediccion": 10.32,
+   "p05": 9.91,
+   "p20": 10.11,
+   "p80": 10.55,
+   "p95": 10.86
+  },
+  {
+   "dia": 15,
+   "fecha": "2027-01-17",
+   "prediccion": 10.44,
+   "p05": 9.54,
+   "p20": 10.04,
+   "p80": 11.0,
+   "p95": 11.46
+  }
+ ],
+ "atrasos": {
+  "bugres": 1,
+  "caceres": 1,
+  "pconceicao": 1,
+  "sjeronimo": 1,
+  "ladario": 1,
+  "coxim": 1,
+  "miranda": 1,
+  "pesperanca": 1,
+  "pmurtinho": 1,
+  "fuerte_olimpo": 0,
+  "vallemi": 0,
+  "concepcion": 0,
+  "asuncion": 0,
+  "corrientes": 2,
+  "alberdi": 0
+ },
+ "excluidas": {
+  "bugres": "variables vacías el día de emisión: bugres_d30"
+ },
+ "aviso_entradas": null,
+ "experimental": true,
+ "publicado": true
+}

@@ -1,0 +1,36 @@
+{
+ "ciudad": "vallemi",
+ "nombre": "Vallemí",
+ "datos_hasta": "2027-01-02",
+ "nivel_al_emitir_m": 6.72,
+ "situacion": "resto",
+ "proyeccion": [
+  {
+   "dia": 3,
+   "fecha": "2027-01-05",
+   "prediccion": 6.39,
+   "p05": 6.26,
+   "p20": 6.33,
+   "p80": 6.41,
+   "p95": 6.51
+  }
+ ],
+ "atrasos": {
+  "bugres": 1,
+  "caceres": 1,
+  "pconceicao": 1,
+  "sjeronimo": 1,
+  "ladario": 1,
+  "coxim": 1,
+  "miranda": 1,
+  "pesperanca": 1,
+  "pmurtinho": 1,
+  "fuerte_olimpo": 0
+ },
+ "excluidas": {
+  "bugres": "variables vacías el día de emisión: bugres_d30"
+ },
+ "aviso_entradas": null,
+ "experimental": true,
+ "publicado": true
+}

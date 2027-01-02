@@ -51,26 +51,26 @@
  "pronosticada": {
   "fuente": "CHIRPS3-GEFS (CHC, UCSB)",
   "url": "https://data.chc.ucsb.edu/products/CHIRPS-GEFS/v3/",
-  "emision": "2027-01-01",
-  "desde": "2027-01-01",
-  "hasta": "2027-01-10",
+  "emision": "2027-01-02",
+  "desde": "2027-01-02",
+  "hasta": "2027-01-11",
   "normal": "climatología del CHC (período no documentado)",
   "subcuencas": {
    "incremental": {
-    "mm_10d": 58.3,
+    "mm_10d": 67.4,
     "normal_10d": 45.6
    },
    "incremental_este": {
-    "mm_10d": 69.4,
-    "normal_10d": 56.1
+    "mm_10d": 77.7,
+    "normal_10d": 53.9
    },
    "incremental_oeste": {
-    "mm_10d": 51.0,
-    "normal_10d": 38.8
+    "mm_10d": 60.8,
+    "normal_10d": 40.2
    },
    "alta": {
-    "mm_10d": 38.3,
-    "normal_10d": 62.0
+    "mm_10d": 47.5,
+    "normal_10d": 63.6
    }
   }
  },
